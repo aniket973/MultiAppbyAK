@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cloud Temp Link Saver</title>
+    
+    <!-- PWA Manifest & Theme Meta Tags -->
+    <link rel="manifest" id="pwaManifest">
+    <meta name="theme-color" content="#0f172a">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Link Saver">
+
+    <style>
+        :root {
+            --bg-color: #0f172a;
+            --card-bg: #1e293b;
+            --card-border: #334155;
+            --accent-blue: #3b82f6;
+            --accent-blue-hover: #2563eb;
+            --accent-amber: #f59e0b;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --danger: #ef4444;
+            --danger-hover: #dc2626;
+        }
+
+        body { 
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; 
+            background: var(--bg-color); 
+            color: var(--text-main); 
+            text-align: center; 
+            padding: 40px 20px; 
+            margin: 0;
+        }
+
+        .container { 
+            max-width: 520px; 
+            margin: 0 auto; 
+            background: var(--card-bg); 
+            padding: 30px; 
+            border-radius: 16px; 
+            border: 1px solid var(--card-border);
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.4), 0 8px 10px -6px rgba(0, 0, 0, 0.4); 
+            text-align: left;
+        }
+
+        h2 { margin-top: 0; font-size: 24px; font-weight: 700; color: #fff; text-align: center; }
+        .subtitle { font-size: 14px; color: var(--text-muted); text-align: center; margin-bottom: 20px; line-height: 1.5; }
+
+        .form-group { margin-bottom: 15px; }
+        
+        input[type="text"], input[type="password"], input[type="tel"] { 
+            width: 100%; 
+            padding: 14px 16px; 
+            background: #0f172a; 
+            border: 1px solid var(--card-border); 
+            border-radius: 8px; 
+            color: white; 
+            font-size: 15px; 
+            box-sizing: border-box; 
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        input:focus { border-color: var(--accent-blue); }
+
+        .row { display: flex; gap: 12px; margin-bottom: 15px; align-items: center; }
+        .row input { margin-bottom: 0; }
+
+        .checkbox-label { 
+            display: flex; 
+            align-items: center; 
+            gap: 8px; 
+            font-size: 14px; 
+            color: var(--text-muted); 
+            cursor: pointer; 
+            white-space: nowrap; 
+            user-select: none;
+        }
+        .checkbox-label input { width: 16px; height: 16px; accent-color: var(--accent-amber); cursor: pointer; }
+
+        button.primary-btn { 
+            width: 100%;
+            padding: 14px; 
+            background: var(--accent-blue); 
+            color: white; 
+            border: none; 
+            border-radius: 8px; 
+            font-size: 16px; 
+            font-weight: 600;
+            cursor: pointer; 
+            transition: background 0.2s, transform 0.1s;
+        }
+        button.primary-btn:hover { background: var(--accent-blue-hover); }
+        button.primary-btn:active { transform: scale(0.99); }
+
+        /* Index / Landing Page Styles */
+        .login-box { display: flex; flex-direction: column; gap: 14px; }
+        .feature-summary {
+            margin-top: 8px;
+            padding-top: 18px;
+            border-top: 1px solid var(--card-border);
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .feature-summary-title {
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: var(--text-muted);
+            margin: 0 0 2px 0;
+        }
+        .feature-item {
+            background: #0f172a;
+            border: 1px solid var(--card-border);
+            border-radius: 10px;
+            padding: 11px 14px;
+            font-size: 13px;
+            color: var(--text-muted);
+            line-height: 1.45;
+        }
+        .feature-item strong {
+            color: var(--text-main);
+            display: block;
+            margin-bottom: 2px;
+            font-size: 14px;
+        }
+
+        /* Logged-in Workspace Styles */
+        .top-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; gap: 10px; }
+        .top-bar-left { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+        .top-bar h2 { margin: 0; text-align: left; font-size: 20px; }
+        .user-pill {
+            font-size: 12px;
+            color: #60a5fa;
+            background: rgba(59, 130, 246, 0.12);
+            border: 1px solid rgba(59, 130, 246, 0.3);
+            padding: 3px 10px;
+            border-radius: 999px;
+        }
+        .logout-btn {
+            background: transparent;
+            color: var(--text-muted);
+            border: 1px solid var(--card-border);
+            padding: 6px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 13px;
+            flex-shrink: 0;
+        }
+        .logout-btn:hover { color: #fff; border-color: var(--danger); }
+        .error-msg { color: var(--danger); font-size: 13px; margin: 0; min-height: 18px; text-align: center; }
+        .hidden { display: none; }
+
+        .section-title { font-size: 16px; font-weight: 600; margin: 26px 0 15px 0; color: var(--text-muted); border-bottom: 1px solid var(--card-border); padding-bottom: 8px; }
+
+        .link-card { 
+            background: #0f172a; 
+            padding: 14px 16px; 
+            margin-bottom: 12px; 
+            border-radius: 10px; 
+            border: 1px solid var(--card-border);
+            display: flex; 
+            justify-content: space-between; 
+            align-items: center; 
+            gap: 12px;
+            transition: border-color 0.2s;
+        }
+        .link-card.pinned { 
+            border-color: rgba(245, 158, 11, 0.4); 
+            background: linear-gradient(to right, rgba(245, 158, 11, 0.05), #0f172a);
+        }
+
+        .link-info { overflow: hidden; flex-grow: 1; }
+        
+        a.link-url { color: #60a5fa; font-size: 14px; text-decoration: none; word-break: break-all; display: block; margin-bottom: 4px; }
+        a.link-url:hover { text-decoration: underline; }
+        a.locked-url { color: #f87171 !important; font-weight: 500; cursor: pointer; }
+
+        .badges { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+        .badge { font-size: 11px; padding: 2px 8px; border-radius: 4px; font-weight: 500; }
+        .badge.locked { background: rgba(239, 68, 68, 0.15); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.3); }
+        .badge.pinned { background: rgba(245, 158, 11, 0.15); color: var(--accent-amber); border: 1px solid rgba(245, 158, 11, 0.3); }
+
+        .meta { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; flex-shrink: 0; }
+        .timer { font-size: 12px; color: var(--text-muted); white-space: nowrap; }
+
+        .action-btns { display: flex; gap: 6px; }
+        
+        .icon-btn { 
+            background: #1e293b; 
+            border: 1px solid var(--card-border); 
+            border-radius: 6px; 
+            padding: 6px; 
+            cursor: pointer; 
+            display: flex; 
+            align-items: center; 
+            justify-content: center; 
+            transition: background 0.2s, border-color 0.2s;
+        }
+        .icon-btn svg { width: 14px; height: 14px; fill: var(--text-muted); transition: fill 0.2s; }
+        
+        .icon-btn.pin-btn:hover { background: rgba(245, 158, 11, 0.15); border-color: var(--accent-amber); }
+        .icon-btn.pin-btn:hover svg { fill: var(--accent-amber); }
+        .icon-btn.pin-btn.active svg { fill: var(--accent-amber); }
+        .icon-btn.pin-btn.active { background: rgba(245, 158, 11, 0.15); border-color: var(--accent-amber); }
+
+        .icon-btn.delete-btn:hover { background: rgba(239, 68, 68, 0.15); border-color: var(--danger); }
+        .icon-btn.delete-btn:hover svg { fill: var(--danger); }
+
+        .empty-state { text-align: center; color: var(--text-muted); font-size: 14px; padding: 20px 0; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <!-- INDEX / LANDING VIEW (Shown when not logged in) -->
+    <div id="loginView" class="login-box">
+        <div>
+            <h2>Cloud Temp Link Saver</h2>
+            <p class="subtitle" style="margin-bottom: 0;">Send links between your phone, laptop, and TV in seconds—no signup or password setup required.</p>
+        </div>
+
+        <input type="tel" id="loginNumberInput" inputmode="numeric" placeholder="Enter your number (e.g. 9876543210)" onkeydown="if(event.key==='Enter') handleLogin()">
+        <button class="primary-btn" onclick="handleLogin()">Open My Links</button>
+        <p id="loginError" class="error-msg"></p>
+
+        <div class="feature-summary">
+            <p class="feature-summary-title">How It Works</p>
+            <div class="feature-item">
+                <strong>Instant Cross-Device Sync</strong>
+                Enter the same number on two or more devices to access and share the exact same live link board.
+            </div>
+            <div class="feature-item">
+                <strong>2-Hour Auto-Cleanup & Sticky Pins</strong>
+                Temporary links clear automatically after 2 hours, or pin important links to keep them at the top.
+            </div>
+            <div class="feature-item">
+                <strong>3-Digit PIN Lock & No Session Timeout</strong>
+                Optionally lock individual links behind a 3-digit PIN, and stay signed in until you click Logout.
+            </div>
+        </div>
+    </div>
+
+    <!-- WORKSPACE VIEW (Only link controls and saved links visible after login) -->
+    <div id="appView" class="hidden">
+        <div class="top-bar">
+            <div class="top-bar-left">
+                <h2>Link Saver</h2>
+                <span class="user-pill">#<span id="activeNumberDisplay"></span></span>
+            </div>
+            <button class="logout-btn" onclick="handleLogout()">Logout</button>
+        </div>
+        
+        <div class="form-group">
+            <input type="text" id="urlInput" placeholder="Paste URL here (e.g. youtube.com/... )" onkeydown="if(event.key==='Enter') saveLink()">
+        </div>
+        
+        <div class="row">
+            <input type="password" id="pinInput" maxlength="3" placeholder="3-Digit PIN (Optional)">
+            <label class="checkbox-label">
+                <input type="checkbox" id="pinCheck"> Pin to top
+            </label>
+        </div>
+        
+        <button class="primary-btn" onclick="saveLink()">Save Link</button>
+
+        <div class="section-title">Active Links</div>
+        <div id="linkContainer" class="empty-state">Loading links from cloud...</div>
+    </div>
+</div>
+
+<script>
+    // --- PWA SETUP ---
+    const manifestData = {
+        "name": "Cloud Temp Link Saver",
+        "short_name": "LinkSaver",
+        "start_url": window.location.href,
+        "display": "standalone",
+        "background_color": "#0f172a",
+        "theme_color": "#0f172a",
+        "icons": [
+            {
+                "src": "https://cdn-icons-png.flaticon.com/512/1006/1006771.png",
+                "sizes": "512x512",
+                "type": "image/png"
+            }
+        ]
+    };
+    const manifestBlob = new Blob([JSON.stringify(manifestData)], {type: 'application/json'});
+    document.getElementById('pwaManifest').setAttribute('href', URL.createObjectURL(manifestBlob));
+
+    if ('serviceWorker' in navigator) {
+        const swCode = `self.addEventListener('fetch', (event) => {});`;
+        const swBlob = new Blob([swCode], {type: 'text/javascript'});
+        navigator.serviceWorker.register(URL.createObjectURL(swBlob)).catch(() => {});
+    }
+
+    // --- NUMBER-BASED LOGIN (Persistent until explicit Logout) ---
+    const STORAGE_KEY = "cloudLinkSaver_userNumber_v1";
+    let syncIntervalId = null;
+
+    function getCurrentNumber() {
+        return localStorage.getItem(STORAGE_KEY) || "";
+    }
+
+    function updateAuthUI() {
+        const userNumber = getCurrentNumber();
+        const loggedIn = userNumber.length > 0;
+
+        document.getElementById("loginView").classList.toggle("hidden", loggedIn);
+        document.getElementById("appView").classList.toggle("hidden", !loggedIn);
+
+        if (loggedIn) {
+            document.getElementById("activeNumberDisplay").textContent = userNumber;
+            fetchLinks();
+            if (!syncIntervalId) {
+                syncIntervalId = setInterval(fetchLinks, 15000);
+            }
+        } else {
+            if (syncIntervalId) {
+                clearInterval(syncIntervalId);
+                syncIntervalId = null;
+            }
+        }
+    }
+
+    function handleLogin() {
+        const input = document.getElementById("loginNumberInput");
+        const errorEl = document.getElementById("loginError");
+        const cleaned = input.value.replace(/\D/g, ""); // Digits only
+
+        if (cleaned.length < 4) {
+            errorEl.textContent = "Please enter at least 4 digits.";
+            return;
+        }
+
+        localStorage.setItem(STORAGE_KEY, cleaned);
+        input.value = "";
+        errorEl.textContent = "";
+        updateAuthUI();
+    }
+
+    function handleLogout() {
+        localStorage.removeItem(STORAGE_KEY);
+        updateAuthUI();
+    }
+
+    // --- JSONBIN CONFIG ---
+    const BIN_ID = "6af1e202ffd5d16053b3d3dd"; 
+    const MASTER_KEY = "$2a$10$An56rqGvzb6DWwrnvIRiAOddYLcFCLpp83vI0DBHqoSMu.sPm2h9.";
+    const API_URL = `https://api.jsonbin.io/v3/b/${BIN_ID}`;
+    const EXPIRATION_TIME = 2 * 60 * 60 * 1000;
+
+    const pinSvg = `<svg viewBox="0 0 24 24"><path d="M16 12V4h1V2H7v2h1v8l-2 2v2h5.2v6h1.6v-6H18v-2l-2-2z"/></svg>`;
+    const trashSvg = `<svg viewBox="0 0 24 24"><path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/></svg>`;
+
+    async function getBinState(userNumber) {
+        const response = await fetch(API_URL, {
+            cache: "no-store",
+            headers: { "X-Master-Key": MASTER_KEY }
+        });
+        if (!response.ok) throw new Error("HTTP " + response.status);
+        const data = await response.json();
+        const record = (data && typeof data.record === "object" && data.record !== null) ? data.record : {};
+        const users = (record.users && typeof record.users === "object") ? record.users : {};
+        const userLinks = Array.isArray(users[userNumber]) ? users[userNumber] : [];
+        return { record, users, userLinks };
+    }
+
+    async function fetchLinks() {
+        const userNumber = getCurrentNumber();
+        if (!userNumber) return;
+
+        const container = document.getElementById('linkContainer');
+        try {
+            const { userLinks } = await getBinState(userNumber);
+
+            const now = Date.now();
+            let activeLinks = userLinks.filter(item => item.pinned || (now - item.timestamp) < EXPIRATION_TIME);
+            activeLinks.sort((a, b) => (b.pinned === true) - (a.pinned === true) || b.timestamp - a.timestamp);
+
+            if (activeLinks.length === 0) {
+                container.innerHTML = "No active links found for this number.";
+                return;
+            }
+
+            container.innerHTML = activeLinks.map((item, index) => {
+                const timeLeft = Math.ceil((EXPIRATION_TIME - (now - item.timestamp)) / (60 * 1000));
+                
+                let linkDisplay = '';
+                if (item.pin) {
+                    linkDisplay = `<a class="link-url locked-url" onclick="accessLockedLink('${item.url}')">🔒 [Protected Link]</a>`;
+                } else {
+                    linkDisplay = `<a class="link-url" href="${item.url}" target="_blank">${item.url}</a>`;
+                }
+
+                return `
+                    <div class="link-card ${item.pinned ? 'pinned' : ''}">
+                        <div class="link-info">
+                            ${linkDisplay}
+                            <div class="badges">
+                                ${item.pin ? '<span class="badge locked">PIN Protected</span>' : ''}
+                                ${item.pinned ? '<span class="badge pinned">Pinned</span>' : ''}
+                            </div>
+                        </div>
+                        <div class="meta">
+                            <div class="action-btns">
+                                <button class="icon-btn pin-btn ${item.pinned ? 'active' : ''}" onclick="togglePin(${index})" title="${item.pinned ? 'Unpin' : 'Pin'}">${pinSvg}</button>
+                                <button class="icon-btn delete-btn" onclick="deleteLink(${index})" title="Delete">${trashSvg}</button>
+                            </div>
+                            <span class="timer">${item.pinned ? 'Sticky' : '~' + timeLeft + 'm'}</span>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        } catch (error) {
+            container.innerHTML = `<span style='color: var(--danger);'>Error syncing with cloud (${error.message}).</span>`;
+        }
+    }
+
+    async function accessLockedLink(url) {
+        const userNumber = getCurrentNumber();
+        const enteredPin = prompt("Enter the 3-digit PIN to open this link:");
+        if (!enteredPin || !userNumber) return;
+        
+        try {
+            const { userLinks } = await getBinState(userNumber);
+            let target = userLinks.find(l => l.url === url);
+            if (target && target.pin === enteredPin) {
+                window.open(target.url, '_blank');
+            } else {
+                alert("Incorrect PIN!");
+            }
+        } catch (e) {
+            alert("Verification failed.");
+        }
+    }
+
+    async function saveLink() {
+        const userNumber = getCurrentNumber();
+        if (!userNumber) return;
+
+        const input = document.getElementById('urlInput');
+        const pinInput = document.getElementById('pinInput');
+        const pinCheck = document.getElementById('pinCheck');
+
+        let url = input.value.trim();
+        let pin = pinInput.value.trim();
+        let isPinned = pinCheck.checked;
+
+        if (!url) return;
+
+        if (!url.startsWith('http://') && !url.startsWith('https://')) {
+            url = 'https://' + url;
+        }
+
+        if (pin && pin.length !== 3) {
+            alert("PIN must be exactly 3 digits if provided.");
+            return;
+        }
+
+        try {
+            const { record, users, userLinks } = await getBinState(userNumber);
+
+            userLinks.unshift({ 
+                url: url, 
+                timestamp: Date.now(), 
+                pin: pin || null, 
+                pinned: isPinned 
+            });
+
+            users[userNumber] = userLinks;
+            await updateCloud({ ...record, users });
+
+            input.value = '';
+            pinInput.value = '';
+            pinCheck.checked = false;
+        } catch (error) {
+            alert("Failed to save link to cloud.");
+        }
+    }
+
+    async function togglePin(index) {
+        const userNumber = getCurrentNumber();
+        if (!userNumber) return;
+
+        try {
+            const { record, users, userLinks } = await getBinState(userNumber);
+
+            const now = Date.now();
+            let activeLinks = userLinks.filter(item => item.pinned || (now - item.timestamp) < EXPIRATION_TIME);
+            activeLinks.sort((a, b) => (b.pinned === true) - (a.pinned === true) || b.timestamp - a.timestamp);
+
+            let targetItem = activeLinks[index];
+            let realIndex = userLinks.findIndex(l => l.url === targetItem.url && l.timestamp === targetItem.timestamp);
+
+            if (realIndex !== -1) {
+                userLinks[realIndex].pinned = !userLinks[realIndex].pinned;
+                users[userNumber] = userLinks;
+                await updateCloud({ ...record, users });
+            }
+        } catch (e) {
+            alert("Could not update pin status.");
+        }
+    }
+
+    async function deleteLink(index) {
+        const userNumber = getCurrentNumber();
+        if (!userNumber) return;
+
+        try {
+            const { record, users, userLinks } = await getBinState(userNumber);
+
+            const now = Date.now();
+            let activeLinks = userLinks.filter(item => item.pinned || (now - item.timestamp) < EXPIRATION_TIME);
+            activeLinks.sort((a, b) => (b.pinned === true) - (a.pinned === true) || b.timestamp - a.timestamp);
+
+            let targetItem = activeLinks[index];
+            let realIndex = userLinks.findIndex(l => l.url === targetItem.url && l.timestamp === targetItem.timestamp);
+
+            if (realIndex !== -1) {
+                userLinks.splice(realIndex, 1);
+                users[userNumber] = userLinks;
+                await updateCloud({ ...record, users });
+            }
+        } catch (e) {
+            alert("Could not delete link.");
+        }
+    }
+
+    async function updateCloud(fullRecord) {
+        await fetch(API_URL, {
+            method: 'PUT',
+            headers: {
+                "Content-Type": "application/json",
+                "X-Master-Key": MASTER_KEY
+            },
+            body: JSON.stringify(fullRecord)
+        });
+        fetchLinks();
+    }
+
+    updateAuthUI();
+</script>
+
+</body>
+</html>
