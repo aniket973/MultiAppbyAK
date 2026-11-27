@@ -5,8 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#4f46e5">
   <title>Multi-Tool Calculator — Standard, Scientific, Age &amp; Time</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
   <style>
@@ -19,7 +17,7 @@
     }
 
     body {
-      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       background-color: var(--bg-page);
       color: #0f172a;
     }
@@ -68,7 +66,7 @@
       color: #f8fafc;
       border-radius: 1rem;
       padding: 1rem 1.25rem;
-      font-family: 'JetBrains Mono', monospace;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
     }
 
     .expr-line {
@@ -90,11 +88,6 @@
       font-weight: 600;
       border-radius: 0.75rem;
       font-size: 1.05rem;
-      transition: transform 0.06s ease, background-color 0.15s ease;
-    }
-
-    .calc-btn:active {
-      transform: scale(0.97);
     }
 
     .btn-num {
@@ -165,7 +158,7 @@
     }
 
     .history-item {
-      font-family: 'JetBrains Mono', monospace;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
       font-size: 0.82rem;
       padding: 0.45rem 0.65rem;
       border-bottom: 1px dashed #e2e8f0;
@@ -417,7 +410,7 @@
           </div>
           <div class="p-3 rounded-3 bg-light border d-flex justify-content-between align-items-center">
             <span class="small text-secondary fw-semibold">Resulting Time:</span>
-            <span class="fw-bold fs-5 text-dark" id="timeMathResult" style="font-family:'JetBrains Mono',monospace">10:30:00</span>
+            <span class="fw-bold fs-5 text-dark" id="timeMathResult" style="font-family:ui-monospace,monospace">10:30:00</span>
           </div>
         </div>
 
@@ -453,11 +446,418 @@
   </div>
 </div>
 
-<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
 <script>
-$(function () {
-  // --- TAB SWITCHING ---
-  $(".tab-btn").on("click", function () {
-    const targetSelector = $(this).data("target");
-    $(".tab-btn").removeClass("active");
-    $(this).addClass("acti
+document.addEventListener("DOMContentLoaded", function () {
+  document.querySelectorAll(".tab-btn").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      const targetSelector = btn.getAttribute("data-target");
+      document.querySelectorAll(".tab-btn").forEach(function (b) { b.classList.remove("active"); });
+      btn.classList.add("active");
+      document.querySelectorAll(".calc-pane").forEach(function (pane) { pane.classList.remove("active"); });
+      const targetPane = document.querySelector(targetSelector);
+      if (targetPane) targetPane.classList.add("active");
+    });
+  });
+
+  function computeMath(inputStr) {
+    const normalized = String(inputStr || "")
+      .replace(/π/g, "(" + Math.PI + ")")
+      .replace(/\be\b/g, "(" + Math.E + ")")
+      .replace(/\s+/g, "");
+
+    if (!normalized) return 0;
+    if (!/^[0-9+\-*/().%^]+$/.test(normalized)) {
+      throw new Error("Invalid characters");
+    }
+
+    let pos = 0;
+
+    function parseExpression() {
+      let value = parseTerm();
+      while (pos < normalized.length) {
+        const op = normalized[pos];
+        if (op === "+" || op === "-") {
+          pos++;
+          const right = parseTerm();
+          value = op === "+" ? value + right : value - right;
+        } else {
+          break;
+        }
+      }
+      return value;
+    }
+
+    function parseTerm() {
+      let value = parsePower();
+      while (pos < normalized.length) {
+        const op = normalized[pos];
+        if (op === "*" || op === "/" || op === "%") {
+          pos++;
+          const right = parsePower();
+          if (op === "*") value = value * right;
+          else if (op === "/") {
+            if (right === 0) throw new Error("Div by zero");
+            value = value / right;
+          } else {
+            value = value % right;
+          }
+        } else {
+          break;
+        }
+      }
+      return value;
+    }
+
+    function parsePower() {
+      let base = parseUnary();
+      if (pos < normalized.length && normalized[pos] === "^") {
+        pos++;
+        const exp = parsePower();
+        base = Math.pow(base, exp);
+      }
+      return base;
+    }
+
+    function parseUnary() {
+      if (normalized[pos] === "+") {
+        pos++;
+        return parseUnary();
+      }
+      if (normalized[pos] === "-") {
+        pos++;
+        return -parseUnary();
+      }
+      return parsePrimary();
+    }
+
+    function parsePrimary() {
+      if (normalized[pos] === "(") {
+        pos++;
+        const val = parseExpression();
+        if (normalized[pos] !== ")") throw new Error("Missing )");
+        pos++;
+        return val;
+      }
+
+      const start = pos;
+      while (pos < normalized.length && /[0-9.]/.test(normalized[pos])) {
+        pos++;
+      }
+      if (start === pos) throw new Error("Unexpected token");
+      const numStr = normalized.slice(start, pos);
+      if ((numStr.match(/\./g) || []).length > 1) throw new Error("Bad decimal");
+      return Number(numStr);
+    }
+
+    const result = parseExpression();
+    if (pos !== normalized.length) throw new Error("Trailing input");
+    if (typeof result !== "number" || !Number.isFinite(result)) {
+      throw new Error("Invalid result");
+    }
+    return Math.round(result * 1e10) / 1e10;
+  }
+
+  let stdExpr = "";
+  let stdResetNext = false;
+  let history = [];
+
+  const stdExprEl = document.getElementById("stdExpr");
+  const stdDisplayEl = document.getElementById("stdDisplay");
+  const historyListEl = document.getElementById("historyList");
+
+  function updateStdScreen(overrideVal) {
+    stdExprEl.textContent = stdExpr;
+    stdDisplayEl.textContent = overrideVal !== undefined ? overrideVal : (stdExpr || "0");
+  }
+
+  function renderHistory() {
+    historyListEl.innerHTML = "";
+    if (!history.length) {
+      historyListEl.innerHTML = '<p class="text-secondary small text-center my-4">No calculations yet.</p>';
+      return;
+    }
+    history.slice().reverse().forEach(function (entry) {
+      const row = document.createElement("div");
+      row.className = "history-item";
+      const exprDiv = document.createElement("div");
+      exprDiv.className = "text-secondary";
+      exprDiv.textContent = entry.expr;
+      const resDiv = document.createElement("div");
+      resDiv.className = "fw-bold text-dark";
+      resDiv.textContent = "= " + entry.res;
+      row.appendChild(exprDiv);
+      row.appendChild(resDiv);
+      row.addEventListener("click", function () {
+        stdExpr = String(entry.res);
+        stdResetNext = true;
+        updateStdScreen();
+      });
+      historyListEl.appendChild(row);
+    });
+  }
+
+  const stdPane = document.getElementById("pane-std");
+  stdPane.addEventListener("click", function (e) {
+    const valBtn = e.target.closest("[data-val]");
+    if (valBtn) {
+      const ch = valBtn.getAttribute("data-val");
+      if (stdResetNext && /[0-9.]/.test(ch)) stdExpr = "";
+      stdResetNext = false;
+      stdExpr += ch;
+      updateStdScreen();
+      return;
+    }
+
+    const actBtn = e.target.closest("[data-action]");
+    if (!actBtn) return;
+    const action = actBtn.getAttribute("data-action");
+    if (action === "clear") {
+      stdExpr = "";
+      stdResetNext = false;
+      updateStdScreen("0");
+    } else if (action === "backspace") {
+      stdExpr = stdExpr.slice(0, -1);
+      updateStdScreen();
+    } else if (action === "sign") {
+      if (!stdExpr) return;
+      try {
+        stdExpr = String(computeMath(stdExpr) * -1);
+        updateStdScreen();
+      } catch (err) {
+        updateStdScreen("Error");
+      }
+    } else if (action === "eval") {
+      if (!stdExpr) return;
+      const exprSnapshot = stdExpr;
+      try {
+        const res = computeMath(stdExpr);
+        history.push({ expr: exprSnapshot, res: res });
+        if (history.length > 25) history.shift();
+        renderHistory();
+        stdExpr = String(res);
+        stdResetNext = true;
+        updateStdScreen();
+      } catch (err) {
+        stdExpr = "";
+        updateStdScreen("Error");
+      }
+    }
+  });
+
+  document.getElementById("clearHistory").addEventListener("click", function () {
+    history = [];
+    renderHistory();
+  });
+
+  let sciExpr = "";
+  let memoryVal = 0;
+  const sciExprEl = document.getElementById("sciExpr");
+  const sciDisplayEl = document.getElementById("sciDisplay");
+  const memBadgeEl = document.getElementById("memBadge");
+
+  function toRad(deg) {
+    return (deg * Math.PI) / 180;
+  }
+
+  function updateSciScreen(overrideVal) {
+    sciExprEl.textContent = sciExpr;
+    sciDisplayEl.textContent = overrideVal !== undefined ? overrideVal : (sciExpr || "0");
+  }
+
+  function updateMemBadge() {
+    memBadgeEl.textContent = "Memory: " + memoryVal;
+  }
+
+  const sciPane = document.getElementById("pane-sci");
+  sciPane.addEventListener("click", function (e) {
+    const svalBtn = e.target.closest("[data-sval]");
+    if (svalBtn) {
+      sciExpr += svalBtn.getAttribute("data-sval");
+      updateSciScreen();
+      return;
+    }
+
+    const sactBtn = e.target.closest("[data-saction]");
+    if (sactBtn) {
+      const act = sactBtn.getAttribute("data-saction");
+      if (act === "clear") {
+        sciExpr = "";
+        updateSciScreen("0");
+      } else if (act === "back") {
+        sciExpr = sciExpr.slice(0, -1);
+        updateSciScreen();
+      } else if (act === "eval") {
+        if (!sciExpr) return;
+        try {
+          sciExpr = String(computeMath(sciExpr));
+          updateSciScreen();
+        } catch (err) {
+          sciExpr = "";
+          updateSciScreen("Error");
+        }
+      }
+      return;
+    }
+
+    const sciBtn = e.target.closest("[data-sci]");
+    if (sciBtn) {
+      const fnName = sciBtn.getAttribute("data-sci");
+      const modeRadio = document.querySelector("input[name='angleMode']:checked");
+      const isDeg = modeRadio ? modeRadio.value === "DEG" : true;
+      try {
+        const current = sciExpr ? computeMath(sciExpr) : 0;
+        let out = 0;
+        if (fnName === "sin") out = Math.sin(isDeg ? toRad(current) : current);
+        else if (fnName === "cos") out = Math.cos(isDeg ? toRad(current) : current);
+        else if (fnName === "tan") out = Math.tan(isDeg ? toRad(current) : current);
+        else if (fnName === "sqrt") out = Math.sqrt(current);
+        else if (fnName === "sq") out = current * current;
+        else if (fnName === "cube") out = current * current * current;
+        else if (fnName === "log") out = Math.log10(current);
+        else if (fnName === "ln") out = Math.log(current);
+
+        const rounded = Math.round(out * 1e10) / 1e10;
+        if (!Number.isFinite(rounded)) throw new Error("NaN");
+        sciExpr = String(rounded);
+        updateSciScreen();
+      } catch (err) {
+        sciExpr = "";
+        updateSciScreen("Error");
+      }
+      return;
+    }
+
+    const memBtn = e.target.closest("[data-mem]");
+    if (memBtn) {
+      const op = memBtn.getAttribute("data-mem");
+      try {
+        const curr = sciExpr ? computeMath(sciExpr) : 0;
+        if (op === "mc") memoryVal = 0;
+        else if (op === "mr") {
+          sciExpr += String(memoryVal);
+          updateSciScreen();
+        } else if (op === "mplus") {
+          memoryVal += curr;
+        } else if (op === "mminus") {
+          memoryVal -= curr;
+        }
+        updateMemBadge();
+      } catch (err) {
+        updateSciScreen("Error");
+      }
+    }
+  });
+
+  function getZodiac(month, day) {
+    const signs = [
+      ["Capricorn", 19], ["Aquarius", 18], ["Pisces", 20], ["Aries", 19],
+      ["Taurus", 20], ["Gemini", 20], ["Cancer", 22], ["Leo", 22],
+      ["Virgo", 22], ["Libra", 22], ["Scorpio", 21], ["Sagittarius", 21], ["Capricorn", 31]
+    ];
+    return day <= signs[month - 1][1] ? signs[month - 1][0] : signs[month][0];
+  }
+
+  const birthDateEl = document.getElementById("birthDate");
+  const targetDateEl = document.getElementById("targetDate");
+
+  function calcAge() {
+    const bVal = birthDateEl.value;
+    const tVal = targetDateEl.value;
+    if (!bVal || !tVal) return;
+
+    const dob = new Date(bVal + "T00:00:00");
+    const target = new Date(tVal + "T00:00:00");
+    if (isNaN(dob.getTime()) || isNaN(target.getTime()) || dob > target) {
+      ["ageYears", "ageMonths", "ageDays", "totalDaysLived", "nextBirthdayDays", "zodiacSign"].forEach(function (id) {
+        document.getElementById(id).textContent = "—";
+      });
+      return;
+    }
+
+    let years = target.getFullYear() - dob.getFullYear();
+    let months = target.getMonth() - dob.getMonth();
+    let days = target.getDate() - dob.getDate();
+
+    if (days < 0) {
+      months -= 1;
+      days += new Date(target.getFullYear(), target.getMonth(), 0).getDate();
+    }
+    if (months < 0) {
+      years -= 1;
+      months += 12;
+    }
+
+    const diffDays = Math.floor((target - dob) / 86400000);
+    let nextBday = new Date(target.getFullYear(), dob.getMonth(), dob.getDate());
+    if (nextBday < target) {
+      nextBday = new Date(target.getFullYear() + 1, dob.getMonth(), dob.getDate());
+    }
+    const daysUntilBday = Math.round((nextBday - target) / 86400000);
+
+    document.getElementById("ageYears").textContent = years;
+    document.getElementById("ageMonths").textContent = months;
+    document.getElementById("ageDays").textContent = days;
+    document.getElementById("totalDaysLived").textContent = diffDays.toLocaleString();
+    document.getElementById("nextBirthdayDays").textContent = daysUntilBday === 0 ? "Today!" : daysUntilBday + " days";
+    document.getElementById("zodiacSign").textContent = getZodiac(dob.getMonth() + 1, dob.getDate());
+  }
+
+  targetDateEl.value = new Date().toISOString().split("T")[0];
+  birthDateEl.value = "1998-01-01";
+  birthDateEl.addEventListener("input", calcAge);
+  birthDateEl.addEventListener("change", calcAge);
+  targetDateEl.addEventListener("input", calcAge);
+  targetDateEl.addEventListener("change", calcAge);
+  calcAge();
+
+  function parseTimeSec(val) {
+    if (!val) return 0;
+    const parts = val.split(":").map(Number);
+    return (parts[0] || 0) * 3600 + (parts[1] || 0) * 60 + (parts[2] || 0);
+  }
+
+  function fmtSec(totalSec) {
+    const daySec = 86400;
+    const norm = ((totalSec % daySec) + daySec) % daySec;
+    const h = Math.floor(norm / 3600);
+    const m = Math.floor((norm % 3600) / 60);
+    const s = Math.floor(norm % 60);
+    return [h, m, s].map(function (n) { return String(n).padStart(2, "0"); }).join(":");
+  }
+
+  function applyTimeDelta(sign) {
+    const base = parseTimeSec(document.getElementById("baseTime").value);
+    const h = Math.max(0, parseInt(document.getElementById("addHrs").value, 10) || 0);
+    const m = Math.max(0, parseInt(document.getElementById("addMins").value, 10) || 0);
+    const s = Math.max(0, parseInt(document.getElementById("addSecs").value, 10) || 0);
+    document.getElementById("timeMathResult").textContent = fmtSec(base + sign * (h * 3600 + m * 60 + s));
+  }
+
+  function calcTimeDiff() {
+    const s1 = parseTimeSec(document.getElementById("diffStart").value);
+    let s2 = parseTimeSec(document.getElementById("diffEnd").value);
+    if (s2 < s1) s2 += 86400;
+    const diff = s2 - s1;
+    const hrs = Math.floor(diff / 3600);
+    const mins = Math.floor((diff % 3600) / 60);
+    document.getElementById("diffFormatted").textContent = hrs + "h " + mins + "m";
+    document.getElementById("diffDecimal").textContent = (diff / 3600).toFixed(2) + " hrs";
+  }
+
+  document.getElementById("btnAddTime").addEventListener("click", function () { applyTimeDelta(1); });
+  document.getElementById("btnSubTime").addEventListener("click", function () { applyTimeDelta(-1); });
+  ["baseTime", "addHrs", "addMins", "addSecs"].forEach(function (id) {
+    const el = document.getElementById(id);
+    el.addEventListener("input", function () { applyTimeDelta(1); });
+    el.addEventListener("change", function () { applyTimeDelta(1); });
+  });
+  ["diffStart", "diffEnd"].forEach(function (id) {
+    const el = document.getElementById(id);
+    el.addEventListener("input", calcTimeDiff);
+    el.addEventListener("change", calcTimeDiff);
+  });
+  calcTimeDiff();
+});
+</script>
+</body>
+</html>
