@@ -20,20 +20,29 @@
             --muted: #94a3b8;
         }
 
-        * { box-sizing: border-box; }
+        *, *::before, *::after {
+            box-sizing: border-box;
+        }
 
         body {
             margin: 0;
             font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
             background: var(--bg);
             color: var(--text);
-            padding: 40px 20px;
+            padding: 36px 24px;
             line-height: 1.6;
         }
 
         .container {
-            max-width: 900px;
+            width: 100%;
+            max-width: 1240px;
             margin: 0 auto;
+        }
+
+        @media (min-width: 1024px) {
+            body {
+                padding: 40px 36px;
+            }
         }
 
         header {
@@ -85,7 +94,7 @@
             margin: 0;
             font-size: 15.5px;
             color: var(--muted);
-            max-width: 750px;
+            max-width: 820px;
         }
 
         .controls {
@@ -129,8 +138,8 @@
 
         .grid {
             display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
-            gap: 16px;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 18px;
         }
 
         .card {
@@ -297,11 +306,11 @@
     <header>
         <div class="brand-row">
             <span class="brand-badge">MultiApp by AK</span>
-            <span class="version-note">Personal Hub • Continuously Expanding</span>
+            <span class="version-note">Personal Hub &bull; Continuously Expanding</span>
         </div>
         <h1>MultiApp by <span>AK</span></h1>
         <p class="intro-text">
-            Welcome to my personal web hub where I build, test, and host practical tools and UI experiments in one place. From cloud-synced family utilities to billing tools and calculators, every idea gets its own section here—and more apps are actively on the way.
+            Welcome to my personal web hub where I build, test, and host practical tools and UI experiments in one place. From cloud-synced family utilities to billing tools and calculators, every idea gets its own section here&mdash;and more apps are actively on the way.
         </p>
     </header>
 
@@ -375,9 +384,263 @@
             </div>
             <div class="card-footer">
                 <span>Open App &rarr;</span>
-                <span class="route-hint">/calculators/</span>
+                <span class="route-hint">/multi-calculator/</span>
             </div>
         </a>
+
+        <!-- APP 4 -->
+        <a class="card" data-category="utility" href="./qr-tool/">
+            <div>
+                <div class="card-top">
+                    <span class="tag">Daily Utility</span>
+                    <span class="status">Live</span>
+                </div>
+                <h2>QR Maker &amp; Scanner</h2>
+                <p>Generate downloadable QR codes from URLs or text and scan QR codes to open links.</p>
+                <ul class="details-list">
+                    <li>URL or text to PNG QR code</li>
+                    <li>Live camera &amp; image QR scan</li>
+                    <li>One-click link open &amp; copy</li>
+                </ul>
+            </div>
+            <div class="card-footer">
+                <span>Open App &rarr;</span>
+                <span class="route-hint">/qr-tool/</span>
+            </div>
+        </a>
+
+        <!-- ================================================================
+             COMMENTED TEMPLATE CARDS (1 OF 10) — UNCOMMENT WHEN NEEDED
+             Change data-category to: "utility" | "business" | "lab"
+        ================================================================ -->
+        <!--
+        <a class="card" data-category="utility" href="./tool-01/">
+            <div>
+                <div class="card-top">
+                    <span class="tag">Daily Utility</span>
+                    <span class="status">Live</span>
+                </div>
+                <h2>Template App 01</h2>
+                <p>Short description of what this tool does.</p>
+                <ul class="details-list">
+                    <li>Feature one</li>
+                    <li>Feature two</li>
+                    <li>Feature three</li>
+                </ul>
+            </div>
+            <div class="card-footer">
+                <span>Open App &rarr;</span>
+                <span class="route-hint">/tool-01/</span>
+            </div>
+        </a>
+        -->
+
+        <!-- TEMPLATE CARD 2 OF 10 -->
+        <!--
+        <a class="card" data-category="utility" href="./tool-02/">
+            <div>
+                <div class="card-top">
+                    <span class="tag">Daily Utility</span>
+                    <span class="status">Live</span>
+                </div>
+                <h2>Template App 02</h2>
+                <p>Short description of what this tool does.</p>
+                <ul class="details-list">
+                    <li>Feature one</li>
+                    <li>Feature two</li>
+                    <li>Feature three</li>
+                </ul>
+            </div>
+            <div class="card-footer">
+                <span>Open App &rarr;</span>
+                <span class="route-hint">/tool-02/</span>
+            </div>
+        </a>
+        -->
+
+        <!-- TEMPLATE CARD 3 OF 10 -->
+        <!--
+        <a class="card" data-category="utility" href="./tool-03/">
+            <div>
+                <div class="card-top">
+                    <span class="tag">Daily Utility</span>
+                    <span class="status">Live</span>
+                </div>
+                <h2>Template App 03</h2>
+                <p>Short description of what this tool does.</p>
+                <ul class="details-list">
+                    <li>Feature one</li>
+                    <li>Feature two</li>
+                    <li>Feature three</li>
+                </ul>
+            </div>
+            <div class="card-footer">
+                <span>Open App &rarr;</span>
+                <span class="route-hint">/tool-03/</span>
+            </div>
+        </a>
+        -->
+
+        <!-- TEMPLATE CARD 4 OF 10 -->
+        <!--
+        <a class="card" data-category="business" href="./tool-04/">
+            <div>
+                <div class="card-top">
+                    <span class="tag">Business &amp; Billing</span>
+                    <span class="status">Live</span>
+                </div>
+                <h2>Template App 04</h2>
+                <p>Short description of what this tool does.</p>
+                <ul class="details-list">
+                    <li>Feature one</li>
+                    <li>Feature two</li>
+                    <li>Feature three</li>
+                </ul>
+            </div>
+            <div class="card-footer">
+                <span>Open App &rarr;</span>
+                <span class="route-hint">/tool-04/</span>
+            </div>
+        </a>
+        -->
+
+        <!-- TEMPLATE CARD 5 OF 10 -->
+        <!--
+        <a class="card" data-category="business" href="./tool-05/">
+            <div>
+                <div class="card-top">
+                    <span class="tag">Business &amp; Billing</span>
+                    <span class="status">Live</span>
+                </div>
+                <h2>Template App 05</h2>
+                <p>Short description of what this tool does.</p>
+                <ul class="details-list">
+                    <li>Feature one</li>
+                    <li>Feature two</li>
+                    <li>Feature three</li>
+                </ul>
+            </div>
+            <div class="card-footer">
+                <span>Open App &rarr;</span>
+                <span class="route-hint">/tool-05/</span>
+            </div>
+        </a>
+        -->
+
+        <!-- TEMPLATE CARD 6 OF 10 -->
+        <!--
+        <a class="card" data-category="business" href="./tool-06/">
+            <div>
+                <div class="card-top">
+                    <span class="tag">Business &amp; Billing</span>
+                    <span class="status">Live</span>
+                </div>
+                <h2>Template App 06</h2>
+                <p>Short description of what this tool does.</p>
+                <ul class="details-list">
+                    <li>Feature one</li>
+                    <li>Feature two</li>
+                    <li>Feature three</li>
+                </ul>
+            </div>
+            <div class="card-footer">
+                <span>Open App &rarr;</span>
+                <span class="route-hint">/tool-06/</span>
+            </div>
+        </a>
+        -->
+
+        <!-- TEMPLATE CARD 7 OF 10 -->
+        <!--
+        <a class="card" data-category="lab" href="./tool-07/">
+            <div>
+                <div class="card-top">
+                    <span class="tag">UI &amp; Experiments</span>
+                    <span class="status lab">Experiment</span>
+                </div>
+                <h2>Template App 07</h2>
+                <p>Short description of what this tool does.</p>
+                <ul class="details-list">
+                    <li>Feature one</li>
+                    <li>Feature two</li>
+                    <li>Feature three</li>
+                </ul>
+            </div>
+            <div class="card-footer">
+                <span>Open App &rarr;</span>
+                <span class="route-hint">/tool-07/</span>
+            </div>
+        </a>
+        -->
+
+        <!-- TEMPLATE CARD 8 OF 10 -->
+        <!--
+        <a class="card" data-category="lab" href="./tool-08/">
+            <div>
+                <div class="card-top">
+                    <span class="tag">UI &amp; Experiments</span>
+                    <span class="status lab">Experiment</span>
+                </div>
+                <h2>Template App 08</h2>
+                <p>Short description of what this tool does.</p>
+                <ul class="details-list">
+                    <li>Feature one</li>
+                    <li>Feature two</li>
+                    <li>Feature three</li>
+                </ul>
+            </div>
+            <div class="card-footer">
+                <span>Open App &rarr;</span>
+                <span class="route-hint">/tool-08/</span>
+            </div>
+        </a>
+        -->
+
+        <!-- TEMPLATE CARD 9 OF 10 -->
+        <!--
+        <a class="card" data-category="lab" href="./tool-09/">
+            <div>
+                <div class="card-top">
+                    <span class="tag">UI &amp; Experiments</span>
+                    <span class="status lab">Experiment</span>
+                </div>
+                <h2>Template App 09</h2>
+                <p>Short description of what this tool does.</p>
+                <ul class="details-list">
+                    <li>Feature one</li>
+                    <li>Feature two</li>
+                    <li>Feature three</li>
+                </ul>
+            </div>
+            <div class="card-footer">
+                <span>Open App &rarr;</span>
+                <span class="route-hint">/tool-09/</span>
+            </div>
+        </a>
+        -->
+
+        <!-- TEMPLATE CARD 10 OF 10 -->
+        <!--
+        <a class="card" data-category="lab" href="./tool-10/">
+            <div>
+                <div class="card-top">
+                    <span class="tag">UI &amp; Experiments</span>
+                    <span class="status lab">Experiment</span>
+                </div>
+                <h2>Template App 10</h2>
+                <p>Short description of what this tool does.</p>
+                <ul class="details-list">
+                    <li>Feature one</li>
+                    <li>Feature two</li>
+                    <li>Feature three</li>
+                </ul>
+            </div>
+            <div class="card-footer">
+                <span>Open App &rarr;</span>
+                <span class="route-hint">/tool-10/</span>
+            </div>
+        </a>
+        -->
 
         <!-- COMING SOON CARD -->
         <div class="card coming-soon" data-category="all">
@@ -404,7 +667,7 @@
     <div class="coming-banner">
         <div>
             <strong>More Apps Are Coming Soon</strong>
-            <span>Bookmark this single link—every new tool I build gets added right here automatically.</span>
+            <span>Bookmark this single link&mdash;every new tool I build gets added right here automatically.</span>
         </div>
     </div>
 
@@ -428,7 +691,7 @@
             if (matches && !isComingSoon) visibleCount++;
         });
 
-        document.getElementById('appCount').textContent = `Showing ${visibleCount} live${visibleCount === 1 ? 'app' : 'apps'} (+ more coming)`;
+        document.getElementById('appCount').textContent = `Showing ${visibleCount} live ${visibleCount === 1 ? 'app' : 'apps'} (+ more coming)`;
     }
 
     filterApps('all', document.querySelector('.filter-btn.active'));
