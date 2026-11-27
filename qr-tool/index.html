@@ -1,32 +1,510 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#4f46e5">
-<title>QR Maker & Scanner</title>
-<style>
-:root{--primary:#4f46e5;--bg:#f8fafc;--border:#e2e8f0;--muted:#64748b;--ink:#0f172a}*{box-sizing:border-box}body{margin:0;padding:24px 16px 40px;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",sans-serif}.wrap{max-width:900px;margin:auto}header{text-align:center;margin-bottom:24px}.badge{width:48px;height:48px;border-radius:14px;background:#e0e7ff;color:var(--primary);display:grid;place-items:center;margin:0 auto 8px;font-weight:800}h1{font-size:1.5rem;margin:0 0 4px}.subtitle{color:var(--muted);margin:0;font-size:.9rem}.tabs{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-bottom:20px}.tab{padding:10px 16px;border-radius:10px;border:1px solid var(--border);background:white;color:#475569;font-weight:700;cursor:pointer}.tab.active{background:var(--primary);color:white;border-color:var(--primary)}.pane{display:none}.pane.active{display:block}.grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start}@media(max-width:720px){.grid{grid-template-columns:1fr}}.card{background:white;border:1px solid var(--border);border-radius:18px;padding:20px;box-shadow:0 8px 22px #0f172a08}.card label{display:block;font-weight:700;margin-bottom:8px}textarea,input[type=text],select{width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:10px;font:inherit;margin-bottom:12px}textarea{min-height:120px;resize:vertical}.presets,.buttons{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.chip{padding:7px 11px;border-radius:999px;border:1px solid #c7d2fe;background:#eef2ff;color:var(--primary);font-weight:700;cursor:pointer}.btn{padding:10px 14px;border-radius:10px;border:1px solid var(--border);background:white;color:var(--ink);font:inherit;font-weight:700;cursor:pointer}.btn.primary{background:var(--primary);color:white;border-color:var(--primary)}.btn.success{background:#16a34a;color:white;border-color:#16a34a}.btn:disabled{opacity:.5;cursor:not-allowed}.stage{min-height:280px;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#f8fafc;border:1px dashed #cbd5e1;border-radius:14px;padding:16px;text-align:center}.stage canvas{max-width:100%;height:auto;background:white}.status{font-size:.85rem;color:var(--muted);margin-top:8px;word-break:break-word}.video{display:none;width:100%;max-height:350px;background:#0f172a;border-radius:12px;margin-top:12px}.result{padding:14px;background:#f8fafc;border:1px solid var(--border);border-radius:12px;margin-top:12px;word-break:break-word;white-space:pre-wrap}.link{display:block;margin-top:8px;color:var(--primary);font-weight:700}.hint{font-size:.85rem;color:var(--muted)}
-</style>
-<!-- Libraries: QR generation and QR decoding -->
-<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jsQR/1.4.0/jsQR.js"></script>
-</head>
-<body><div class="wrap"><header><div class="badge">QR</div><h1>QR Maker & Scanner</h1><p class="subtitle">Create QR codes and scan QR codes from your camera or image</p></header>
-<div class="tabs"><button class="tab active" data-pane="make">URL / Text to QR</button><button class="tab" data-pane="scan">QR Scanner</button></div>
-<section class="pane active" id="make"><div class="grid"><div class="card"><label for="qrInput">URL or text</label><textarea id="qrInput">https://aniket973.github.io/MultiAppbyAK/</textarea><div class="presets"><button class="chip" data-value="https://aniket973.github.io/MultiAppbyAK/">MultiApp Hub</button><button class="chip" data-value="https://aniket973.github.io/MultiAppbyAK/multi-calculator/">Calculator</button><button class="chip" data-value="https://is.gd/">is.gd</button></div><label for="size">QR image size</label><select id="size"><option value="220">220 × 220</option><option value="280" selected>280 × 280</option><option value="360">360 × 360</option><option value="500">500 × 500</option></select><div class="buttons"><button class="btn primary" id="generate">Generate QR</button><button class="btn success" id="download">Download PNG</button></div></div><div class="card"><label>QR preview</label><div class="stage"><div id="qr"></div><div class="status" id="qrStatus">Enter text or URL to generate.</div></div></div></div></section>
-<section class="pane" id="scan"><div class="grid"><div class="card"><label>Scan with camera or image</label><div class="buttons"><button class="btn primary" id="start">Start Camera</button><button class="btn" id="stop" disabled>Stop Camera</button><label class="btn" style="margin:0">Upload Image<input id="imageFile" type="file" accept="image/*" hidden></label></div><video class="video" id="video" playsinline muted></video><div class="status" id="scanStatus">Use camera (HTTPS/localhost required) or upload an image.</div><hr style="border:0;border-top:1px solid var(--border);margin:18px 0"><label for="manual">Paste decoded text or URL (manual fallback)</label><input type="text" id="manual" placeholder="Paste text or URL"><button class="btn" id="manualBtn">Show result</button></div><div class="card"><label>Scan result</label><div class="result" id="result">No QR code scanned yet.</div><a id="openLink" class="link" target="_blank" rel="noopener noreferrer" hidden></a><div class="buttons"><button class="btn" id="copy" disabled>Copy result</button></div></div></div></section></div>
-<script>
-(() => {
- const input=document.getElementById('qrInput'), qrBox=document.getElementById('qr'), sizeSel=document.getElementById('size'), qrStatus=document.getElementById('qrStatus');let qrObj=null;
- function makeQR(){const text=input.value.trim();if(!text){qrBox.innerHTML='';qrStatus.textContent='Enter some text or a URL.';return}if(!window.QRCode){qrStatus.textContent='QR library failed to load. Check your internet connection.';return}qrBox.innerHTML='';const px=parseInt(sizeSel.value,10)||280;qrObj=new QRCode(qrBox,{text,width:px,height:px,colorDark:'#0f172a',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.H});qrStatus.textContent=px+' × '+px+' px · '+text.length+' characters'}
- document.getElementById('generate').addEventListener('click',makeQR);input.addEventListener('input',makeQR);sizeSel.addEventListener('change',makeQR);document.querySelectorAll('.chip').forEach(b=>b.addEventListener('click',()=>{input.value=b.dataset.value;makeQR()}));
- document.getElementById('download').addEventListener('click',()=>{makeQR();setTimeout(()=>{const img=qrBox.querySelector('img'),canvas=qrBox.querySelector('canvas');let url;if(canvas)url=canvas.toDataURL('image/png');else if(img&&img.src)url=img.src;if(!url){qrStatus.textContent='QR image not ready yet. Please try again.';return}const a=document.createElement('a');a.href=url;a.download='qr-code.png';document.body.appendChild(a);a.click();a.remove()},100)});
- document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));document.querySelectorAll('.pane').forEach(x=>x.classList.remove('active'));b.classList.add('active');document.getElementById(b.dataset.pane).classList.add('active');if(b.dataset.pane!=='scan')stopCamera()}));
- const video=document.getElementById('video'),scanStatus=document.getElementById('scanStatus'),result=document.getElementById('result'),openLink=document.getElementById('openLink'),copyBtn=document.getElementById('copy'),startBtn=document.getElementById('start'),stopBtn=document.getElementById('stop');let stream=null,raf=null;
- function showResult(value){value=String(value||'').trim();result.textContent=value||'No QR code scanned yet.';copyBtn.disabled=!value;openLink.hidden=true;if(!value)return;let candidate=value.match(/https?:\/\/[^\s]+/i);if(!candidate&&/^[\w.-]+\.[a-z]{2,}(\/.*)?$/i.test(value))candidate=['','https://'+value];if(candidate){try{const u=new URL(candidate[0]);if(['http:','https:'].includes(u.protocol)){openLink.href=u.href;openLink.textContent='Open link: '+u.href;openLink.hidden=false}}catch(e){}}}
- function stopCamera(){if(raf)cancelAnimationFrame(raf);raf=null;if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}video.srcObject=null;video.style.display='none';startBtn.disabled=false;stopBtn.disabled=true}
- function scanFrame(){if(!stream)return;if(video.readyState===video.HAVE_ENOUGH_DATA){const c=document.createElement('canvas');c.width=video.videoWidth;c.height=video.videoHeight;const ctx=c.getContext('2d');ctx.drawImage(video,0,0,c.width,c.height);const data=ctx.getImageData(0,0,c.width,c.height);if(window.jsQR){const code=jsQR(data.data,data.width,data.height,{inversionAttempts:'attemptBoth'});if(code&&code.data){showResult(code.data);scanStatus.textContent='QR code detected.';stopCamera();return}}}raf=requestAnimationFrame(scanFrame)}
- startBtn.addEventListener('click',async()=>{if(!navigator.mediaDevices?.getUserMedia){scanStatus.textContent='Camera access is unavailable in this browser. Upload an image instead.';return}if(!window.jsQR){scanStatus.textContent='Scanner library failed to load. Check your internet connection.';return}try{stopCamera();stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}},audio:false});video.srcObject=stream;video.style.display='block';await video.play();startBtn.disabled=true;stopBtn.disabled=false;scanStatus.textContent='Camera active — point at a QR code.';scanFrame()}catch(e){stopCamera();scanStatus.textContent='Camera permission denied or unavailable. Allow camera permission and use HTTPS or localhost.'}});stopBtn.addEventListener('click',()=>{stopCamera();scanStatus.textContent='Camera stopped.'});
- document.getElementById('imageFile').addEventListener('change',e=>{const file=e.target.files?.[0];if(!file)return;if(!window.jsQR){scanStatus.textContent='Scanner library failed to load. Check internet.';return}const img=new Image(),url=URL.createObjectURL(file);img.onload=()=>{try{const c=document.createElement('canvas');c.width=img.naturalWidth;c.height=img.naturalHeight;const ctx=c.getContext('2d');ctx.drawImage(img,0,0);const d=ctx.getImageData(0,0,c.width,c.height);const code=jsQR(d.data,d.width,d.height,{inversionAttempts:'attemptBoth'});if(code){showResult(code.data);scanStatus.textContent='QR decoded from image.'}else scanStatus.textContent='No QR code found in this image.'}catch(err){scanStatus.textContent='Could not read this image.'}finally{URL.revokeObjectURL(url);e.target.value=''}};img.onerror=()=>{URL.revokeObjectURL(url);scanStatus.textContent='Could not load image.'};img.src=url});
- document.getElementById('manualBtn').addEventListener('click',()=>showResult(document.getElementById('manual').value));copyBtn.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(result.textContent);scanStatus.textContent='Result copied.'}catch(e){scanStatus.textContent='Copy not available. Select and copy the result manually.'}});window.addEventListener('pagehide',stopCamera);makeQR();
-})();
-</script></body></html>
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <meta name="theme-color" content="#4f46e5" />
+        <title>QR Maker & Scanner</title>
+        <style>
+            :root {
+                --primary: #4f46e5;
+                --bg: #f8fafc;
+                --border: #e2e8f0;
+                --muted: #64748b;
+                --ink: #0f172a;
+            }
+            * {
+                box-sizing: border-box;
+            }
+            body {
+                margin: 0;
+                padding: 24px 16px 40px;
+                background: var(--bg);
+                color: var(--ink);
+                font-family:
+                    system-ui,
+                    -apple-system,
+                    "Segoe UI",
+                    sans-serif;
+            }
+            .wrap {
+                max-width: 900px;
+                margin: auto;
+            }
+            header {
+                text-align: center;
+                margin-bottom: 24px;
+            }
+            .badge {
+                width: 48px;
+                height: 48px;
+                border-radius: 14px;
+                background: #e0e7ff;
+                color: var(--primary);
+                display: grid;
+                place-items: center;
+                margin: 0 auto 8px;
+                font-weight: 800;
+            }
+            h1 {
+                font-size: 1.5rem;
+                margin: 0 0 4px;
+            }
+            .subtitle {
+                color: var(--muted);
+                margin: 0;
+                font-size: 0.9rem;
+            }
+            .tabs {
+                display: flex;
+                justify-content: center;
+                gap: 8px;
+                flex-wrap: wrap;
+                margin-bottom: 20px;
+            }
+            .tab {
+                padding: 10px 16px;
+                border-radius: 10px;
+                border: 1px solid var(--border);
+                background: white;
+                color: #475569;
+                font-weight: 700;
+                cursor: pointer;
+            }
+            .tab.active {
+                background: var(--primary);
+                color: white;
+                border-color: var(--primary);
+            }
+            .pane {
+                display: none;
+            }
+            .pane.active {
+                display: block;
+            }
+            .grid {
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+                gap: 20px;
+                align-items: start;
+            }
+            @media (max-width: 720px) {
+                .grid {
+                    grid-template-columns: 1fr;
+                }
+            }
+            .card {
+                background: white;
+                border: 1px solid var(--border);
+                border-radius: 18px;
+                padding: 20px;
+                box-shadow: 0 8px 22px #0f172a08;
+            }
+            .card label {
+                display: block;
+                font-weight: 700;
+                margin-bottom: 8px;
+            }
+            textarea,
+            input[type="text"],
+            select {
+                width: 100%;
+                padding: 12px;
+                border: 1px solid #cbd5e1;
+                border-radius: 10px;
+                font: inherit;
+                margin-bottom: 12px;
+            }
+            textarea {
+                min-height: 120px;
+                resize: vertical;
+            }
+            .presets,
+            .buttons {
+                display: flex;
+                flex-wrap: wrap;
+                gap: 8px;
+                margin: 12px 0;
+            }
+            .chip {
+                padding: 7px 11px;
+                border-radius: 999px;
+                border: 1px solid #c7d2fe;
+                background: #eef2ff;
+                color: var(--primary);
+                font-weight: 700;
+                cursor: pointer;
+            }
+            .btn {
+                padding: 10px 14px;
+                border-radius: 10px;
+                border: 1px solid var(--border);
+                background: white;
+                color: var(--ink);
+                font: inherit;
+                font-weight: 700;
+                cursor: pointer;
+            }
+            .btn.primary {
+                background: var(--primary);
+                color: white;
+                border-color: var(--primary);
+            }
+            .btn.success {
+                background: #16a34a;
+                color: white;
+                border-color: #16a34a;
+            }
+            .btn:disabled {
+                opacity: 0.5;
+                cursor: not-allowed;
+            }
+            .stage {
+                min-height: 280px;
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                justify-content: center;
+                background: #f8fafc;
+                border: 1px dashed #cbd5e1;
+                border-radius: 14px;
+                padding: 16px;
+                text-align: center;
+            }
+            .stage canvas {
+                max-width: 100%;
+                height: auto;
+                background: white;
+            }
+            .status {
+                font-size: 0.85rem;
+                color: var(--muted);
+                margin-top: 8px;
+                word-break: break-word;
+            }
+            .video {
+                display: none;
+                width: 100%;
+                max-height: 350px;
+                background: #0f172a;
+                border-radius: 12px;
+                margin-top: 12px;
+            }
+            .result {
+                padding: 14px;
+                background: #f8fafc;
+                border: 1px solid var(--border);
+                border-radius: 12px;
+                margin-top: 12px;
+                word-break: break-word;
+                white-space: pre-wrap;
+            }
+            .link {
+                display: block;
+                margin-top: 8px;
+                color: var(--primary);
+                font-weight: 700;
+            }
+            .hint {
+                font-size: 0.85rem;
+                color: var(--muted);
+            }
+        </style>
+        <!-- Libraries: QR generation and QR decoding -->
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/jsQR/1.4.0/jsQR.js"></script>
+    </head>
+    <body>
+        <div class="wrap">
+            <header>
+                <div class="badge">QR</div>
+                <h1>QR Maker & Scanner</h1>
+                <p class="subtitle">Create QR codes and scan QR codes from your camera or image</p>
+            </header>
+            <div class="tabs">
+                <button class="tab active" data-pane="make">URL / Text to QR</button
+                ><button class="tab" data-pane="scan">QR Scanner</button>
+            </div>
+            <section class="pane active" id="make">
+                <div class="grid">
+                    <div class="card">
+                        <label for="qrInput">URL or text</label
+                        ><textarea id="qrInput">https://aniket973.github.io/MultiAppbyAK/</textarea>
+                        <div class="presets">
+                            <button class="chip" data-value="https://aniket973.github.io/MultiAppbyAK/">
+                                MultiApp Hub</button
+                            ><button
+                                class="chip"
+                                data-value="https://aniket973.github.io/MultiAppbyAK/multi-calculator/"
+                            >
+                                Calculator</button
+                            ><button class="chip" data-value="https://is.gd/">is.gd</button>
+                        </div>
+                        <label for="size">QR image size</label
+                        ><select id="size">
+                            <option value="220">220 × 220</option>
+                            <option value="280" selected>280 × 280</option>
+                            <option value="360">360 × 360</option>
+                            <option value="500">500 × 500</option>
+                        </select>
+                        <div class="buttons">
+                            <button class="btn primary" id="generate">Generate QR</button
+                            ><button class="btn success" id="download">Download PNG</button>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <label>QR preview</label>
+                        <div class="stage">
+                            <div id="qr"></div>
+                            <div class="status" id="qrStatus">Enter text or URL to generate.</div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            <section class="pane" id="scan">
+                <div class="grid">
+                    <div class="card">
+                        <label>Scan with camera or image</label>
+                        <div class="buttons">
+                            <button class="btn primary" id="start">Start Camera</button
+                            ><button class="btn" id="stop" disabled>Stop Camera</button
+                            ><label class="btn" style="margin: 0"
+                                >Upload Image<input id="imageFile" type="file" accept="image/*" hidden
+                            /></label>
+                        </div>
+                        <video class="video" id="video" playsinline muted></video>
+                        <div class="status" id="scanStatus">
+                            Use camera (HTTPS/localhost required) or upload an image.
+                        </div>
+                        <hr style="border: 0; border-top: 1px solid var(--border); margin: 18px 0" />
+                        <label for="manual">Paste decoded text or URL (manual fallback)</label
+                        ><input type="text" id="manual" placeholder="Paste text or URL" /><button
+                            class="btn"
+                            id="manualBtn"
+                        >
+                            Show result
+                        </button>
+                    </div>
+                    <div class="card">
+                        <label>Scan result</label>
+                        <div class="result" id="result">No QR code scanned yet.</div>
+                        <a id="openLink" class="link" target="_blank" rel="noopener noreferrer" hidden></a>
+                        <div class="buttons"><button class="btn" id="copy" disabled>Copy result</button></div>
+                    </div>
+                </div>
+            </section>
+        </div>
+        <script>
+            (() => {
+                const input = document.getElementById("qrInput"),
+                    qrBox = document.getElementById("qr"),
+                    sizeSel = document.getElementById("size"),
+                    qrStatus = document.getElementById("qrStatus");
+                let qrObj = null;
+                function makeQR() {
+                    const text = input.value.trim();
+                    if (!text) {
+                        qrBox.innerHTML = "";
+                        qrStatus.textContent = "Enter some text or a URL.";
+                        return;
+                    }
+                    if (!window.QRCode) {
+                        qrStatus.textContent = "QR library failed to load. Check your internet connection.";
+                        return;
+                    }
+                    qrBox.innerHTML = "";
+                    const px = parseInt(sizeSel.value, 10) || 280;
+                    qrObj = new QRCode(qrBox, {
+                        text,
+                        width: px,
+                        height: px,
+                        colorDark: "#0f172a",
+                        colorLight: "#ffffff",
+                        correctLevel: QRCode.CorrectLevel.H,
+                    });
+                    qrStatus.textContent = px + " × " + px + " px · " + text.length + " characters";
+                }
+                document.getElementById("generate").addEventListener("click", makeQR);
+                input.addEventListener("input", makeQR);
+                sizeSel.addEventListener("change", makeQR);
+                document.querySelectorAll(".chip").forEach((b) =>
+                    b.addEventListener("click", () => {
+                        input.value = b.dataset.value;
+                        makeQR();
+                    })
+                );
+                document.getElementById("download").addEventListener("click", () => {
+                    makeQR();
+                    setTimeout(() => {
+                        const img = qrBox.querySelector("img"),
+                            canvas = qrBox.querySelector("canvas");
+                        let url;
+                        if (canvas) url = canvas.toDataURL("image/png");
+                        else if (img && img.src) url = img.src;
+                        if (!url) {
+                            qrStatus.textContent = "QR image not ready yet. Please try again.";
+                            return;
+                        }
+                        const a = document.createElement("a");
+                        a.href = url;
+                        a.download = "qr-code.png";
+                        document.body.appendChild(a);
+                        a.click();
+                        a.remove();
+                    }, 100);
+                });
+                document.querySelectorAll(".tab").forEach((b) =>
+                    b.addEventListener("click", () => {
+                        document.querySelectorAll(".tab").forEach((x) => x.classList.remove("active"));
+                        document.querySelectorAll(".pane").forEach((x) => x.classList.remove("active"));
+                        b.classList.add("active");
+                        document.getElementById(b.dataset.pane).classList.add("active");
+                        if (b.dataset.pane !== "scan") stopCamera();
+                    })
+                );
+                const video = document.getElementById("video"),
+                    scanStatus = document.getElementById("scanStatus"),
+                    result = document.getElementById("result"),
+                    openLink = document.getElementById("openLink"),
+                    copyBtn = document.getElementById("copy"),
+                    startBtn = document.getElementById("start"),
+                    stopBtn = document.getElementById("stop");
+                let stream = null,
+                    raf = null;
+                function showResult(value) {
+                    value = String(value || "").trim();
+                    result.textContent = value || "No QR code scanned yet.";
+                    copyBtn.disabled = !value;
+                    openLink.hidden = true;
+                    if (!value) return;
+                    let candidate = value.match(/https?:\/\/[^\s]+/i);
+                    if (!candidate && /^[\w.-]+\.[a-z]{2,}(\/.*)?$/i.test(value)) candidate = ["", "https://" + value];
+                    if (candidate) {
+                        try {
+                            const u = new URL(candidate[0]);
+                            if (["http:", "https:"].includes(u.protocol)) {
+                                openLink.href = u.href;
+                                openLink.textContent = "Open link: " + u.href;
+                                openLink.hidden = false;
+                            }
+                        } catch (e) {}
+                    }
+                }
+                function stopCamera() {
+                    if (raf) cancelAnimationFrame(raf);
+                    raf = null;
+                    if (stream) {
+                        stream.getTracks().forEach((t) => t.stop());
+                        stream = null;
+                    }
+                    video.srcObject = null;
+                    video.style.display = "none";
+                    startBtn.disabled = false;
+                    stopBtn.disabled = true;
+                }
+                function scanFrame() {
+                    if (!stream) return;
+                    if (video.readyState === video.HAVE_ENOUGH_DATA) {
+                        const c = document.createElement("canvas");
+                        c.width = video.videoWidth;
+                        c.height = video.videoHeight;
+                        const ctx = c.getContext("2d");
+                        ctx.drawImage(video, 0, 0, c.width, c.height);
+                        const data = ctx.getImageData(0, 0, c.width, c.height);
+                        if (window.jsQR) {
+                            const code = jsQR(data.data, data.width, data.height, { inversionAttempts: "attemptBoth" });
+                            if (code && code.data) {
+                                showResult(code.data);
+                                scanStatus.textContent = "QR code detected.";
+                                stopCamera();
+                                return;
+                            }
+                        }
+                    }
+                    raf = requestAnimationFrame(scanFrame);
+                }
+                startBtn.addEventListener("click", async () => {
+                    if (!navigator.mediaDevices?.getUserMedia) {
+                        scanStatus.textContent =
+                            "Camera access is unavailable in this browser. Upload an image instead.";
+                        return;
+                    }
+                    if (!window.jsQR) {
+                        scanStatus.textContent = "Scanner library failed to load. Check your internet connection.";
+                        return;
+                    }
+                    try {
+                        stopCamera();
+                        stream = await navigator.mediaDevices.getUserMedia({
+                            video: { facingMode: { ideal: "environment" } },
+                            audio: false,
+                        });
+                        video.srcObject = stream;
+                        video.style.display = "block";
+                        await video.play();
+                        startBtn.disabled = true;
+                        stopBtn.disabled = false;
+                        scanStatus.textContent = "Camera active — point at a QR code.";
+                        scanFrame();
+                    } catch (e) {
+                        stopCamera();
+                        scanStatus.textContent =
+                            "Camera permission denied or unavailable. Allow camera permission and use HTTPS or localhost.";
+                    }
+                });
+                stopBtn.addEventListener("click", () => {
+                    stopCamera();
+                    scanStatus.textContent = "Camera stopped.";
+                });
+                document.getElementById("imageFile").addEventListener("change", (e) => {
+                    const file = e.target.files?.[0];
+                    if (!file) return;
+                    if (!window.jsQR) {
+                        scanStatus.textContent = "Scanner library failed to load. Check internet.";
+                        return;
+                    }
+                    const img = new Image(),
+                        url = URL.createObjectURL(file);
+                    img.onload = () => {
+                        try {
+                            const c = document.createElement("canvas");
+                            c.width = img.naturalWidth;
+                            c.height = img.naturalHeight;
+                            const ctx = c.getContext("2d");
+                            ctx.drawImage(img, 0, 0);
+                            const d = ctx.getImageData(0, 0, c.width, c.height);
+                            const code = jsQR(d.data, d.width, d.height, { inversionAttempts: "attemptBoth" });
+                            if (code) {
+                                showResult(code.data);
+                                scanStatus.textContent = "QR decoded from image.";
+                            } else scanStatus.textContent = "No QR code found in this image.";
+                        } catch (err) {
+                            scanStatus.textContent = "Could not read this image.";
+                        } finally {
+                            URL.revokeObjectURL(url);
+                            e.target.value = "";
+                        }
+                    };
+                    img.onerror = () => {
+                        URL.revokeObjectURL(url);
+                        scanStatus.textContent = "Could not load image.";
+                    };
+                    img.src = url;
+                });
+                document
+                    .getElementById("manualBtn")
+                    .addEventListener("click", () => showResult(document.getElementById("manual").value));
+                copyBtn.addEventListener("click", async () => {
+                    try {
+                        await navigator.clipboard.writeText(result.textContent);
+                        scanStatus.textContent = "Result copied.";
+                    } catch (e) {
+                        scanStatus.textContent = "Copy not available. Select and copy the result manually.";
+                    }
+                });
+                window.addEventListener("pagehide", stopCamera);
+                makeQR();
+            })();
+        </script>
+    </body>
+</html>
