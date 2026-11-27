@@ -31,16 +31,36 @@
       box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.06);
     }
 
-    .nav-pills .nav-link {
+    .tab-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 0.5rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .tab-btn {
+      background: #ffffff;
       color: #475569;
+      border: 1px solid var(--card-border);
       font-weight: 600;
       border-radius: 0.75rem;
       padding: 0.55rem 1rem;
+      cursor: pointer;
     }
 
-    .nav-pills .nav-link.active {
+    .tab-btn.active {
       background-color: var(--primary);
+      border-color: var(--primary);
       color: #ffffff;
+    }
+
+    .calc-pane {
+      display: none;
+    }
+
+    .calc-pane.active {
+      display: block;
     }
 
     .display-screen {
@@ -173,256 +193,271 @@
 
   <div class="row justify-content-center">
     <div class="col-12 col-lg-8">
-      <ul class="nav nav-pills justify-content-center gap-2 mb-4" id="calcTabs" role="tablist">
-        <li class="nav-item" role="presentation">
-          <button class="nav-link active" id="tab-std" data-bs-toggle="pill" data-bs-target="#pane-std" type="button" role="tab">
-            <i class="bi bi-plus-slash-minus me-1"></i>Standard
-          </button>
-        </li>
-        <li class="nav-item" role="presentation">
-          <button class="nav-link" id="tab-sci" data-bs-toggle="pill" data-bs-target="#pane-sci" type="button" role="tab">
-            <i class="bi bi-braces me-1"></i>Scientific
-          </button>
-        </li>
-        <li class="nav-item" role="presentation">
-          <button class="nav-link" id="tab-age" data-bs-toggle="pill" data-bs-target="#pane-age" type="button" role="tab">
-            <i class="bi bi-calendar-heart me-1"></i>Age
-          </button>
-        </li>
-        <li class="nav-item" role="presentation">
-          <button class="nav-link" id="tab-time" data-bs-toggle="pill" data-bs-target="#pane-time" type="button" role="tab">
-            <i class="bi bi-clock-history me-1"></i>Time
-          </button>
-        </li>
-      </ul>
+      <div class="tab-bar" role="tablist">
+        <button class="tab-btn active" data-target="#pane-std" type="button">
+          <i class="bi bi-plus-slash-minus me-1"></i>Standard
+        </button>
+        <button class="tab-btn" data-target="#pane-sci" type="button">
+          <i class="bi bi-braces me-1"></i>Scientific
+        </button>
+        <button class="tab-btn" data-target="#pane-age" type="button">
+          <i class="bi bi-calendar-heart me-1"></i>Age
+        </button>
+        <button class="tab-btn" data-target="#pane-time" type="button">
+          <i class="bi bi-clock-history me-1"></i>Time
+        </button>
+      </div>
 
-      <div class="tab-content">
-        <!-- STANDARD CALCULATOR -->
-        <div class="tab-pane fade show active" id="pane-std" role="tabpanel">
-          <div class="row g-4">
-            <div class="col-md-7">
-              <div class="calc-card p-3 p-sm-4">
-                <div class="display-screen mb-3 text-end">
-                  <div class="expr-line" id="stdExpr"></div>
-                  <div class="result-line" id="stdDisplay">0</div>
-                </div>
+      <!-- STANDARD CALCULATOR -->
+      <div class="calc-pane active" id="pane-std">
+        <div class="row g-4">
+          <div class="col-md-7">
+            <div class="calc-card p-3 p-sm-4">
+              <div class="display-screen mb-3 text-end">
+                <div class="expr-line" id="stdExpr"></div>
+                <div class="result-line" id="stdDisplay">0</div>
+              </div>
 
-                <div class="row g-2">
-                  <div class="col-3"><button type="button" class="btn calc-btn btn-op w-100" data-action="clear">AC</button></div>
-                  <div class="col-3"><button type="button" class="btn calc-btn btn-op w-100" data-action="backspace"><i class="bi bi-backspace"></i></button></div>
-                  <div class="col-3"><button type="button" class="btn calc-btn btn-op w-100" data-val="%">%</button></div>
-                  <div class="col-3"><button type="button" class="btn calc-btn btn-op w-100" data-val="/">&divide;</button></div>
+              <div class="row g-2">
+                <div class="col-3"><button type="button" class="btn calc-btn btn-op w-100" data-action="clear">AC</button></div>
+                <div class="col-3"><button type="button" class="btn calc-btn btn-op w-100" data-action="backspace"><i class="bi bi-backspace"></i></button></div>
+                <div class="col-3"><button type="button" class="btn calc-btn btn-op w-100" data-val="%">%</button></div>
+                <div class="col-3"><button type="button" class="btn calc-btn btn-op w-100" data-val="/">&divide;</button></div>
 
-                  <div class="col-3"><button type="button" class="btn calc-btn btn-num w-100" data-val="7">7</button></div>
-                  <div class="col-3"><button type="button" class="btn calc-btn btn-num w-100" data-val="8">8</button></div>
-                  <div class="col-3"><button type="button" class="btn calc-btn btn-num w-100" data-val="9">9</button></div>
-                  <div class="col-3"><button type="button" class="btn calc-btn btn-op w-100" data-val="*">&times;</button></div>
+                <div class="col-3"><button type="button" class="btn calc-btn btn-num w-100" data-val="7">7</button></div>
+                <div class="col-3"><button type="button" class="btn calc-btn btn-num w-100" data-val="8">8</button></div>
+                <div class="col-3"><button type="button" class="btn calc-btn btn-num w-100" data-val="9">9</button></div>
+                <div class="col-3"><button type="button" class="btn calc-btn btn-op w-100" data-val="*">&times;</button></div>
 
-                  <div class="col-3"><button type="button" class="btn calc-btn btn-num w-100" data-val="4">4</button></div>
-                  <div class="col-3"><button type="button" class="btn calc-btn btn-num w-100" data-val="5">5</button></div>
-                  <div class="col-3"><button type="button" class="btn calc-btn btn-num w-100" data-val="6">6</button></div>
-                  <div class="col-3"><button type="button" class="btn calc-btn btn-op w-100" data-val="-">&minus;</button></div>
+                <div class="col-3"><button type="button" class="btn calc-btn btn-num w-100" data-val="4">4</button></div>
+                <div class="col-3"><button type="button" class="btn calc-btn btn-num w-100" data-val="5">5</button></div>
+                <div class="col-3"><button type="button" class="btn calc-btn btn-num w-100" data-val="6">6</button></div>
+                <div class="col-3"><button type="button" class="btn calc-btn btn-op w-100" data-val="-">&minus;</button></div>
 
-                  <div class="col-3"><button type="button" class="btn calc-btn btn-num w-100" data-val="1">1</button></div>
-                  <div class="col-3"><button type="button" class="btn calc-btn btn-num w-100" data-val="2">2</button></div>
-                  <div class="col-3"><button type="button" class="btn calc-btn btn-num w-100" data-val="3">3</button></div>
-                  <div class="col-3"><button type="button" class="btn calc-btn btn-op w-100" data-val="+">+</button></div>
+                <div class="col-3"><button type="button" class="btn calc-btn btn-num w-100" data-val="1">1</button></div>
+                <div class="col-3"><button type="button" class="btn calc-btn btn-num w-100" data-val="2">2</button></div>
+                <div class="col-3"><button type="button" class="btn calc-btn btn-num w-100" data-val="3">3</button></div>
+                <div class="col-3"><button type="button" class="btn calc-btn btn-op w-100" data-val="+">+</button></div>
 
-                  <div class="col-3"><button type="button" class="btn calc-btn btn-num w-100" data-action="sign">+/-</button></div>
-                  <div class="col-3"><button type="button" class="btn calc-btn btn-num w-100" data-val="0">0</button></div>
-                  <div class="col-3"><button type="button" class="btn calc-btn btn-num w-100" data-val=".">.</button></div>
-                  <div class="col-3"><button type="button" class="btn calc-btn btn-eq w-100" data-action="eval">=</button></div>
-                </div>
+                <div class="col-3"><button type="button" class="btn calc-btn btn-num w-100" data-action="sign">+/-</button></div>
+                <div class="col-3"><button type="button" class="btn calc-btn btn-num w-100" data-val="0">0</button></div>
+                <div class="col-3"><button type="button" class="btn calc-btn btn-num w-100" data-val=".">.</button></div>
+                <div class="col-3"><button type="button" class="btn calc-btn btn-eq w-100" data-action="eval">=</button></div>
               </div>
             </div>
+          </div>
 
-            <div class="col-md-5">
-              <div class="calc-card p-3 p-sm-4 h-100 d-flex flex-column">
-                <div class="d-flex justify-content-between align-items-center mb-2 pb-2 border-bottom">
-                  <h2 class="h6 fw-bold mb-0"><i class="bi bi-clock me-1"></i>History</h2>
-                  <button type="button" class="btn btn-sm btn-link text-secondary p-0" id="clearHistory">Clear</button>
-                </div>
-                <div id="historyList" class="flex-grow-1 overflow-auto" style="max-height:290px">
-                  <p class="text-secondary small text-center my-4">No calculations yet.</p>
-                </div>
+          <div class="col-md-5">
+            <div class="calc-card p-3 p-sm-4 h-100 d-flex flex-column">
+              <div class="d-flex justify-content-between align-items-center mb-2 pb-2 border-bottom">
+                <h2 class="h6 fw-bold mb-0"><i class="bi bi-clock me-1"></i>History</h2>
+                <button type="button" class="btn btn-sm btn-link text-secondary p-0" id="clearHistory">Clear</button>
+              </div>
+              <div id="historyList" class="flex-grow-1 overflow-auto" style="max-height:290px">
+                <p class="text-secondary small text-center my-4">No calculations yet.</p>
               </div>
             </div>
           </div>
         </div>
+      </div>
 
-        <!-- SCIENTIFIC CALCULATOR -->
-        <div class="tab-pane fade" id="pane-sci" role="tabpanel">
-          <div class="calc-card p-3 p-sm-4">
-            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-              <div class="btn-group btn-group-sm" role="group">
-                <input type="radio" class="btn-check" name="angleMode" id="modeDeg" value="DEG" checked>
-                <label class="btn btn-outline-primary" for="modeDeg">DEG</label>
-                <input type="radio" class="btn-check" name="angleMode" id="modeRad" value="RAD">
-                <label class="btn btn-outline-primary" for="modeRad">RAD</label>
+      <!-- SCIENTIFIC CALCULATOR -->
+      <div class="calc-pane" id="pane-sci">
+        <div class="calc-card p-3 p-sm-4">
+          <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+            <div class="btn-group btn-group-sm" role="group">
+              <input type="radio" class="btn-check" name="angleMode" id="modeDeg" value="DEG" checked>
+              <label class="btn btn-outline-primary" for="modeDeg">DEG</label>
+              <input type="radio" class="btn-check" name="angleMode" id="modeRad" value="RAD">
+              <label class="btn btn-outline-primary" for="modeRad">RAD</label>
+            </div>
+            <span class="badge rounded-pill text-bg-light border text-secondary" id="memBadge">Memory: 0</span>
+          </div>
+
+          <div class="display-screen mb-3 text-end">
+            <div class="expr-line" id="sciExpr"></div>
+            <div class="result-line" id="sciDisplay">0</div>
+          </div>
+
+          <div class="row g-2 mb-2">
+            <div class="col-3 col-sm-2"><button type="button" class="btn btn-sci w-100" data-mem="mc">MC</button></div>
+            <div class="col-3 col-sm-2"><button type="button" class="btn btn-sci w-100" data-mem="mr">MR</button></div>
+            <div class="col-3 col-sm-2"><button type="button" class="btn btn-sci w-100" data-mem="mplus">M+</button></div>
+            <div class="col-3 col-sm-2"><button type="button" class="btn btn-sci w-100" data-mem="mminus">M-</button></div>
+            <div class="col-6 col-sm-2"><button type="button" class="btn btn-sci w-100" data-sci="sin">sin</button></div>
+            <div class="col-6 col-sm-2"><button type="button" class="btn btn-sci w-100" data-sci="cos">cos</button></div>
+          </div>
+
+          <div class="row g-2 mb-2">
+            <div class="col-3 col-sm-2"><button type="button" class="btn btn-sci w-100" data-sci="tan">tan</button></div>
+            <div class="col-3 col-sm-2"><button type="button" class="btn btn-sci w-100" data-sci="sqrt">&radic;x</button></div>
+            <div class="col-3 col-sm-2"><button type="button" class="btn btn-sci w-100" data-sci="sq">x&sup2;</button></div>
+            <div class="col-3 col-sm-2"><button type="button" class="btn btn-sci w-100" data-sci="cube">x&sup3;</button></div>
+            <div class="col-6 col-sm-2"><button type="button" class="btn btn-sci w-100" data-sci="log">log</button></div>
+            <div class="col-6 col-sm-2"><button type="button" class="btn btn-sci w-100" data-sci="ln">ln</button></div>
+          </div>
+
+          <div class="row g-2">
+            <div class="col-3"><button type="button" class="btn calc-btn btn-op w-100" data-sval="(">(</button></div>
+            <div class="col-3"><button type="button" class="btn calc-btn btn-op w-100" data-sval=")">)</button></div>
+            <div class="col-3"><button type="button" class="btn calc-btn btn-op w-100" data-sval="^">x&#7512;</button></div>
+            <div class="col-3"><button type="button" class="btn calc-btn btn-op w-100" data-saction="clear">AC</button></div>
+
+            <div class="col-3"><button type="button" class="btn calc-btn btn-num w-100" data-sval="7">7</button></div>
+            <div class="col-3"><button type="button" class="btn calc-btn btn-num w-100" data-sval="8">8</button></div>
+            <div class="col-3"><button type="button" class="btn calc-btn btn-num w-100" data-sval="9">9</button></div>
+            <div class="col-3"><button type="button" class="btn calc-btn btn-op w-100" data-sval="/">&divide;</button></div>
+
+            <div class="col-3"><button type="button" class="btn calc-btn btn-num w-100" data-sval="4">4</button></div>
+            <div class="col-3"><button type="button" class="btn calc-btn btn-num w-100" data-sval="5">5</button></div>
+            <div class="col-3"><button type="button" class="btn calc-btn btn-num w-100" data-sval="6">6</button></div>
+            <div class="col-3"><button type="button" class="btn calc-btn btn-op w-100" data-sval="*">&times;</button></div>
+
+            <div class="col-3"><button type="button" class="btn calc-btn btn-num w-100" data-sval="1">1</button></div>
+            <div class="col-3"><button type="button" class="btn calc-btn btn-num w-100" data-sval="2">2</button></div>
+            <div class="col-3"><button type="button" class="btn calc-btn btn-num w-100" data-sval="3">3</button></div>
+            <div class="col-3"><button type="button" class="btn calc-btn btn-op w-100" data-sval="-">&minus;</button></div>
+
+            <div class="col-3"><button type="button" class="btn calc-btn btn-sci w-100" data-sval="π">&pi;</button></div>
+            <div class="col-3"><button type="button" class="btn calc-btn btn-num w-100" data-sval="0">0</button></div>
+            <div class="col-3"><button type="button" class="btn calc-btn btn-num w-100" data-sval=".">.</button></div>
+            <div class="col-3"><button type="button" class="btn calc-btn btn-op w-100" data-sval="+">+</button></div>
+
+            <div class="col-6"><button type="button" class="btn calc-btn btn-sci w-100" data-sval="e">e</button></div>
+            <div class="col-3"><button type="button" class="btn calc-btn btn-op w-100" data-saction="back"><i class="bi bi-backspace"></i></button></div>
+            <div class="col-3"><button type="button" class="btn calc-btn btn-eq w-100" data-saction="eval">=</button></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- AGE CALCULATOR -->
+      <div class="calc-pane" id="pane-age">
+        <div class="calc-card p-3 p-sm-4">
+          <h2 class="h6 fw-bold mb-3">Age &amp; Milestone Calculator</h2>
+          <div class="row g-3 mb-4">
+            <div class="col-sm-6">
+              <label class="form-label small fw-semibold" for="birthDate">Date of Birth</label>
+              <input type="date" class="form-control" id="birthDate">
+            </div>
+            <div class="col-sm-6">
+              <label class="form-label small fw-semibold" for="targetDate">Age at Date</label>
+              <input type="date" class="form-control" id="targetDate">
+            </div>
+          </div>
+
+          <div class="row g-3 mb-3">
+            <div class="col-4">
+              <div class="stat-box">
+                <div class="stat-val" id="ageYears">0</div>
+                <div class="stat-lbl">Years</div>
               </div>
-              <span class="badge rounded-pill text-bg-light border text-secondary" id="memBadge">Memory: 0</span>
             </div>
-
-            <div class="display-screen mb-3 text-end">
-              <div class="expr-line" id="sciExpr"></div>
-              <div class="result-line" id="sciDisplay">0</div>
+            <div class="col-4">
+              <div class="stat-box">
+                <div class="stat-val" id="ageMonths">0</div>
+                <div class="stat-lbl">Months</div>
+              </div>
             </div>
-
-            <div class="row g-2 mb-2">
-              <div class="col-3 col-sm-2"><button type="button" class="btn btn-sci w-100" data-mem="mc">MC</button></div>
-              <div class="col-3 col-sm-2"><button type="button" class="btn btn-sci w-100" data-mem="mr">MR</button></div>
-              <div class="col-3 col-sm-2"><button type="button" class="btn btn-sci w-100" data-mem="mplus">M+</button></div>
-              <div class="col-3 col-sm-2"><button type="button" class="btn btn-sci w-100" data-mem="mminus">M-</button></div>
-              <div class="col-6 col-sm-2"><button type="button" class="btn btn-sci w-100" data-sci="sin">sin</button></div>
-              <div class="col-6 col-sm-2"><button type="button" class="btn btn-sci w-100" data-sci="cos">cos</button></div>
+            <div class="col-4">
+              <div class="stat-box">
+                <div class="stat-val" id="ageDays">0</div>
+                <div class="stat-lbl">Days</div>
+              </div>
             </div>
+          </div>
 
-            <div class="row g-2 mb-2">
-              <div class="col-3 col-sm-2"><button type="button" class="btn btn-sci w-100" data-sci="tan">tan</button></div>
-              <div class="col-3 col-sm-2"><button type="button" class="btn btn-sci w-100" data-sci="sqrt">&radic;x</button></div>
-              <div class="col-3 col-sm-2"><button type="button" class="btn btn-sci w-100" data-sci="sq">x&sup2;</button></div>
-              <div class="col-3 col-sm-2"><button type="button" class="btn btn-sci w-100" data-sci="cube">x&sup3;</button></div>
-              <div class="col-6 col-sm-2"><button type="button" class="btn btn-sci w-100" data-sci="log">log</button></div>
-              <div class="col-6 col-sm-2"><button type="button" class="btn btn-sci w-100" data-sci="ln">ln</button></div>
+          <div class="row g-3">
+            <div class="col-sm-4">
+              <div class="stat-box">
+                <div class="stat-val fs-5" id="totalDaysLived">0</div>
+                <div class="stat-lbl">Total Days</div>
+              </div>
             </div>
-
-            <div class="row g-2">
-              <div class="col-3"><button type="button" class="btn calc-btn btn-op w-100" data-sval="(">(</button></div>
-              <div class="col-3"><button type="button" class="btn calc-btn btn-op w-100" data-sval=")">)</button></div>
-              <div class="col-3"><button type="button" class="btn calc-btn btn-op w-100" data-sval="**">x&#7512;</button></div>
-              <div class="col-3"><button type="button" class="btn calc-btn btn-op w-100" data-saction="clear">AC</button></div>
-
-              <div class="col-3"><button type="button" class="btn calc-btn btn-num w-100" data-sval="7">7</button></div>
-              <div class="col-3"><button type="button" class="btn calc-btn btn-num w-100" data-sval="8">8</button></div>
-              <div class="col-3"><button type="button" class="btn calc-btn btn-num w-100" data-sval="9">9</button></div>
-              <div class="col-3"><button type="button" class="btn calc-btn btn-op w-100" data-sval="/">&divide;</button></div>
-
-              <div class="col-3"><button type="button" class="btn calc-btn btn-num w-100" data-sval="4">4</button></div>
-              <div class="col-3"><button type="button" class="btn calc-btn btn-num w-100" data-sval="5">5</button></div>
-              <div class="col-3"><button type="button" class="btn calc-btn btn-num w-100" data-sval="6">6</button></div>
-              <div class="col-3"><button type="button" class="btn calc-btn btn-op w-100" data-sval="*">&times;</button></div>
-
-              <div class="col-3"><button type="button" class="btn calc-btn btn-num w-100" data-sval="1">1</button></div>
-              <div class="col-3"><button type="button" class="btn calc-btn btn-num w-100" data-sval="2">2</button></div>
-              <div class="col-3"><button type="button" class="btn calc-btn btn-num w-100" data-sval="3">3</button></div>
-              <div class="col-3"><button type="button" class="btn calc-btn btn-op w-100" data-sval="-">&minus;</button></div>
-
-              <div class="col-3"><button type="button" class="btn calc-btn btn-sci w-100" data-sval="Math.PI">&pi;</button></div>
-              <div class="col-3"><button type="button" class="btn calc-btn btn-num w-100" data-sval="0">0</button></div>
-              <div class="col-3"><button type="button" class="btn calc-btn btn-num w-100" data-sval=".">.</button></div>
-              <div class="col-3"><button type="button" class="btn calc-btn btn-op w-100" data-sval="+">+</button></div>
-
-              <div class="col-6"><button type="button" class="btn calc-btn btn-sci w-100" data-sval="Math.E">e</button></div>
-              <div class="col-3"><button type="button" class="btn calc-btn btn-op w-100" data-saction="back"><i class="bi bi-backspace"></i></button></div>
-              <div class="col-3"><button type="button" class="btn calc-btn btn-eq w-100" data-saction="eval">=</button></div>
+            <div class="col-sm-4">
+              <div class="stat-box">
+                <div class="stat-val fs-5" id="nextBirthdayDays">—</div>
+                <div class="stat-lbl">Next Birthday</div>
+              </div>
+            </div>
+            <div class="col-sm-4">
+              <div class="stat-box">
+                <div class="stat-val fs-5" id="zodiacSign">—</div>
+                <div class="stat-lbl">Zodiac Sign</div>
+              </div>
             </div>
           </div>
         </div>
+      </div>
 
-        <!-- AGE CALCULATOR -->
-        <div class="tab-pane fade" id="pane-age" role="tabpanel">
-          <div class="calc-card p-3 p-sm-4">
-            <h2 class="h6 fw-bold mb-3">Age &amp; Milestone Calculator</h2>
-            <div class="row g-3 mb-4">
-              <div class="col-sm-6">
-                <label class="form-label small fw-semibold" for="birthDate">Date of Birth</label>
-                <input type="date" class="form-control" id="birthDate">
-              </div>
-              <div class="col-sm-6">
-                <label class="form-label small fw-semibold" for="targetDate">Age at Date</label>
-                <input type="date" class="form-control" id="targetDate">
+      <!-- TIME CALCULATOR -->
+      <div class="calc-pane" id="pane-time">
+        <div class="calc-card p-3 p-sm-4 mb-4">
+          <h2 class="h6 fw-bold mb-3">Add / Subtract Duration</h2>
+          <div class="row g-2 align-items-end mb-3">
+            <div class="col-sm-4">
+              <label class="form-label small fw-semibold" for="baseTime">Start Time</label>
+              <input type="time" class="form-control" id="baseTime" step="1" value="09:00:00">
+            </div>
+            <div class="col-4 col-sm-2">
+              <label class="form-label small fw-semibold" for="addHrs">Hours</label>
+              <input type="number" class="form-control" id="addHrs" value="1" min="0">
+            </div>
+            <div class="col-4 col-sm-2">
+              <label class="form-label small fw-semibold" for="addMins">Minutes</label>
+              <input type="number" class="form-control" id="addMins" value="30" min="0">
+            </div>
+            <div class="col-4 col-sm-2">
+              <label class="form-label small fw-semibold" for="addSecs">Seconds</label>
+              <input type="number" class="form-control" id="addSecs" value="0" min="0">
+            </div>
+            <div class="col-12 col-sm-2 d-flex gap-1">
+              <button type="button" class="btn btn-primary w-50 fw-bold" id="btnAddTime" title="Add">+</button>
+              <button type="button" class="btn btn-outline-primary w-50 fw-bold" id="btnSubTime" title="Subtract">&minus;</button>
+            </div>
+          </div>
+          <div class="p-3 rounded-3 bg-light border d-flex justify-content-between align-items-center">
+            <span class="small text-secondary fw-semibold">Resulting Time:</span>
+            <span class="fw-bold fs-5 text-dark" id="timeMathResult" style="font-family:'JetBrains Mono',monospace">10:30:00</span>
+          </div>
+        </div>
+
+        <div class="calc-card p-3 p-sm-4">
+          <h2 class="h6 fw-bold mb-3">Time Difference Between Two Times</h2>
+          <div class="row g-3 mb-3">
+            <div class="col-sm-6">
+              <label class="form-label small fw-semibold" for="diffStart">Start Time</label>
+              <input type="time" class="form-control" id="diffStart" value="09:00">
+            </div>
+            <div class="col-sm-6">
+              <label class="form-label small fw-semibold" for="diffEnd">End Time (next day if earlier)</label>
+              <input type="time" class="form-control" id="diffEnd" value="17:30">
+            </div>
+          </div>
+          <div class="row g-3">
+            <div class="col-sm-6">
+              <div class="stat-box">
+                <div class="stat-val fs-5" id="diffFormatted">8h 30m</div>
+                <div class="stat-lbl">Elapsed Duration</div>
               </div>
             </div>
-
-            <div class="row g-3 mb-3">
-              <div class="col-4">
-                <div class="stat-box">
-                  <div class="stat-val" id="ageYears">0</div>
-                  <div class="stat-lbl">Years</div>
-                </div>
-              </div>
-              <div class="col-4">
-                <div class="stat-box">
-                  <div class="stat-val" id="ageMonths">0</div>
-                  <div class="stat-lbl">Months</div>
-                </div>
-              </div>
-              <div class="col-4">
-                <div class="stat-box">
-                  <div class="stat-val" id="ageDays">0</div>
-                  <div class="stat-lbl">Days</div>
-                </div>
-              </div>
-            </div>
-
-            <div class="row g-3">
-              <div class="col-sm-4">
-                <div class="stat-box">
-                  <div class="stat-val fs-5" id="totalDaysLived">0</div>
-                  <div class="stat-lbl">Total Days</div>
-                </div>
-              </div>
-              <div class="col-sm-4">
-                <div class="stat-box">
-                  <div class="stat-val fs-5" id="nextBirthdayDays">—</div>
-                  <div class="stat-lbl">Next Birthday</div>
-                </div>
-              </div>
-              <div class="col-sm-4">
-                <div class="stat-box">
-                  <div class="stat-val fs-5" id="zodiacSign">—</div>
-                  <div class="stat-lbl">Zodiac Sign</div>
-                </div>
+            <div class="col-sm-6">
+              <div class="stat-box">
+                <div class="stat-val fs-5" id="diffDecimal">8.50 hrs</div>
+                <div class="stat-lbl">Decimal Hours</div>
               </div>
             </div>
           </div>
         </div>
+      </div>
+    </div>
+  </div>
+</div>
 
-        <!-- TIME CALCULATOR -->
-        <div class="tab-pane fade" id="pane-time" role="tabpanel">
-          <div class="calc-card p-3 p-sm-4 mb-4">
-            <h2 class="h6 fw-bold mb-3">Add / Subtract Duration</h2>
-            <div class="row g-2 align-items-end mb-3">
-              <div class="col-sm-4">
-                <label class="form-label small fw-semibold" for="baseTime">Start Time</label>
-                <input type="time" class="form-control" id="baseTime" step="1" value="09:00:00">
-              </div>
-              <div class="col-4 col-sm-2">
-                <label class="form-label small fw-semibold" for="addHrs">Hours</label>
-                <input type="number" class="form-control" id="addHrs" value="1" min="0">
-              </div>
-              <div class="col-4 col-sm-2">
-                <label class="form-label small fw-semibold" for="addMins">Minutes</label>
-                <input type="number" class="form-control" id="addMins" value="30" min="0">
-              </div>
-              <div class="col-4 col-sm-2">
-                <label class="form-label small fw-semibold" for="addSecs">Seconds</label>
-                <input type="number" class="form-control" id="addSecs" value="0" min="0">
-              </div>
-              <div class="col-12 col-sm-2 d-flex gap-1">
-                <button type="button" class="btn btn-primary w-50 fw-bold" id="btnAddTime" title="Add">+</button>
-                <button type="button" class="btn btn-outline-primary w-50 fw-bold" id="btnSubTime" title="Subtract">&minus;</button>
-              </div>
-            </div>
-            <div class="p-3 rounded-3 bg-light border d-flex justify-content-between align-items-center">
-              <span class="small text-secondary fw-semibold">Resulting Time:</span>
-              <span class="fw-bold fs-5 text-dark" id="timeMathResult" style="font-family:'JetBrains Mono',monospace">10:30:00</span>
-            </div>
-          </div>
-
-          <div class="calc-card p-3 p-sm-4">
-            <h2 class="h6 fw-bold mb-3">Time Difference Between Two Times</h2>
-            <div class="row g-3 mb-3">
-              <div class="col-sm-6">
-                <label class="form-label small fw-semibold" for="diffStart">Start Time</label>
-                <input type="time" class="form-control" id="diffStart" value="09:00">
-              </div>
-              <div class="col-sm-6">
-                <label class="form-label small fw-semibold" for="diffEnd">End Time (next day if earlier)</label>
-                <input type="time" class="form-control" id="diffEnd" value="17:30">
-              </div>
-            </div>
-            <div class="row g-3">
-              <div class="col-sm-6">
-                <div class="stat-box">
-                  <div class="stat-val fs-5" id
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+<script>
+$(function () {
+  // --- TAB SWITCHING ---
+  $(".tab-btn").on("click", function () {
+    const targetSelector = $(this).data("target");
+    $(".tab-btn").removeClass("active");
+    $(this).addClass("acti
