@@ -211,8 +211,8 @@
             }
         </style>
         <!-- Libraries: QR generation and QR decoding -->
-        <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-        <script src="https://cdnjs.cloudflare.com/ajax/libs/jsQR/1.4.0/jsQR.js"></script>
+        <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+        <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
     </head>
     <body>
         <div class="wrap">
@@ -404,15 +404,17 @@
                 }
                 function scanFrame() {
                     if (!stream) return;
-                    if (video.readyState === video.HAVE_ENOUGH_DATA) {
-                        const c = document.createElement("canvas");
-                        c.width = video.videoWidth;
-                        c.height = video.videoHeight;
-                        const ctx = c.getContext("2d");
-                        ctx.drawImage(video, 0, 0, c.width, c.height);
-                        const data = ctx.getImageData(0, 0, c.width, c.height);
-                        if (window.jsQR) {
-                            const code = jsQR(data.data, data.width, data.height, { inversionAttempts: "attemptBoth" });
+                    try {
+                        if (video.readyState === video.HAVE_ENOUGH_DATA && video.videoWidth && video.videoHeight) {
+                            const c = document.createElement("canvas");
+                            c.width = video.videoWidth;
+                            c.height = video.videoHeight;
+                            const ctx = c.getContext("2d", { willReadFrequently: true });
+                            ctx.drawImage(video, 0, 0, c.width, c.height);
+                            const data = ctx.getImageData(0, 0, c.width, c.height);
+                            const code = window.jsQR(data.data, data.width, data.height, {
+                                inversionAttempts: "attemptBoth",
+                            });
                             if (code && code.data) {
                                 showResult(code.data);
                                 scanStatus.textContent = "QR code detected.";
@@ -420,17 +422,20 @@
                                 return;
                             }
                         }
+                    } catch (err) {
+                        scanStatus.textContent = "Scanning... keep QR code steady and well lit.";
                     }
                     raf = requestAnimationFrame(scanFrame);
                 }
                 startBtn.addEventListener("click", async () => {
                     if (!navigator.mediaDevices?.getUserMedia) {
                         scanStatus.textContent =
-                            "Camera access is unavailable in this browser. Upload an image instead.";
+                            "Camera API unavailable. Open this page on HTTPS (GitHub Pages) or localhost, and try another modern browser.";
                         return;
                     }
-                    if (!window.jsQR) {
-                        scanStatus.textContent = "Scanner library failed to load. Check your internet connection.";
+                    if (typeof window.jsQR !== "function") {
+                        scanStatus.textContent =
+                            "QR scanning library did not load. Check internet connection, reload the page, or try the alternate browser.";
                         return;
                     }
                     try {
@@ -449,7 +454,15 @@
                     } catch (e) {
                         stopCamera();
                         scanStatus.textContent =
-                            "Camera permission denied or unavailable. Allow camera permission and use HTTPS or localhost.";
+                            "Camera failed: " +
+                            (e.name === "NotAllowedError"
+                                ? "permission denied; allow camera access"
+                                : e.name === "NotFoundError"
+                                  ? "no camera found"
+                                  : e.name === "NotReadableError"
+                                    ? "camera may be busy in another app"
+                                    : "camera unavailable") +
+                            ". Use HTTPS and allow camera permission.";
                     }
                 });
                 stopBtn.addEventListener("click", () => {
@@ -459,8 +472,9 @@
                 document.getElementById("imageFile").addEventListener("change", (e) => {
                     const file = e.target.files?.[0];
                     if (!file) return;
-                    if (!window.jsQR) {
-                        scanStatus.textContent = "Scanner library failed to load. Check internet.";
+                    if (typeof window.jsQR !== "function") {
+                        scanStatus.textContent = "QR decoder library did not load. Check internet and reload.";
+                        e.target.value = "";
                         return;
                     }
                     const img = new Image(),
