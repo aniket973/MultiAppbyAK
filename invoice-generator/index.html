@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#4f46e5">
+  <title>Quick Invoice Generator — Create, Print &amp; Share Invoices</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+  <style>
+    :root {
+      --primary: #4f46e5;
+      --primary-hover: #4338ca;
+      --bg-page: #f8fafc;
+      --card-border: #e2e8f0;
+      --text-muted: #64748b;
+    }
+
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: var(--bg-page);
+      color: #0f172a;
+    }
+
+    .small-label {
+      display: block;
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+    }
+
+    .card {
+      border: 1px solid var(--card-border);
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+    }
+
+    .invoice-preview {
+      background: #ffffff;
+      border: 1px solid var(--card-border);
+      border-radius: 1rem;
+      box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.07);
+    }
+
+    .brand-text {
+      color: var(--primary);
+    }
+
+    .item-row-card {
+      background: #f8fafc;
+      border: 1px solid var(--card-border);
+      border-radius: 0.75rem;
+      padding: 0.75rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .sticky-preview {
+      position: sticky;
+      top: 1.5rem;
+    }
+
+    @media (max-width: 991.98px) {
+      .sticky-preview {
+        position: static;
+      }
+    }
+
+    @media print {
+      body {
+        background: #ffffff !important;
+      }
+
+      .no-print,
+      header {
+        display: none !important;
+      }
+
+      .container {
+        max-width: 100% !important;
+        padding: 0 !important;
+        margin: 0 !important;
+      }
+
+      .col-lg-7 {
+        width: 100% !important;
+        flex: 0 0 100% !important;
+        max-width: 100% !important;
+      }
+
+      .invoice-preview {
+        border: none !important;
+        box-shadow: none !important;
+        padding: 0 !important;
+      }
+    }
+  </style>
+</head>
+<body>
+<div class="container py-4 py-md-5">
+  <header class="text-center mb-4">
+    <div class="d-inline-flex align-items-center justify-content-center rounded-4 mb-2" style="width:48px;height:48px;background:#e0e7ff;color:#4f46e5;font-size:24px">
+      <i class="bi bi-receipt-cutoff"></i>
+    </div>
+    <h1 class="h3 fw-bold text-dark mb-1" id="headerTitle">Studio Craft</h1>
+    <p class="text-secondary mb-0 small">Invoice Generator &middot; Create, print and share invoices</p>
+  </header>
+
+  <div class="row g-4 align-items-start">
+    <section class="col-lg-5 no-print">
+      <div class="card rounded-4 p-3 p-sm-4 mb-3">
+        <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom">
+          <h2 class="h6 fw-bold mb-0">Business information</h2>
+          <button class="btn btn-sm btn-outline-primary rounded-pill" id="toggleBusiness" type="button">
+            <i class="bi bi-pencil-square me-1"></i>Edit
+          </button>
+        </div>
+        <div id="businessFields" hidden>
+          <label class="small-label mb-1" for="company">Business name</label>
+          <input class="form-control mb-3" id="company" value="Studio Craft">
+
+          <label class="small-label mb-1" for="address">Address</label>
+          <textarea class="form-control mb-3" id="address" rows="3">123 Market Street, Suite 4B
+Downtown District
+City, State 400001</textarea>
+
+          <label class="small-label mb-1" for="companyPhone">Phone number</label>
+          <input class="form-control mb-3" id="companyPhone" type="tel" value="9876543210">
+
+          <label class="small-label mb-1" for="socialHandle">Social / Instagram handle</label>
+          <input class="form-control mb-2" id="socialHandle" value="@yourstudiohandle">
+        </div>
+
+        <div class="row g-2 mt-1">
+          <div class="col-6">
+            <label class="small-label mb-1" for="invoiceNo">Invoice number</label>
+            <input class="form-control" id="invoiceNo" value="INV-2026-001">
+          </div>
+          <div class="col-6">
+            <label class="small-label mb-1" for="invoiceDate">Date</label>
+            <input class="form-control" id="invoiceDate" type="date">
+          </div>
+        </div>
+      </div>
+
+      <div class="card rounded-4 p-3 p-sm-4 mb-3">
+        <h2 class="h6 fw-bold mb-3 pb-2 border-bottom">Customer information <span class="text-secondary fw-normal">(optional)</span></h2>
+        <label class="small-label mb-1" for="clientName">Customer name</label>
+        <input class="form-control mb-3" id="clientName" placeholder="e.g. Alex Morgan">
+
+        <label class="small-label mb-1" for="clientPhone">Customer WhatsApp number</label>
+        <input class="form-control" id="clientPhone" type="tel" placeholder="e.g. 919876543210">
+        <div class="form-text">Include country code for direct WhatsApp sharing. Leave blank to choose a contact manually.</div>
+      </div>
+
+      <div class="card rounded-4 p-3 p-sm-4 mb-3">
+        <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom">
+          <h2 class="h6 fw-bold mb-0">Items / services</h2>
+          <button class="btn btn-sm btn-outline-primary rounded-pill" id="addItem" type="button">
+            <i class="bi bi-plus-lg me-1"></i>Add item
+          </button>
+        </div>
+        <div id="itemsEditor"></div>
+
+        <div class="row g-2 mt-2 pt-2 border-top">
+          <div class="col-6">
+            <label class="small-label mb-1" for="discountAmt">Discount (₹)</label>
+            <input class="form-control" id="discountAmt" type="number" min="0" step="0.01" value="0">
+          </div>
+          <div class="col-6">
+            <label class="small-label mb-1" for="taxRate">Tax (%)</label>
+            <input class="form-control" id="taxRate" type="number" min="0" max="100" step="0.1" value="0">
+          </div>
+        </div>
+      </div>
+
+      <div class="d-grid gap-2">
+        <button class="btn btn-dark btn-lg rounded-pill fw-semibold action-btn" id="printButton" type="button">
+          <i class="bi bi-printer me-2"></i>Print / Save as PDF
+        </button>
+        <button class="btn btn-success btn-lg rounded-pill fw-semibold action-btn" id="whatsappButton" type="button" style="background:#25d366;border-color:#25d366">
+          <i class="bi bi-whatsapp me-2"></i>Send to WhatsApp
+        </button>
+        <button class="btn btn-outline-secondary rounded-pill" id="clearButton" type="button">
+          <i class="bi bi-arrow-counterclockwise me-1"></i>Reset invoice items
+        </button>
+      </div>
+      <p class="small text-secondary text-center mt-3 mb-0">
+        <i class="bi bi-shield-check me-1"></i>Invoice details are saved in this browser on this device.
+      </p>
+    </section>
+
+    <section class="col-lg-7">
+      <div class="sticky-preview">
+        <div class="d-flex justify-content-between align-items-center mb-2 no-print">
+          <span class="small-label">Live invoice preview</span>
+          <span class="badge rounded-pill text-bg-primary">Instant update</span>
+        </div>
+
+        <article id="printable-invoice" class="invoice-preview p-4 p-sm-5">
+          <div class="row g-3 justify-content-between border-bottom pb-4 mb-4">
+            <div class="col-7">
+              <h3 class="fw-bold text-dark mb-2" id="pCompany">Studio Craft</h3>
+              <p class="text-secondary small mb-1" id="pAddress" style="white-space:pre-line">123 Market Street, Suite 4B
+Downtown District
+City, State 400001</p>
+              <p class="small text-secondary mb-1">Phone: <strong class="text-dark" id="pCompanyPhone">9876543210</strong></p>
+              <p class="small text-secondary mb-0">Social: <strong class="text-dark" id="pSocial">@yourstudiohandle</strong></p>
+            </div>
+            <div class="col-5 text-end">
+              <div class="fw-bold text-secondary">INVOICE</div>
+              <div class="small text-secondary mt-2">Invoice #: <strong class="text-dark" id="pInvoiceNo"></strong></div>
+              <div class="small text-secondary">Date: <strong class="text-dark" id="pDate"></strong></div>
+            </div>
+          </div>
+
+          <div id="billTo" class="rounded-3 border bg-light p-3 mb-4" hidden>
+            <div class="small-label mb-1">Billed to</div>
+            <div class="fw-bold text-dark" id="pClientName"></div>
+            <div class="small text-secondary" id="pClientPhone"></div>
+          </div>
+
+          <div class="table-responsive mb-4">
+            <table class="table align-middle">
+              <thead class="table-light">
+                <tr>
+                  <th>Description</th>
+                  <th class="text-center">Qty</th>
+                  <th class="text-end">Price (₹)</th>
+                  <th class="text-end">Total (₹)</th>
+                </tr>
+              </thead>
+              <tbody id="previewItems"></tbody>
+            </table>
+          </div>
+
+          <div class="row justify-content-end border-top pt-3">
+            <div class="col-10 col-sm-7 col-md-6">
+              <div class="d-flex justify-content-between small text-secondary mb-1">
+                <span>Subtotal</span>
+                <span id="subtotalAmount">₹0.00</span>
+              </div>
+              <div class="d-flex justify-content-between small text-secondary mb-1" id="discountRow" hidden>
+                <span>Discount</span>
+                <span id="discountAmount">-₹0.00</span>
+              </div>
+              <div class="d-flex justify-content-between small text-secondary mb-2" id="taxRow" hidden>
+                <span>Tax (<span id="taxPercentLabel">0</span>%)</span>
+                <span id="taxAmount">₹0.00</span>
+              </div>
+              <div class="d-flex justify-content-between align-items-center pt-2 border-top">
+                <strong class="text-dark">Grand Total</strong>
+                <strong class="brand-text fs-5" id="grandTotal">₹0.00</strong>
+              </div>
+            </div>
+          </div>
+
+          <footer class="mt-5 pt-3 border-top text-center text-secondary small">
+            <em>Thank you for your business! Connect with us at <strong id="pFooterSocial">@yourstudiohandle</strong></em>
+          </footer>
+        </article>
+      </div>
+    </section>
+  </div>
+</div>
+
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+<script>
+$(function () {
+  const STORAGE_KEY = "quickInvoiceGeneratorState_v1";
+
+  const defaultItems = [
+    { desc: "Consultation & Design Service", qty: 1, price: 1500 },
+    { desc: "Standard Package Item", qty: 1, price: 850 }
+  ];
+
+  let items = [...defaultItems];
+
+  function formatINR(num) {
+    const safe = Number.isFinite(num) ? num : 0;
+    return "₹" + safe.toLocaleString("en-IN", {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2
+    });
+  }
+
+  function escapeHtml(text) {
+    return $("<div>").text(text || "").html();
+  }
+
+  function saveState() {
+    const state = {
+      company: $("#company").val(),
+      address: $("#address").val(),
+      companyPhone: $("#companyPhone").val(),
+      socialHandle: $("#socialHandle").val(),
+      invoiceNo: $("#invoiceNo").val(),
+      invoiceDate: $("#invoiceDate").val(),
+      clientName: $("#clientName").val(),
+      clientPhone: $("#clientPhone").val(),
+      discountAmt: $("#discountAmt").val(),
+      taxRate: $("#taxRate").val(),
+      items: items
+    };
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    } catch (e) {
+      // Ignore storage quota or private mode restrictions
+    }
+  }
+
+  function loadState() {
+    const today = new Date().toISOString().split("T")[0];
+    $("#invoiceDate").val(today);
+
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return;
+      const saved = JSON.parse(raw);
+      if (saved.company !== undefined) $("#company").val(saved.company);
+      if (saved.address !== undefined) $("#address").val(saved.address);
+      if (saved.companyPhone !== undefined) $("#companyPhone").val(saved.companyPhone);
+      if (saved.socialHandle !== undefined) $("#socialHandle").val(saved.socialHandle);
+      if (saved.invoiceNo !== undefined) $("#invoiceNo").val(saved.invoiceNo);
+      if (saved.invoiceDate) $("#invoiceDate").val(saved.invoiceDate);
+      if (saved.clientName !== undefined) $("#clientName").val(saved.clientName);
+      if (saved.clientPhone !== undefined) $("#clientPhone").val(saved.clientPhone);
+      if (saved.discountAmt !== undefined) $("#discountAmt").val(saved.discountAmt);
+      if (saved.taxRate !== undefined) $("#taxRate").val(saved.taxRate);
+      if (Array.isArray(saved.items) && saved.items.length > 0) {
+        items = saved.items;
+      }
+    } catch (e) {
+      // Ignore malformed saved state
+    }
+  }
+
+  function renderItemsEditor() {
+    const $editor = $("#itemsEditor").empty();
+
+    items.forEach((item, index) => {
+      const $card = $(`
+        <div class="item-row-card" data-index="${index}">
+          <div class="d-flex justify-content-between align-items-center mb-2">
+            <span class="small fw-semibold text-secondary">Item #${index + 1}</span>
+            ${items.length > 1
+              ? `<button type="button" class="btn btn-sm btn-link text-danger p-0 remove-item" title="Remove item"><i class="bi bi-trash"></i></button>`
+              : ""}
+          </div>
+          <input type="text" class="form-control form-control-sm mb-2 item-desc" placeholder="Item description" value="${escapeHtml(item.desc)}">
+          <div class="row g-2">
+            <div class="col-5">
+              <label class="small-label mb-1">Qty</label>
+              <input type="number" class="form-control form-control-sm item-qty" min="1" step="1" value="${item.qty}">
+            </div>
+            <div class="col-7">
+              <label class="small-label mb-1">Price (₹)</label>
+              <input type="number" class="form-control form-control-sm item-price" min="0" step="0.01" value="${item.price}">
+            </div>
+          </div>
+        </div>
+      `);
+      $editor.append($card);
+    });
+  }
+
+  function renderPreview() {
+    const company = ($("#company").val() || "Business Name").trim();
+    const address = $("#address").val() || "";
+    const companyPhone = ($("#companyPhone").val() || "").trim();
+    const social = ($("#socialHandle").val() || "").trim();
+    const invoiceNo = ($("#invoiceNo").val() || "INV-001").trim();
+    const dateVal = $("#invoiceDate").val();
+    const clientName = ($("#clientName").val() || "").trim();
+    const clientPhone = ($("#clientPhone").val() || "").trim();
+
+    $("#headerTitle").text(company);
+    $("#pCompany").text(company);
+    $("#pAddress").text(address);
+    $("#pCompanyPhone").text(companyPhone || "—");
+    $("#pSocial").text(social || "—");
+    $("#pFooterSocial").text(social || company);
+    $("#pInvoiceNo").text(invoiceNo);
+    $("#pDate").text(dateVal || "—");
+
+    if (clientName || clientPhone) {
+      $("#billTo").prop("hidden", false);
+      $("#pClientName").text(clientName || "Valued Customer");
+      $("#pClientPhone").text(clientPhone ? `WhatsApp: ${clientPhone}` : "");
+    } else {
+      $("#billTo").prop("hidden", true);
+    }
+
+    const $tbody = $("#previewItems").empty();
+    let subtotal = 0;
+
+    items.forEach((item) => {
+      const qty = Math.max(0, parseFloat(item.qty) || 0);
+      const price = Math.max(0, parseFloat(item.price) || 0);
+      const lineTotal = qty * price;
+      subtotal += lineTotal;
+
+      const descText = (item.desc || "").trim() || "Untitled Item";
+      $tbody.append(`
+        <tr>
+          <td>${escapeHtml(descText)}</td>
+          <td class="text-center">${qty}</td>
+          <td class="text-end">${formatINR(price)}</td>
+          <td class="text-end fw-semibold">${formatINR(lineTotal)}</td>
+        </tr>
+      `);
+    });
+
+    const discount = Math.max(0, parseFloat($("#discountAmt").val()) || 0);
+    const taxRate = Math.max(0, parseFloat($("#taxRate").val()) || 0);
+    const afterDiscount = Math.max(0, subtotal - discount);
+    const taxAmount = (afterDiscount * taxRate) / 100;
+    const grandTotal = afterDiscount + taxAmount;
+
+    $("#subtotalAmount").text(formatINR(subtotal));
+
+    if (discount > 0) {
+      $("#discountRow").prop("hidden", false);
+      $("#discountAmount").text("-" + formatINR(discount));
+    } else {
+      $("#discountRow").prop("hidden", true);
+    }
+
+    if (taxRate > 0) {
+      $("#taxRow").prop("hidden", false);
+      $("#taxPercentLabel").text(taxRate);
+      $("#taxAmount").text(formatINR(taxAmount));
+    } else {
+      $("#taxRow").prop("hidden", true);
+    }
+
+    $("#grandTotal").text(formatINR(grandTotal));
+    saveState();
+  }
+
+  $("#toggleBusiness").on("click", function () {
+    const $fields = $("#businessFields");
+    const isHidden = $fields.prop("hidden");
+    $fields.prop("hidden", !isHidden);
+    $(this).html(
+      isHidden
+        ? '<i class="bi bi-check2 me-1"></i>Done'
+        : '<i class="bi bi-pencil-square me-1"></i>Edit'
+    );
+  });
+
+  $("#addItem").on("click", function () {
+    items.push({ desc: "", qty: 1, price: 0 });
+    renderItemsEditor();
+    renderPreview();
+  });
+
+  $("#itemsEditor").on("click", ".remove-item", function () {
+    const idx = Number($(this).closest(".item-row-card").data("index"));
+    if (items.length > 1 && !Number.isNaN(idx)) {
+      items.splice(idx, 1);
+      renderItemsEditor();
+      renderPreview();
+    }
+  });
+
+  $("#itemsEditor").on("input", ".item-desc, .item-qty, .item-price", function () {
+    const $card = $(this).closest(".item-row-card");
+    const idx = Number($card.data("index"));
+    if (Number.isNaN(idx) || !items[idx]) return;
+
+    items[idx].desc = $card.find(".item-desc").val();
+    items[idx].qty = $card.find(".item-qty").val();
+    items[idx].price = $card.find(".item-price").val();
+    renderPreview();
+  });
+
+  $("input, textarea").not("#itemsEditor input").on("input change", function () {
+    renderPreview();
+  });
+
+  $("#printButton").on("click", function () {
+    window.print();
+  });
+
+  $("#whatsappButton").on("click", function () {
+    const company = ($("#company").val() || "Business").trim();
+    const invoiceNo = ($("#invoiceNo").val() || "").trim();
+    const dateVal = ($("#invoiceDate").val() || "").trim();
+    const clientName = ($("#clientName").val() || "").trim();
+    const rawPhone = ($("#clientPhone").val() || "").replace(/\D/g, "");
+    const grandTotalText = $("#grandTotal").text();
+
+    const lines = [
+      `*${company}*`,
+      `Invoice: *${invoiceNo}*` + (dateVal ? ` (${dateVal})` : ""),
+      clientName ? `Customer: ${clientName}` : null,
+      "",
+      ...items.map((item) => {
+        const qty = Math.max(0, parseFloat(item.qty) || 0);
+        const price = Math.max(0, parseFloat(item.price) || 0);
+        const name = (item.desc || "Item").trim();
+        return `• ${name} — ${qty} × ${formatINR(price)} = *${formatINR(qty * price)}*`;
+      }),
+      "",
+      `*Grand Total: ${grandTotalText}*`,
+      "Thank you for your business!"
+    ].filter(Boolean);
+
+    const encodedText = encodeURIComponent(lines.join("\n"));
+    const url = rawPhone
+      ? `https://wa.me/${rawPhone}?text=${encodedText}`
+      : `https://wa.me/?text=${encodedText}`;
+
+    window.open(url, "_blank", "noopener,noreferrer");
+  });
+
+  $("#clearButton").on("click", function () {
+    items = defaultItems.map((d) => ({ ...d }));
+    $("#discountAmt").val(0);
+    $("#taxRate").val(0);
+    $("#clientName").val("");
+    $("#clientPhone").val("");
+    renderItemsEditor();
+    renderPreview();
+  });
+
+  loadState();
+  renderItemsEditor();
+  renderPreview();
+});
+</script>
+</body>
+</html>
