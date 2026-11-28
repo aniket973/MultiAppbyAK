@@ -1,0 +1,859 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Browser Image Resizer - By AK</title>
+
+<style>
+:root {
+  --bg:#0f172a;
+  --card:#1e293b;
+  --card2:#273449;
+  --text:#f8fafc;
+  --muted:#94a3b8;
+  --accent:#38bdf8;
+  --green:#22c55e;
+  --red:#ef4444;
+  --border:#334155;
+}
+* { box-sizing:border-box; }
+body {
+  margin:0;
+  padding:20px;
+  background:var(--bg);
+  color:var(--text);
+  font-family:Arial,sans-serif;
+}
+.container { max-width:1100px; margin:auto; }
+header { text-align:center; margin:15px 0 25px; }
+header h1 { margin:0 0 8px; font-size:28px; }
+header p { color:var(--muted); margin:0; }
+.card {
+  background:var(--card);
+  border:1px solid var(--border);
+  border-radius:14px;
+  padding:20px;
+  margin-bottom:18px;
+}
+h2 { font-size:18px; margin:0 0 16px; }
+.upload {
+  border:2px dashed #475569;
+  border-radius:12px;
+  padding:35px 15px;
+  text-align:center;
+  cursor:pointer;
+  transition:.2s;
+}
+.upload:hover,.upload.dragover {
+  border-color:var(--accent);
+  background:#0c2638;
+}
+.upload strong { display:block; margin-bottom:8px; }
+.upload small { color:var(--muted); }
+input,select,button {
+  font:inherit;
+}
+input[type="number"],select {
+  width:100%;
+  padding:11px;
+  background:#0f172a;
+  color:var(--text);
+  border:1px solid var(--border);
+  border-radius:8px;
+  outline:none;
+}
+input[type="range"] { width:100%; accent-color:var(--accent); }
+input[type="checkbox"] { accent-color:var(--accent); }
+label {
+  display:block;
+  color:#cbd5e1;
+  font-size:13px;
+  margin-bottom:7px;
+}
+.grid {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:15px;
+}
+.field { min-width:0; }
+.row {
+  display:flex;
+  align-items:center;
+  gap:10px;
+  flex-wrap:wrap;
+}
+.check { display:flex; align-items:center; gap:8px; }
+.check label { margin:0; }
+.presets {
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px;
+  margin-top:12px;
+}
+button {
+  border:0;
+  border-radius:8px;
+  padding:11px 16px;
+  cursor:pointer;
+  font-weight:600;
+  transition:.2s;
+}
+button:disabled { opacity:.45; cursor:not-allowed; }
+.primary { background:var(--accent); color:#082f49; }
+.secondary { background:var(--card2); color:var(--text); }
+.success { background:var(--green); color:#052e16; }
+.danger { background:#7f1d1d; color:white; }
+.small-btn { padding:8px 11px; font-size:12px; }
+button:not(:disabled):hover { filter:brightness(1.12); }
+.status {
+  padding:12px;
+  border-radius:8px;
+  background:#0f172a;
+  color:var(--muted);
+  margin-top:15px;
+  font-size:13px;
+  overflow-wrap:anywhere;
+}
+.status.ok { color:#86efac; }
+.status.error { color:#fca5a5; }
+.preview-grid {
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+  gap:15px;
+}
+.preview-box {
+  background:#0f172a;
+  border:1px solid var(--border);
+  border-radius:10px;
+  padding:12px;
+  min-width:0;
+}
+.preview-box img {
+  width:100%;
+  height:210px;
+  object-fit:contain;
+  display:block;
+  background:#020617;
+  border-radius:7px;
+}
+.preview-box h3 { font-size:14px; margin:0 0 10px; }
+.info {
+  color:var(--muted);
+  font-size:12px;
+  line-height:1.7;
+  margin-top:9px;
+  overflow-wrap:anywhere;
+}
+.results { display:grid; gap:12px; }
+.result {
+  display:flex;
+  align-items:center;
+  gap:12px;
+  padding:12px;
+  border:1px solid var(--border);
+  border-radius:10px;
+  background:#0f172a;
+}
+.result img {
+  width:65px;
+  height:65px;
+  object-fit:contain;
+  background:#020617;
+  border-radius:6px;
+}
+.result-info { flex:1; min-width:0; }
+.result-info strong {
+  display:block;
+  font-size:13px;
+  overflow-wrap:anywhere;
+}
+.result-info small { color:var(--muted); line-height:1.7; }
+.result-actions { display:flex; gap:6px; flex-wrap:wrap; }
+.hidden { display:none !important; }
+footer {
+  text-align:center;
+  color:var(--muted);
+  font-size:12px;
+  padding:15px 0 5px;
+}
+@media(max-width:600px) {
+  body { padding:12px; }
+  header h1 { font-size:23px; }
+  .card { padding:15px; }
+  .grid { grid-template-columns:1fr; }
+  .result { align-items:flex-start; flex-wrap:wrap; }
+  .result-actions { width:100%; }
+  .result-actions button { flex:1; }
+}
+</style>
+</head>
+
+<body>
+<div class="container">
+
+<header>
+  <h1>🖼️ Image Resizer</h1>
+  <p>Resize, compress and convert images to your required size</p>
+</header>
+
+<section class="card">
+  <h2>1. Select Images</h2>
+  <div class="upload" id="dropArea">
+    <strong>Click here or drag and drop images</strong>
+    <small>Supports JPG, PNG, WEBP and other browser-supported image formats</small>
+    <input type="file" id="fileInput" accept="image/*" multiple hidden>
+  </div>
+  <div class="status" id="fileStatus">No images selected.</div>
+</section>
+
+<section class="card">
+  <h2>2. Resize Settings</h2>
+
+  <div class="grid">
+    <div class="field">
+      <label for="width">Width (pixels)</label>
+      <input type="number" id="width" min="1" max="20000" value="1200">
+    </div>
+    <div class="field">
+      <label for="height">Height (pixels)</label>
+      <input type="number" id="height" min="1" max="20000" value="1200">
+    </div>
+  </div>
+
+  <div class="row" style="margin-top:14px">
+    <div class="check">
+      <input type="checkbox" id="lockRatio" checked>
+      <label for="lockRatio">Maintain aspect ratio</label>
+    </div>
+  </div>
+
+  <div class="presets">
+    <button class="secondary small-btn" data-width="1920" data-height="1080">Full HD</button>
+    <button class="secondary small-btn" data-width="1280" data-height="720">HD</button>
+    <button class="secondary small-btn" data-width="1080" data-height="1080">Instagram Square</button>
+    <button class="secondary small-btn" data-width="1080" data-height="1350">Instagram Portrait</button>
+    <button class="secondary small-btn" data-width="800" data-height="800">800 × 800</button>
+    <button class="secondary small-btn" data-width="500" data-height="500">500 × 500</button>
+  </div>
+
+  <div class="grid" style="margin-top:20px">
+    <div class="field">
+      <label for="format">Output Format</label>
+      <select id="format">
+        <option value="image/jpeg">JPG / JPEG</option>
+        <option value="image/png">PNG</option>
+        <option value="image/webp">WEBP</option>
+      </select>
+    </div>
+    <div class="field">
+      <label for="targetSize">Target File Size</label>
+      <input type="number" id="targetSize" min="0" step="1" placeholder="Example: 200">
+      <small style="color:var(--muted)">Enter KB. Leave empty for quality-based compression.</small>
+    </div>
+  </div>
+
+  <div style="margin-top:18px">
+    <div class="row" style="justify-content:space-between">
+      <label for="quality">Image Quality</label>
+      <strong id="qualityValue">85%</strong>
+    </div>
+    <input type="range" id="quality" min="10" max="100" value="85">
+  </div>
+
+  <div class="row" style="margin-top:15px">
+    <div class="check">
+      <input type="checkbox" id="autoReduce" checked>
+      <label for="autoReduce">Automatically reduce dimensions if needed to reach target size</label>
+    </div>
+  </div>
+
+  <div class="row" style="margin-top:20px">
+    <button class="primary" id="processBtn" disabled>Resize & Compress Images</button>
+    <button class="secondary" id="clearBtn">Clear All</button>
+  </div>
+  <div class="status" id="processStatus">Select images to get started.</div>
+</section>
+
+<section class="card hidden" id="previewSection">
+  <h2>3. Image Preview</h2>
+  <div class="preview-grid">
+    <div class="preview-box">
+      <h3>Original Image</h3>
+      <img id="originalPreview" alt="Original image preview">
+      <div class="info" id="originalInfo"></div>
+    </div>
+    <div class="preview-box">
+      <h3>Resized Image</h3>
+      <img id="outputPreview" alt="Resized image preview">
+      <div class="info" id="outputInfo"></div>
+      <button class="success" id="downloadBtn" style="width:100%;margin-top:12px" disabled>⬇ Download Image</button>
+    </div>
+  </div>
+</section>
+
+<section class="card hidden" id="resultsSection">
+  <div class="row" style="justify-content:space-between">
+    <h2 style="margin:0">4. All Results</h2>
+    <button class="secondary small-btn" id="downloadAllBtn">Download All</button>
+  </div>
+  <div class="results" id="resultsList" style="margin-top:15px"></div>
+</section>
+
+<footer>
+  Image processing happens locally in your browser. Your images are not uploaded to a server.<br>
+  PDF Tool (by AK) · All rights reserved by Aniket
+</footer>
+
+</div>
+
+<script>
+"use strict";
+
+const $ = id => document.getElementById(id);
+
+const fileInput = $("fileInput");
+const dropArea = $("dropArea");
+const processBtn = $("processBtn");
+const clearBtn = $("clearBtn");
+const downloadBtn = $("downloadBtn");
+
+let selectedFiles = [];
+let currentOutput = null;
+let results = [];
+let originalPreviewUrl = null;
+let isProcessing = false;
+
+const MAX_DIMENSION = 20000;
+const MAX_PROCESSING_PIXELS = 40000000;
+
+function setStatus(id, message, type = "") {
+  const el = $(id);
+  el.textContent = message;
+  el.className = "status " + type;
+}
+
+function formatBytes(bytes) {
+  if (!Number.isFinite(bytes)) return "Unknown";
+  if (bytes < 1024) return bytes + " B";
+  if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + " KB";
+  return (bytes / (1024 * 1024)).toFixed(2) + " MB";
+}
+
+function safeFilename(name) {
+  return name.replace(/\.[^.]+$/, "").replace(/[\\/:*?"<>|]/g, "_");
+}
+
+function outputExtension(format) {
+  if (format === "image/png") return "png";
+  if (format === "image/webp") return "webp";
+  return "jpg";
+}
+
+function updateButtons() {
+  processBtn.disabled = selectedFiles.length === 0 || isProcessing;
+  downloadBtn.disabled = !currentOutput || isProcessing;
+  $("downloadAllBtn").disabled = results.length === 0;
+}
+
+function revokeResultUrls() {
+  results.forEach(result => {
+    if (result.url) URL.revokeObjectURL(result.url);
+  });
+  results = [];
+  currentOutput = null;
+}
+
+function clearPreview() {
+  if (originalPreviewUrl) {
+    URL.revokeObjectURL(originalPreviewUrl);
+    originalPreviewUrl = null;
+  }
+  $("previewSection").classList.add("hidden");
+  $("resultsSection").classList.add("hidden");
+  $("resultsList").innerHTML = "";
+  $("originalPreview").removeAttribute("src");
+  $("outputPreview").removeAttribute("src");
+  $("originalInfo").textContent = "";
+  $("outputInfo").textContent = "";
+}
+
+function clearAll() {
+  if (isProcessing) return;
+
+  selectedFiles = [];
+  revokeResultUrls();
+  clearPreview();
+
+  fileInput.value = "";
+  $("width").value = 1200;
+  $("height").value = 1200;
+  $("targetSize").value = "";
+  $("quality").value = 85;
+  $("qualityValue").textContent = "85%";
+  $("format").value = "image/jpeg";
+  $("lockRatio").checked = true;
+  $("autoReduce").checked = true;
+
+  setStatus("fileStatus", "No images selected.");
+  setStatus("processStatus", "Select images to get started.");
+  updateButtons();
+}
+
+function loadImage(file) {
+  return new Promise((resolve, reject) => {
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+
+    img.onload = () => resolve({ img, url });
+    img.onerror = () => {
+      URL.revokeObjectURL(url);
+      reject(new Error("Could not open " + file.name));
+    };
+    img.src = url;
+  });
+}
+
+async function selectFiles(files) {
+  const images = Array.from(files).filter(file =>
+    file.type.startsWith("image/")
+  );
+
+  if (!images.length) {
+    setStatus("fileStatus", "Please select valid image files.", "error");
+    return;
+  }
+
+  selectedFiles = images;
+  revokeResultUrls();
+  clearPreview();
+
+  setStatus("fileStatus", images.length + " image(s) selected.");
+  updateButtons();
+
+  try {
+    const { img, url } = await loadImage(images[0]);
+
+    if (selectedFiles[0] !== images[0]) {
+      URL.revokeObjectURL(url);
+      return;
+    }
+
+    if (originalPreviewUrl) URL.revokeObjectURL(originalPreviewUrl);
+    originalPreviewUrl = url;
+
+    $("originalPreview").src = url;
+    $("originalInfo").textContent =
+      images[0].name + " | " + img.naturalWidth + " × " +
+      img.naturalHeight + " | " + formatBytes(images[0].size);
+
+    $("width").value = img.naturalWidth;
+    $("height").value = img.naturalHeight;
+    $("previewSection").classList.remove("hidden");
+
+  } catch (error) {
+    setStatus("fileStatus", error.message, "error");
+  }
+}
+
+dropArea.addEventListener("click", () => fileInput.click());
+
+fileInput.addEventListener("change", event => {
+  selectFiles(event.target.files);
+});
+
+dropArea.addEventListener("dragover", event => {
+  event.preventDefault();
+  dropArea.classList.add("dragover");
+});
+
+dropArea.addEventListener("dragleave", () => {
+  dropArea.classList.remove("dragover");
+});
+
+dropArea.addEventListener("drop", event => {
+  event.preventDefault();
+  dropArea.classList.remove("dragover");
+  selectFiles(event.dataTransfer.files);
+});
+
+$("quality").addEventListener("input", event => {
+  $("qualityValue").textContent = event.target.value + "%";
+});
+
+document.querySelectorAll("[data-width]").forEach(button => {
+  button.addEventListener("click", () => {
+    $("width").value = button.dataset.width;
+    $("height").value = button.dataset.height;
+  });
+});
+
+function getDimensions(img) {
+  let width = Number($("width").value);
+  let height = Number($("height").value);
+
+  if (!Number.isInteger(width) || !Number.isInteger(height) ||
+      width < 1 || height < 1 ||
+      width > MAX_DIMENSION || height > MAX_DIMENSION) {
+    throw new Error("Enter valid width and height between 1 and 20,000 pixels.");
+  }
+
+  if ($("lockRatio").checked) {
+    const ratio = img.naturalWidth / img.naturalHeight;
+    const boxRatio = width / height;
+
+    if (ratio > boxRatio) {
+      height = Math.max(1, Math.round(width / ratio));
+    } else {
+      width = Math.max(1, Math.round(height * ratio));
+    }
+  }
+
+  return { width, height };
+}
+
+function createCanvas(img, width, height) {
+  if (width * height > MAX_PROCESSING_PIXELS) {
+    throw new Error("Image dimensions are too large to process safely.");
+  }
+
+  const canvas = document.createElement("canvas");
+  canvas.width = width;
+  canvas.height = height;
+
+  const ctx = canvas.getContext("2d", { alpha: true });
+  if (!ctx) throw new Error("Canvas is not supported in this browser.");
+
+  // JPEG does not support transparency. Use white as the background.
+  const format = $("format").value;
+  if (format === "image/jpeg") {
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(0, 0, width, height);
+  }
+
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = "high";
+  ctx.drawImage(img, 0, 0, width, height);
+
+  return canvas;
+}
+
+function canvasBlob(canvas, format, quality) {
+  return new Promise((resolve, reject) => {
+    canvas.toBlob(blob => {
+      if (!blob) {
+        reject(new Error("Image conversion failed. Try another format."));
+        return;
+      }
+      resolve(blob);
+    }, format, quality);
+  });
+}
+
+async function encodeImage(img, width, height, format, quality) {
+  const canvas = createCanvas(img, width, height);
+  try {
+    return await canvasBlob(canvas, format, quality);
+  } finally {
+    canvas.width = 0;
+    canvas.height = 0;
+  }
+}
+
+async function compressToTarget(img, startWidth, startHeight, format, targetBytes, quality) {
+  let width = startWidth;
+  let height = startHeight;
+  const autoReduce = $("autoReduce").checked;
+
+  // PNG encoding is lossless; quality settings do not meaningfully
+  // reduce PNG file size. Dimension reduction is the available fallback.
+  for (let dimensionAttempt = 0; dimensionAttempt < 12; dimensionAttempt++) {
+    if (format === "image/png") {
+      let blob = await encodeImage(img, width, height, format);
+
+      if (blob.size <= targetBytes) {
+        return { blob, width, height, reachedTarget: true };
+      }
+
+      if (!autoReduce) {
+        return { blob, width, height, reachedTarget: false };
+      }
+
+      const factor = Math.min(0.85, Math.sqrt(targetBytes / blob.size) * 0.92);
+      width = Math.max(1, Math.floor(width * factor));
+      height = Math.max(1, Math.floor(height * factor));
+      continue;
+    }
+
+    let low = 0.05;
+    let high = quality;
+    let bestBlob = null;
+    let bestQuality = low;
+
+    // Find the highest quality that meets the target.
+    for (let attempt = 0; attempt < 8; attempt++) {
+      const mid = (low + high) / 2;
+      const blob = await encodeImage(img, width, height, format, mid);
+
+      if (blob.size <= targetBytes) {
+        bestBlob = blob;
+        bestQuality = mid;
+        low = mid;
+      } else {
+        high = mid;
+      }
+    }
+
+    if (bestBlob) {
+      return { blob: bestBlob, width, height, reachedTarget: true };
+    }
+
+    const minimumBlob = await encodeImage(img, width, height, format, 0.05);
+
+    if (!autoReduce || (width === 1 && height === 1)) {
+      return {
+        blob: minimumBlob,
+        width,
+        height,
+        reachedTarget: false
+      };
+    }
+
+    const factor = Math.min(0.85, Math.sqrt(targetBytes / minimumBlob.size) * 0.90);
+    const nextWidth = Math.max(1, Math.floor(width * factor));
+    const nextHeight = Math.max(1, Math.floor(height * factor));
+
+    if (nextWidth === width && nextHeight === height) {
+      width = Math.max(1, width - 1);
+      height = Math.max(1, height - 1);
+    } else {
+      width = nextWidth;
+      height = nextHeight;
+    }
+  }
+
+  const fallback = await encodeImage(img, width, height, format, quality);
+  return {
+    blob: fallback,
+    width,
+    height,
+    reachedTarget: fallback.size <= targetBytes
+  };
+}
+
+async function processOne(file) {
+  const loaded = await loadImage(file);
+  const img = loaded.img;
+
+  try {
+    let { width, height } = getDimensions(img);
+    const format = $("format").value;
+    const quality = Number($("quality").value) / 100;
+    const targetKB = Number($("targetSize").value);
+    let blob;
+    let reachedTarget = true;
+
+    if ($("targetSize").value.trim() !== "") {
+      if (!Number.isFinite(targetKB) || targetKB <= 0) {
+        throw new Error("Target size must be greater than 0 KB.");
+      }
+
+      const result = await compressToTarget(
+        img, width, height, format, targetKB * 1024, quality
+      );
+
+      blob = result.blob;
+      width = result.width;
+      height = result.height;
+      reachedTarget = result.reachedTarget;
+    } else {
+      blob = await encodeImage(img, width, height, format, quality);
+    }
+
+    const extension = outputExtension(format);
+    const filename = safeFilename(file.name) + "_resized." + extension;
+    const url = URL.createObjectURL(blob);
+
+    return {
+      filename,
+      blob,
+      url,
+      width,
+      height,
+      originalSize: file.size,
+      reachedTarget
+    };
+  } finally {
+    URL.revokeObjectURL(loaded.url);
+  }
+}
+
+function renderResult(result, index) {
+  const item = document.createElement("div");
+  item.className = "result";
+
+  const img = document.createElement("img");
+  img.src = result.url;
+  img.alt = "Processed image";
+
+  const info = document.createElement("div");
+  info.className = "result-info";
+
+  const title = document.createElement("strong");
+  title.textContent = result.filename;
+
+  const details = document.createElement("small");
+  details.textContent =
+    result.width + " × " + result.height +
+    " | " + formatBytes(result.blob.size) +
+    " | Original: " + formatBytes(result.originalSize) +
+    (result.reachedTarget ? "" : " | Target size not reached");
+
+  const actions = document.createElement("div");
+  actions.className = "result-actions";
+
+  const download = document.createElement("button");
+  download.className = "success small-btn";
+  download.textContent = "⬇ Download";
+  download.addEventListener("click", () => downloadResult(result));
+
+  const preview = document.createElement("button");
+  preview.className = "secondary small-btn";
+  preview.textContent = "Preview";
+  preview.addEventListener("click", () => {
+    currentOutput = result;
+    $("outputPreview").src = result.url;
+    $("outputInfo").textContent =
+      result.width + " × " + result.height + " | " +
+      formatBytes(result.blob.size) + " | " + result.filename;
+    $("previewSection").classList.remove("hidden");
+    $("downloadBtn").disabled = false;
+    $("previewSection").scrollIntoView({ behavior: "smooth" });
+  });
+
+  actions.append(download, preview);
+  info.append(title, details);
+  item.append(img, info, actions);
+  $("resultsList").appendChild(item);
+}
+
+function downloadResult(result) {
+  if (!result || !result.url || !result.blob) {
+    setStatus("processStatus", "Download failed: image is not available.", "error");
+    return;
+  }
+
+  try {
+    // Use the existing object URL. Do not create and revoke another URL here.
+    const link = document.createElement("a");
+    link.href = result.url;
+    link.download = result.filename || "resized-image.jpg";
+    link.style.display = "none";
+
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+
+    setStatus("processStatus", "Download started: " + result.filename, "ok");
+  } catch (error) {
+    console.error("Download error:", error);
+    setStatus("processStatus", "Download failed: " + error.message, "error");
+  }
+}
+
+downloadBtn.addEventListener("click", () => {
+  if (currentOutput) downloadResult(currentOutput);
+});
+
+$("downloadAllBtn").addEventListener("click", () => {
+  if (!results.length) return;
+
+  results.forEach((result, index) => {
+    // Small delay helps browsers handle multiple downloads.
+    setTimeout(() => downloadResult(result), index * 350);
+  });
+});
+
+processBtn.addEventListener("click", async () => {
+  if (!selectedFiles.length || isProcessing) return;
+
+  isProcessing = true;
+  revokeResultUrls();
+  $("resultsList").innerHTML = "";
+  $("resultsSection").classList.add("hidden");
+  $("outputPreview").removeAttribute("src");
+  $("outputInfo").textContent = "";
+  currentOutput = null;
+  updateButtons();
+
+  let completed = 0;
+  let failed = 0;
+
+  try {
+    for (let i = 0; i < selectedFiles.length; i++) {
+      const file = selectedFiles[i];
+
+      setStatus(
+        "processStatus",
+        "Processing " + (i + 1) + " of " + selectedFiles.length + ": " + file.name
+      );
+
+      try {
+        const result = await processOne(file);
+        results.push(result);
+        completed++;
+
+        if (!currentOutput) {
+          currentOutput = result;
+          $("outputPreview").src = result.url;
+          $("outputInfo").textContent =
+            result.width + " × " + result.height + " | " +
+            formatBytes(result.blob.size) + " | " + result.filename +
+            (result.reachedTarget ? "" : " | Target size not reached");
+        }
+
+        renderResult(result, results.length - 1);
+        $("resultsSection").classList.remove("hidden");
+        $("previewSection").classList.remove("hidden");
+        updateButtons();
+
+      } catch (error) {
+        failed++;
+        console.error("Failed to process " + file.name, error);
+      }
+    }
+
+    if (completed > 0) {
+      setStatus(
+        "processStatus",
+        "Completed: " + completed + " image(s). Failed: " + failed +
+        ". Check each result for its final size.",
+        failed ? "error" : "ok"
+      );
+    } else {
+      setStatus("processStatus", "No images could be processed. Check the selected files and settings.", "error");
+    }
+
+  } catch (error) {
+    console.error(error);
+    setStatus("processStatus", error.message || "An unexpected error occurred.", "error");
+  } finally {
+    isProcessing = false;
+    updateButtons();
+  }
+});
+
+clearBtn.addEventListener("click", clearAll);
+
+window.addEventListener("beforeunload", () => {
+  if (originalPreviewUrl) URL.revokeObjectURL(originalPreviewUrl);
+  results.forEach(result => {
+    if (result.url) URL.revokeObjectURL(result.url);
+  });
+});
+
+updateButtons();
+</script>
+</body>
+</html>
