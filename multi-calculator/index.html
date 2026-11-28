@@ -4,53 +4,78 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#4f46e5">
-  <title>Multi-Tool Calculator — Standard, Scientific, Age &amp; Time</title>
+  <title>Multi-Tool Calculator — Standard, Scientific, Age, Time &amp; Finance</title>
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
   <style>
     :root {
       --primary: #4f46e5;
       --primary-hover: #4338ca;
-      --bg-page: #f8fafc;
+      --primary-soft: #eef2ff;
+      --bg-page: #f1f5f9;
+      --card-bg: #ffffff;
       --card-border: #e2e8f0;
+      --text-main: #0f172a;
       --text-muted: #64748b;
     }
 
     body {
       font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background-color: var(--bg-page);
-      color: #0f172a;
+      background:
+        radial-gradient(circle at 15% 0%, rgba(79, 70, 229, 0.08), transparent 45%),
+        radial-gradient(circle at 85% 10%, rgba(14, 165, 233, 0.08), transparent 40%),
+        var(--bg-page);
+      color: var(--text-main);
+      min-height: 100vh;
+    }
+
+    .app-header-icon {
+      width: 52px;
+      height: 52px;
+      background: linear-gradient(135deg, var(--primary), #6366f1);
+      color: #ffffff;
+      font-size: 24px;
+      box-shadow: 0 10px 20px -6px rgba(79, 70, 229, 0.45);
     }
 
     .calc-card {
-      background: #ffffff;
+      background: var(--card-bg);
       border: 1px solid var(--card-border);
       border-radius: 1.25rem;
-      box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.06);
+      box-shadow: 0 12px 28px -8px rgba(15, 23, 42, 0.07);
     }
 
     .tab-bar {
       display: flex;
       flex-wrap: wrap;
       justify-content: center;
-      gap: 0.5rem;
+      gap: 0.45rem;
       margin-bottom: 1.5rem;
     }
 
     .tab-btn {
-      background: #ffffff;
+      background: rgba(255, 255, 255, 0.85);
       color: #475569;
       border: 1px solid var(--card-border);
       font-weight: 600;
-      border-radius: 0.75rem;
-      padding: 0.55rem 1rem;
+      font-size: 0.88rem;
+      border-radius: 0.8rem;
+      padding: 0.5rem 0.9rem;
       cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .tab-btn:hover {
+      border-color: #c7d2fe;
+      color: var(--primary);
+      background: #ffffff;
     }
 
     .tab-btn.active {
-      background-color: var(--primary);
+      background: linear-gradient(135deg, var(--primary), #6366f1);
       border-color: var(--primary);
       color: #ffffff;
+      box-shadow: 0 6px 14px -4px rgba(79, 70, 229, 0.45);
     }
 
     .calc-pane {
@@ -59,14 +84,21 @@
 
     .calc-pane.active {
       display: block;
+      animation: fadeIn 0.18s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
     }
 
     .display-screen {
-      background: #0f172a;
+      background: linear-gradient(180deg, #0f172a 0%, #1e293b 100%);
       color: #f8fafc;
       border-radius: 1rem;
       padding: 1rem 1.25rem;
       font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      border: 1px solid #1e293b;
     }
 
     .expr-line {
@@ -91,7 +123,7 @@
     }
 
     .btn-num {
-      background: #f1f5f9;
+      background: #f8fafc;
       color: #0f172a;
       border: 1px solid #e2e8f0;
     }
@@ -101,7 +133,7 @@
     }
 
     .btn-op {
-      background: #eef2ff;
+      background: var(--primary-soft);
       color: var(--primary);
       border: 1px solid #c7d2fe;
     }
@@ -123,7 +155,7 @@
     }
 
     .btn-eq {
-      background: var(--primary);
+      background: linear-gradient(135deg, var(--primary), #6366f1);
       color: #ffffff;
       border: none;
     }
@@ -136,25 +168,35 @@
     .stat-box {
       background: #f8fafc;
       border: 1px solid var(--card-border);
-      border-radius: 0.9rem;
-      padding: 0.9rem;
+      border-radius: 0.95rem;
+      padding: 0.95rem;
       text-align: center;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .stat-box.highlight {
+      background: var(--primary-soft);
+      border-color: #c7d2fe;
     }
 
     .stat-val {
-      font-size: 1.45rem;
+      font-size: 1.35rem;
       font-weight: 800;
       color: var(--primary);
-      line-height: 1.2;
+      line-height: 1.25;
+      word-break: break-word;
     }
 
     .stat-lbl {
-      font-size: 0.75rem;
+      font-size: 0.74rem;
       text-transform: uppercase;
       letter-spacing: 0.04em;
       color: var(--text-muted);
-      font-weight: 600;
-      margin-top: 0.25rem;
+      font-weight: 700;
+      margin-top: 0.3rem;
     }
 
     .history-item {
@@ -177,15 +219,15 @@
 <body>
 <div class="container py-4 py-md-5">
   <header class="text-center mb-4">
-    <div class="d-inline-flex align-items-center justify-content-center rounded-4 mb-2" style="width:48px;height:48px;background:#e0e7ff;color:#4f46e5;font-size:24px">
+    <div class="d-inline-flex align-items-center justify-content-center rounded-4 mb-2 app-header-icon">
       <i class="bi bi-calculator"></i>
     </div>
     <h1 class="h3 fw-bold text-dark mb-1">Multi-Tool Calculator</h1>
-    <p class="text-secondary small mb-0">Standard &middot; Scientific &middot; Age &middot; Time &amp; Duration</p>
+    <p class="text-secondary small mb-0">Standard &middot; Scientific &middot; Age &middot; Time &middot; Split Bill &middot; Mileage &middot; Discount &middot; GST &middot; EMI</p>
   </header>
 
   <div class="row justify-content-center">
-    <div class="col-12 col-lg-8">
+    <div class="col-12 col-xl-9 col-lg-10">
       <div class="tab-bar" role="tablist">
         <button class="tab-btn active" data-target="#pane-std" type="button">
           <i class="bi bi-plus-slash-minus me-1"></i>Standard
@@ -199,9 +241,24 @@
         <button class="tab-btn" data-target="#pane-time" type="button">
           <i class="bi bi-clock-history me-1"></i>Time
         </button>
+        <button class="tab-btn" data-target="#pane-split" type="button">
+          <i class="bi bi-receipt me-1"></i>Split Bill
+        </button>
+        <button class="tab-btn" data-target="#pane-mileage" type="button">
+          <i class="bi bi-fuel-pump me-1"></i>Mileage
+        </button>
+        <button class="tab-btn" data-target="#pane-discount" type="button">
+          <i class="bi bi-percent me-1"></i>Discount
+        </button>
+        <button class="tab-btn" data-target="#pane-gst" type="button">
+          <i class="bi bi-cash-coin me-1"></i>GST
+        </button>
+        <button class="tab-btn" data-target="#pane-emi" type="button">
+          <i class="bi bi-bank me-1"></i>EMI
+        </button>
       </div>
 
-      <!-- STANDARD CALCULATOR -->
+      <!-- 1. STANDARD CALCULATOR -->
       <div class="calc-pane active" id="pane-std">
         <div class="row g-4">
           <div class="col-md-7">
@@ -254,7 +311,7 @@
         </div>
       </div>
 
-      <!-- SCIENTIFIC CALCULATOR -->
+      <!-- 2. SCIENTIFIC CALCULATOR -->
       <div class="calc-pane" id="pane-sci">
         <div class="calc-card p-3 p-sm-4">
           <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
@@ -323,7 +380,7 @@
         </div>
       </div>
 
-      <!-- AGE CALCULATOR -->
+      <!-- 3. AGE CALCULATOR -->
       <div class="calc-pane" id="pane-age">
         <div class="calc-card p-3 p-sm-4">
           <h2 class="h6 fw-bold mb-3">Age &amp; Milestone Calculator</h2>
@@ -340,7 +397,7 @@
 
           <div class="row g-3 mb-3">
             <div class="col-4">
-              <div class="stat-box">
+              <div class="stat-box highlight">
                 <div class="stat-val" id="ageYears">0</div>
                 <div class="stat-lbl">Years</div>
               </div>
@@ -368,13 +425,13 @@
             </div>
             <div class="col-sm-4">
               <div class="stat-box">
-                <div class="stat-val fs-5" id="nextBirthdayDays">—</div>
+                <div class="stat-val fs-5" id="nextBirthdayDays">&mdash;</div>
                 <div class="stat-lbl">Next Birthday</div>
               </div>
             </div>
             <div class="col-sm-4">
               <div class="stat-box">
-                <div class="stat-val fs-5" id="zodiacSign">—</div>
+                <div class="stat-val fs-5" id="zodiacSign">&mdash;</div>
                 <div class="stat-lbl">Zodiac Sign</div>
               </div>
             </div>
@@ -382,7 +439,7 @@
         </div>
       </div>
 
-      <!-- TIME CALCULATOR -->
+      <!-- 4. TIME CALCULATOR -->
       <div class="calc-pane" id="pane-time">
         <div class="calc-card p-3 p-sm-4 mb-4">
           <h2 class="h6 fw-bold mb-3">Add / Subtract Duration</h2>
@@ -428,7 +485,7 @@
           </div>
           <div class="row g-3">
             <div class="col-sm-6">
-              <div class="stat-box">
+              <div class="stat-box highlight">
                 <div class="stat-val fs-5" id="diffFormatted">8h 30m</div>
                 <div class="stat-lbl">Elapsed Duration</div>
               </div>
@@ -442,12 +499,289 @@
           </div>
         </div>
       </div>
+
+      <!-- 5. SPLIT BILL CALCULATOR -->
+      <div class="calc-pane" id="pane-split">
+        <div class="calc-card p-3 p-sm-4">
+          <h2 class="h6 fw-bold mb-3"><i class="bi bi-receipt me-1 text-primary"></i>Split Bill Calculator</h2>
+          <div class="row g-3 mb-4">
+            <div class="col-sm-6">
+              <label class="form-label small fw-semibold" for="billAmount">Restaurant Bill Subtotal (₹)</label>
+              <input type="number" class="form-control" id="billAmount" value="1800" min="0" step="0.01">
+            </div>
+            <div class="col-sm-6">
+              <label class="form-label small fw-semibold" for="splitPeople">Number of Friends</label>
+              <input type="number" class="form-control" id="splitPeople" value="4" min="1" step="1">
+            </div>
+            <div class="col-sm-6">
+              <label class="form-label small fw-semibold" for="billTax">Tax (%)</label>
+              <input type="number" class="form-control" id="billTax" value="5" min="0" step="0.1">
+            </div>
+            <div class="col-sm-6">
+              <label class="form-label small fw-semibold" for="billTip">Tip (%)</label>
+              <input type="number" class="form-control" id="billTip" value="10" min="0" step="0.1">
+            </div>
+          </div>
+
+          <div class="row g-3">
+            <div class="col-sm-4">
+              <div class="stat-box highlight">
+                <div class="stat-val" id="splitPerPerson">₹0.00</div>
+                <div class="stat-lbl">Per Person</div>
+              </div>
+            </div>
+            <div class="col-sm-4">
+              <div class="stat-box">
+                <div class="stat-val fs-5" id="splitTaxTipTotal">₹0.00</div>
+                <div class="stat-lbl">Tax + Tip</div>
+              </div>
+            </div>
+            <div class="col-sm-4">
+              <div class="stat-box">
+                <div class="stat-val fs-5" id="splitGrandTotal">₹0.00</div>
+                <div class="stat-lbl">Total Bill</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 6. MILEAGE CALCULATOR -->
+      <div class="calc-pane" id="pane-mileage">
+        <!-- Section 1: Existing Calculator -->
+        <div class="calc-card p-3 p-sm-4 mb-4">
+          <h2 class="h6 fw-bold mb-3"><i class="bi bi-fuel-pump me-1 text-primary"></i>1. Find Mileage &amp; Trip Cost (From Test Ride)</h2>
+          <div class="row g-3 mb-4">
+            <div class="col-sm-6">
+              <label class="form-label small fw-semibold" for="testDistance">Test Distance Driven (km)</label>
+              <input type="number" class="form-control" id="testDistance" value="150" min="0" step="0.1">
+            </div>
+            <div class="col-sm-6">
+              <label class="form-label small fw-semibold" for="fuelConsumed">Fuel Used for Test (Litres)</label>
+              <input type="number" class="form-control" id="fuelConsumed" value="3.5" min="0.01" step="0.01">
+            </div>
+            <div class="col-sm-6">
+              <label class="form-label small fw-semibold" for="tripDistance">Planned Trip Distance (km)</label>
+              <input type="number" class="form-control" id="tripDistance" value="120" min="0" step="0.1">
+            </div>
+            <div class="col-sm-6">
+              <label class="form-label small fw-semibold" for="petrolPrice">Petrol Price (₹ / Litre)</label>
+              <input type="number" class="form-control" id="petrolPrice" value="104.50" min="0" step="0.01">
+            </div>
+          </div>
+
+          <div class="row g-3">
+            <div class="col-sm-4">
+              <div class="stat-box highlight">
+                <div class="stat-val" id="mileageKmpl">0.00 km/L</div>
+                <div class="stat-lbl">Mileage</div>
+              </div>
+            </div>
+            <div class="col-sm-4">
+              <div class="stat-box">
+                <div class="stat-val fs-5" id="fuelRequired">0.00 L</div>
+                <div class="stat-lbl">Fuel Required</div>
+              </div>
+            </div>
+            <div class="col-sm-4">
+              <div class="stat-box">
+                <div class="stat-val fs-5" id="totalPetrolCost">₹0.00</div>
+                <div class="stat-lbl">Total Petrol Cost</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Section 2: Known Bike Average Calculator -->
+        <div class="calc-card p-3 p-sm-4">
+          <h2 class="h6 fw-bold mb-3"><i class="bi bi-bicycle me-1 text-primary"></i>2. Trip Fuel &amp; Cost (Using Known Bike Average)</h2>
+          <div class="row g-3 mb-4">
+            <div class="col-sm-4">
+              <label class="form-label small fw-semibold" for="knownAvg">My Bike Average (km/L)</label>
+              <input type="number" class="form-control" id="knownAvg" value="45" min="0.1" step="0.1">
+            </div>
+            <div class="col-sm-4">
+              <label class="form-label small fw-semibold" for="knownTripDist">Distance to Travel (km)</label>
+              <input type="number" class="form-control" id="knownTripDist" value="100" min="0" step="0.1">
+            </div>
+            <div class="col-sm-4">
+              <label class="form-label small fw-semibold" for="knownFuelPrice">Fuel Price (₹ / Litre)</label>
+              <input type="number" class="form-control" id="knownFuelPrice" value="104.50" min="0" step="0.01">
+            </div>
+          </div>
+
+          <div class="row g-3">
+            <div class="col-sm-4">
+              <div class="stat-box">
+                <div class="stat-val fs-5" id="knownLitresNeeded">0.00 L</div>
+                <div class="stat-lbl">Petrol Needed (Litres)</div>
+              </div>
+            </div>
+            <div class="col-sm-4">
+              <div class="stat-box highlight">
+                <div class="stat-val" id="knownPetrolCost">₹0.00</div>
+                <div class="stat-lbl">Total Petrol Cost</div>
+              </div>
+            </div>
+            <div class="col-sm-4">
+              <div class="stat-box">
+                <div class="stat-val fs-5" id="knownCostPerKm">₹0.00 / km</div>
+                <div class="stat-lbl">Running Cost per km</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 7. DISCOUNT CALCULATOR -->
+      <div class="calc-pane" id="pane-discount">
+        <div class="calc-card p-3 p-sm-4">
+          <h2 class="h6 fw-bold mb-3"><i class="bi bi-percent me-1 text-primary"></i>Discount Calculator</h2>
+          <div class="row g-3 mb-4">
+            <div class="col-sm-6">
+              <label class="form-label small fw-semibold" for="origPrice">Original Price (₹)</label>
+              <input type="number" class="form-control" id="origPrice" value="2499" min="0" step="0.01">
+            </div>
+            <div class="col-sm-6">
+              <label class="form-label small fw-semibold" for="discountPct">Discount (%)</label>
+              <input type="number" class="form-control" id="discountPct" value="20" min="0" max="100" step="0.1">
+            </div>
+          </div>
+
+          <div class="row g-3">
+            <div class="col-sm-6">
+              <div class="stat-box">
+                <div class="stat-val text-success" id="savedAmount">₹0.00</div>
+                <div class="stat-lbl">You Save</div>
+              </div>
+            </div>
+            <div class="col-sm-6">
+              <div class="stat-box highlight">
+                <div class="stat-val" id="finalPrice">₹0.00</div>
+                <div class="stat-lbl">Final Price</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 8. GST CALCULATOR -->
+      <div class="calc-pane" id="pane-gst">
+        <div class="calc-card p-3 p-sm-4">
+          <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+            <h2 class="h6 fw-bold mb-0"><i class="bi bi-cash-coin me-1 text-primary"></i>GST Calculator</h2>
+            <div class="btn-group btn-group-sm" role="group">
+              <input type="radio" class="btn-check" name="gstMode" id="gstExcl" value="exclusive" checked>
+              <label class="btn btn-outline-primary" for="gstExcl">GST Exclusive (+)</label>
+              <input type="radio" class="btn-check" name="gstMode" id="gstIncl" value="inclusive">
+              <label class="btn btn-outline-primary" for="gstIncl">GST Inclusive (&minus;)</label>
+            </div>
+          </div>
+
+          <div class="row g-3 mb-3">
+            <div class="col-sm-6">
+              <label class="form-label small fw-semibold" for="gstAmount">Amount (₹)</label>
+              <input type="number" class="form-control" id="gstAmount" value="1000" min="0" step="0.01">
+            </div>
+            <div class="col-sm-6">
+              <label class="form-label small fw-semibold" for="gstRate">GST Rate (%)</label>
+              <input type="number" class="form-control" id="gstRate" value="18" min="0" max="100" step="0.1">
+            </div>
+          </div>
+
+          <div class="d-flex flex-wrap gap-2 mb-4">
+            <span class="small text-secondary align-self-center me-1">Quick rates:</span>
+            <button type="button" class="btn btn-sm btn-outline-secondary gst-preset" data-rate="5">5%</button>
+            <button type="button" class="btn btn-sm btn-outline-secondary gst-preset" data-rate="12">12%</button>
+            <button type="button" class="btn btn-sm btn-outline-secondary gst-preset" data-rate="18">18%</button>
+            <button type="button" class="btn btn-sm btn-outline-secondary gst-preset" data-rate="28">28%</button>
+          </div>
+
+          <div class="row g-3">
+            <div class="col-sm-4">
+              <div class="stat-box">
+                <div class="stat-val fs-5" id="gstNetAmount">₹0.00</div>
+                <div class="stat-lbl">Net / Base Amount</div>
+              </div>
+            </div>
+            <div class="col-sm-4">
+              <div class="stat-box">
+                <div class="stat-val fs-5" id="gstTaxAmount">₹0.00</div>
+                <div class="stat-lbl" id="gstSplitLabel">GST (CGST + SGST)</div>
+              </div>
+            </div>
+            <div class="col-sm-4">
+              <div class="stat-box highlight">
+                <div class="stat-val fs-5" id="gstGrossAmount">₹0.00</div>
+                <div class="stat-lbl">Total Amount</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 9. EMI CALCULATOR -->
+      <div class="calc-pane" id="pane-emi">
+        <div class="calc-card p-3 p-sm-4">
+          <h2 class="h6 fw-bold mb-3"><i class="bi bi-bank me-1 text-primary"></i>Loan EMI Calculator</h2>
+          <div class="row g-3 mb-4">
+            <div class="col-sm-4">
+              <label class="form-label small fw-semibold" for="emiPrincipal">Loan Amount (₹)</label>
+              <input type="number" class="form-control" id="emiPrincipal" value="500000" min="0" step="1000">
+            </div>
+            <div class="col-sm-4">
+              <label class="form-label small fw-semibold" for="emiRate">Annual Interest Rate (%)</label>
+              <input type="number" class="form-control" id="emiRate" value="9.5" min="0" max="100" step="0.1">
+            </div>
+            <div class="col-sm-4">
+              <label class="form-label small fw-semibold" for="emiTenure">Tenure</label>
+              <div class="input-group">
+                <input type="number" class="form-control" id="emiTenure" value="36" min="1" step="1">
+                <select class="form-select" id="emiTenureUnit" style="max-width:105px">
+                  <option value="months" selected>Months</option>
+                  <option value="years">Years</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div class="row g-3">
+            <div class="col-sm-4">
+              <div class="stat-box highlight">
+                <div class="stat-val" id="emiMonthly">₹0.00</div>
+                <div class="stat-lbl">Monthly EMI</div>
+              </div>
+            </div>
+            <div class="col-sm-4">
+              <div class="stat-box">
+                <div class="stat-val fs-5" id="emiTotalInterest">₹0.00</div>
+                <div class="stat-lbl">Total Interest</div>
+              </div>
+            </div>
+            <div class="col-sm-4">
+              <div class="stat-box">
+                <div class="stat-val fs-5" id="emiTotalPayment">₹0.00</div>
+                <div class="stat-lbl">Total Payment</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
   </div>
 </div>
 
 <script>
 document.addEventListener("DOMContentLoaded", function () {
+  function fmtINR(num) {
+    if (!Number.isFinite(num)) return "₹0.00";
+    return "₹" + num.toLocaleString("en-IN", {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2
+    });
+  }
+
+  // Tab switching
   document.querySelectorAll(".tab-btn").forEach(function (btn) {
     btn.addEventListener("click", function () {
       const targetSelector = btn.getAttribute("data-target");
@@ -459,6 +793,7 @@ document.addEventListener("DOMContentLoaded", function () {
     });
   });
 
+  // Safe arithmetic parser for Standard & Scientific
   function computeMath(inputStr) {
     const normalized = String(inputStr || "")
       .replace(/π/g, "(" + Math.PI + ")")
@@ -557,10 +892,10 @@ document.addEventListener("DOMContentLoaded", function () {
     return Math.round(result * 1e10) / 1e10;
   }
 
+  // Standard Calculator
   let stdExpr = "";
   let stdResetNext = false;
   let history = [];
-
   const stdExprEl = document.getElementById("stdExpr");
   const stdDisplayEl = document.getElementById("stdDisplay");
   const historyListEl = document.getElementById("historyList");
@@ -596,8 +931,7 @@ document.addEventListener("DOMContentLoaded", function () {
     });
   }
 
-  const stdPane = document.getElementById("pane-std");
-  stdPane.addEventListener("click", function (e) {
+  document.getElementById("pane-std").addEventListener("click", function (e) {
     const valBtn = e.target.closest("[data-val]");
     if (valBtn) {
       const ch = valBtn.getAttribute("data-val");
@@ -649,6 +983,7 @@ document.addEventListener("DOMContentLoaded", function () {
     renderHistory();
   });
 
+  // Scientific Calculator
   let sciExpr = "";
   let memoryVal = 0;
   const sciExprEl = document.getElementById("sciExpr");
@@ -668,8 +1003,7 @@ document.addEventListener("DOMContentLoaded", function () {
     memBadgeEl.textContent = "Memory: " + memoryVal;
   }
 
-  const sciPane = document.getElementById("pane-sci");
-  sciPane.addEventListener("click", function (e) {
+  document.getElementById("pane-sci").addEventListener("click", function (e) {
     const svalBtn = e.target.closest("[data-sval]");
     if (svalBtn) {
       sciExpr += svalBtn.getAttribute("data-sval");
@@ -736,11 +1070,8 @@ document.addEventListener("DOMContentLoaded", function () {
         else if (op === "mr") {
           sciExpr += String(memoryVal);
           updateSciScreen();
-        } else if (op === "mplus") {
-          memoryVal += curr;
-        } else if (op === "mminus") {
-          memoryVal -= curr;
-        }
+        } else if (op === "mplus") memoryVal += curr;
+        else if (op === "mminus") memoryVal -= curr;
         updateMemBadge();
       } catch (err) {
         updateSciScreen("Error");
@@ -748,6 +1079,7 @@ document.addEventListener("DOMContentLoaded", function () {
     }
   });
 
+  // Age Calculator
   function getZodiac(month, day) {
     const signs = [
       ["Capricorn", 19], ["Aquarius", 18], ["Pisces", 20], ["Aries", 19],
@@ -810,6 +1142,7 @@ document.addEventListener("DOMContentLoaded", function () {
   targetDateEl.addEventListener("change", calcAge);
   calcAge();
 
+  // Time Calculator
   function parseTimeSec(val) {
     if (!val) return 0;
     const parts = val.split(":").map(Number);
@@ -819,44 +1152,212 @@ document.addEventListener("DOMContentLoaded", function () {
   function fmtSec(totalSec) {
     const daySec = 86400;
     const norm = ((totalSec % daySec) + daySec) % daySec;
-    const h = Math.floor(norm / 3600);
-    const m = Math.floor((norm % 3600) / 60);
-    const s = Math.floor(norm % 60);
-    return [h, m, s].map(function (n) { return String(n).padStart(2, "0"); }).join(":");
+    const h = String(Math.floor(norm / 3600)).padStart(2, "0");
+    const m = String(Math.floor((norm % 3600) / 60)).padStart(2, "0");
+    const s = String(Math.floor(norm % 60)).padStart(2, "0");
+    return h + ":" + m + ":" + s;
   }
 
-  function applyTimeDelta(sign) {
+  function updateTimeMath(sign) {
     const base = parseTimeSec(document.getElementById("baseTime").value);
-    const h = Math.max(0, parseInt(document.getElementById("addHrs").value, 10) || 0);
-    const m = Math.max(0, parseInt(document.getElementById("addMins").value, 10) || 0);
-    const s = Math.max(0, parseInt(document.getElementById("addSecs").value, 10) || 0);
-    document.getElementById("timeMathResult").textContent = fmtSec(base + sign * (h * 3600 + m * 60 + s));
+    const h = Number(document.getElementById("addHrs").value) || 0;
+    const m = Number(document.getElementById("addMins").value) || 0;
+    const s = Number(document.getElementById("addSecs").value) || 0;
+    const delta = h * 3600 + m * 60 + s;
+    document.getElementById("timeMathResult").textContent = fmtSec(base + sign * delta);
   }
 
-  function calcTimeDiff() {
-    const s1 = parseTimeSec(document.getElementById("diffStart").value);
-    let s2 = parseTimeSec(document.getElementById("diffEnd").value);
-    if (s2 < s1) s2 += 86400;
-    const diff = s2 - s1;
+  let lastTimeSign = 1;
+  document.getElementById("btnAddTime").addEventListener("click", function () {
+    lastTimeSign = 1;
+    updateTimeMath(1);
+  });
+  document.getElementById("btnSubTime").addEventListener("click", function () {
+    lastTimeSign = -1;
+    updateTimeMath(-1);
+  });
+  ["baseTime", "addHrs", "addMins", "addSecs"].forEach(function (id) {
+    document.getElementById(id).addEventListener("input", function () {
+      updateTimeMath(lastTimeSign);
+    });
+  });
+
+  function updateTimeDiff() {
+    const sSec = parseTimeSec(document.getElementById("diffStart").value);
+    let eSec = parseTimeSec(document.getElementById("diffEnd").value);
+    if (eSec < sSec) eSec += 86400;
+    const diff = eSec - sSec;
     const hrs = Math.floor(diff / 3600);
     const mins = Math.floor((diff % 3600) / 60);
     document.getElementById("diffFormatted").textContent = hrs + "h " + mins + "m";
     document.getElementById("diffDecimal").textContent = (diff / 3600).toFixed(2) + " hrs";
   }
 
-  document.getElementById("btnAddTime").addEventListener("click", function () { applyTimeDelta(1); });
-  document.getElementById("btnSubTime").addEventListener("click", function () { applyTimeDelta(-1); });
-  ["baseTime", "addHrs", "addMins", "addSecs"].forEach(function (id) {
-    const el = document.getElementById(id);
-    el.addEventListener("input", function () { applyTimeDelta(1); });
-    el.addEventListener("change", function () { applyTimeDelta(1); });
-  });
   ["diffStart", "diffEnd"].forEach(function (id) {
-    const el = document.getElementById(id);
-    el.addEventListener("input", calcTimeDiff);
-    el.addEventListener("change", calcTimeDiff);
+    document.getElementById(id).addEventListener("input", updateTimeDiff);
   });
-  calcTimeDiff();
+  updateTimeMath(1);
+  updateTimeDiff();
+
+  // 1. Split Bill Calculator
+  function calcSplitBill() {
+    const bill = Math.max(0, Number(document.getElementById("billAmount").value) || 0);
+    const people = Math.max(1, Math.floor(Number(document.getElementById("splitPeople").value) || 1));
+    const taxPct = Math.max(0, Number(document.getElementById("billTax").value) || 0);
+    const tipPct = Math.max(0, Number(document.getElementById("billTip").value) || 0);
+
+    const taxTip = bill * ((taxPct + tipPct) / 100);
+    const grandTotal = bill + taxTip;
+    const perPerson = grandTotal / people;
+
+    document.getElementById("splitPerPerson").textContent = fmtINR(perPerson);
+    document.getElementById("splitTaxTipTotal").textContent = fmtINR(taxTip);
+    document.getElementById("splitGrandTotal").textContent = fmtINR(grandTotal);
+  }
+
+  ["billAmount", "splitPeople", "billTax", "billTip"].forEach(function (id) {
+    document.getElementById(id).addEventListener("input", calcSplitBill);
+  });
+  calcSplitBill();
+
+  // 2. Mileage Calculator (Section 1: From Test Ride)
+  function calcMileage() {
+    const dist = Math.max(0, Number(document.getElementById("testDistance").value) || 0);
+    const fuel = Math.max(0, Number(document.getElementById("fuelConsumed").value) || 0);
+    const trip = Math.max(0, Number(document.getElementById("tripDistance").value) || 0);
+    const price = Math.max(0, Number(document.getElementById("petrolPrice").value) || 0);
+
+    const kmpl = fuel > 0 ? dist / fuel : 0;
+    const fuelReq = kmpl > 0 ? trip / kmpl : 0;
+    const totalCost = fuelReq * price;
+
+    document.getElementById("mileageKmpl").textContent = kmpl.toFixed(2) + " km/L";
+    document.getElementById("fuelRequired").textContent = fuelReq.toFixed(2) + " L";
+    document.getElementById("totalPetrolCost").textContent = fmtINR(totalCost);
+  }
+
+  ["testDistance", "fuelConsumed", "tripDistance", "petrolPrice"].forEach(function (id) {
+    document.getElementById(id).addEventListener("input", calcMileage);
+  });
+  calcMileage();
+
+  // 2B. Mileage Calculator (Section 2: Known Bike Average)
+  function calcKnownBikeMileage() {
+    const avg = Math.max(0, Number(document.getElementById("knownAvg").value) || 0);
+    const dist = Math.max(0, Number(document.getElementById("knownTripDist").value) || 0);
+    const price = Math.max(0, Number(document.getElementById("knownFuelPrice").value) || 0);
+
+    const litresNeeded = avg > 0 ? dist / avg : 0;
+    const totalCost = litresNeeded * price;
+    const costPerKm = avg > 0 ? price / avg : 0;
+
+    document.getElementById("knownLitresNeeded").textContent = litresNeeded.toFixed(2) + " L";
+    document.getElementById("knownPetrolCost").textContent = fmtINR(totalCost);
+    document.getElementById("knownCostPerKm").textContent = fmtINR(costPerKm) + " / km";
+  }
+
+  ["knownAvg", "knownTripDist", "knownFuelPrice"].forEach(function (id) {
+    document.getElementById(id).addEventListener("input", calcKnownBikeMileage);
+  });
+  calcKnownBikeMileage();
+
+  // 3. Discount Calculator
+  function calcDiscount() {
+    const orig = Math.max(0, Number(document.getElementById("origPrice").value) || 0);
+    const discPct = Math.min(100, Math.max(0, Number(document.getElementById("discountPct").value) || 0));
+
+    const saved = orig * (discPct / 100);
+    const finalAmt = orig - saved;
+
+    document.getElementById("savedAmount").textContent = fmtINR(saved);
+    document.getElementById("finalPrice").textContent = fmtINR(finalAmt);
+  }
+
+  ["origPrice", "discountPct"].forEach(function (id) {
+    document.getElementById(id).addEventListener("input", calcDiscount);
+  });
+  calcDiscount();
+
+  // 4. GST Calculator
+  function calcGST() {
+    const amt = Math.max(0, Number(document.getElementById("gstAmount").value) || 0);
+    const rate = Math.max(0, Number(document.getElementById("gstRate").value) || 0);
+    const modeRadio = document.querySelector("input[name='gstMode']:checked");
+    const isInclusive = modeRadio ? modeRadio.value === "inclusive" : false;
+
+    let net = 0;
+    let gst = 0;
+    let gross = 0;
+
+    if (isInclusive) {
+      gross = amt;
+      net = rate > -100 ? amt / (1 + rate / 100) : amt;
+      gst = gross - net;
+    } else {
+      net = amt;
+      gst = net * (rate / 100);
+      gross = net + gst;
+    }
+
+    const half = (gst / 2).toFixed(2);
+    document.getElementById("gstNetAmount").textContent = fmtINR(net);
+    document.getElementById("gstTaxAmount").textContent = fmtINR(gst);
+    document.getElementById("gstGrossAmount").textContent = fmtINR(gross);
+    document.getElementById("gstSplitLabel").textContent =
+      "GST (CGST ₹" + half + " + SGST ₹" + half + ")";
+  }
+
+  ["gstAmount", "gstRate"].forEach(function (id) {
+    document.getElementById(id).addEventListener("input", calcGST);
+  });
+  document.querySelectorAll("input[name='gstMode']").forEach(function (r) {
+    r.addEventListener("change", calcGST);
+  });
+  document.querySelectorAll(".gst-preset").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      document.getElementById("gstRate").value = btn.getAttribute("data-rate");
+      calcGST();
+    });
+  });
+  calcGST();
+
+  // 5. EMI Calculator
+  function calcEMI() {
+    const p = Math.max(0, Number(document.getElementById("emiPrincipal").value) || 0);
+    const annualRate = Math.max(0, Number(document.getElementById("emiRate").value) || 0);
+    const rawTenure = Math.max(1, Math.floor(Number(document.getElementById("emiTenure").value) || 1));
+    const unit = document.getElementById("emiTenureUnit").value;
+    const months = unit === "years" ? rawTenure * 12 : rawTenure;
+
+    if (p <= 0 || months <= 0) {
+      document.getElementById("emiMonthly").textContent = fmtINR(0);
+      document.getElementById("emiTotalInterest").textContent = fmtINR(0);
+      document.getElementById("emiTotalPayment").textContent = fmtINR(0);
+      return;
+    }
+
+    const r = annualRate / 12 / 100;
+    let emi = 0;
+    if (r === 0) {
+      emi = p / months;
+    } else {
+      const factor = Math.pow(1 + r, months);
+      emi = (p * r * factor) / (factor - 1);
+    }
+
+    const totalPayment = emi * months;
+    const totalInterest = totalPayment - p;
+
+    document.getElementById("emiMonthly").textContent = fmtINR(emi);
+    document.getElementById("emiTotalInterest").textContent = fmtINR(totalInterest);
+    document.getElementById("emiTotalPayment").textContent = fmtINR(totalPayment);
+  }
+
+  ["emiPrincipal", "emiRate", "emiTenure", "emiTenureUnit"].forEach(function (id) {
+    document.getElementById(id).addEventListener("input", calcEMI);
+    document.getElementById(id).addEventListener("change", calcEMI);
+  });
+  calcEMI();
 });
 </script>
 </body>
