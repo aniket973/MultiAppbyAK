@@ -7,6 +7,8 @@
 
     <title>AES-GCM Text Encryptor & Decryptor</title>
 
+    <meta name="description" content="Free browser-based AES-256-GCM text encryption and decryption tool. Protect your messages using a password.">
+
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
 
     <style>
@@ -42,151 +44,453 @@
         .result-box {
             background-color: #f8f9fa;
         }
+
+        .info-card {
+            border: 1px solid #edf0f4;
+            border-radius: 10px;
+            padding: 16px;
+            height: 100%;
+            background: #f8f9fa;
+        }
+
+        .info-icon {
+            font-size: 24px;
+            margin-bottom: 8px;
+        }
+
+        .section-title {
+            font-weight: 700;
+            margin-bottom: 15px;
+        }
+
+        .faq-item {
+            border-bottom: 1px solid #eee;
+            padding: 15px 0;
+        }
+
+        .faq-item:last-child {
+            border-bottom: none;
+        }
+
+        footer {
+            color: #6c757d;
+        }
     </style>
 </head>
 
 <body>
 
+<!-- SEPARATE ENCRYPT AND DECRYPT TOOLS -->
 <div class="container py-4 py-md-5">
+    <div class="text-center mb-4">
+        <h1 class="h3 fw-bold">AES-GCM Text Encryptor &amp; Decryptor</h1>
+        <p class="text-muted">Choose the tool you need. Encryption and decryption have separate inputs and results.</p>
+    </div>
+
+    <div class="row g-4">
+        <!-- ENCRYPT SECTION -->
+        <div class="col-12 col-lg-6">
+            <div class="card shadow-sm h-100">
+                <div class="card-body p-4">
+                    <h2 class="h4 fw-bold text-primary mb-2">🔐 Encrypt Text</h2>
+                    <p class="text-muted small mb-4">Convert your normal message into encrypted text.</p>
+
+                    <div id="encryptAlert" class="alert d-none" role="alert"></div>
+
+                    <div class="mb-3">
+                        <label for="encryptInput" class="form-label fw-semibold">Original Message</label>
+                        <textarea class="form-control" id="encryptInput" rows="5"
+                                  placeholder="Type the message you want to encrypt..."></textarea>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="encryptPassword" class="form-label fw-semibold">Create Secret Password</label>
+                        <div class="password-wrapper">
+                            <input type="password" class="form-control" id="encryptPassword"
+                                   placeholder="Enter a strong password" autocomplete="new-password">
+                            <button type="button" class="btn btn-sm btn-outline-secondary"
+                                    onclick="togglePassword('encryptPassword')">Show</button>
+                        </div>
+                    </div>
+
+                    <button type="button" class="btn btn-primary w-100 py-2 fw-semibold mb-3"
+                            onclick="handleEncrypt()">Encrypt Message</button>
+
+                    <div class="d-flex justify-content-between align-items-center gap-2 mb-1">
+                        <label for="encryptOutput" class="form-label fw-semibold mb-0">Encrypted Result</label>
+                        <div class="d-flex gap-2">
+                            <button type="button" class="btn btn-sm btn-outline-primary"
+                                    onclick="copyOutput('encryptOutput','encryptAlert')">Copy</button>
+                            <button type="button" class="btn btn-sm btn-outline-danger"
+                                    onclick="clearPanel('encryptInput','encryptPassword','encryptOutput','encryptAlert')">Clear</button>
+                        </div>
+                    </div>
+                    <textarea class="form-control result-box" id="encryptOutput" rows="5" readonly
+                              placeholder="Your encrypted text will appear here..."></textarea>
+                    <p class="text-muted small mt-2 mb-0">Save the encrypted result and remember this password. You will need both to decrypt it.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- DECRYPT SECTION -->
+        <div class="col-12 col-lg-6">
+            <div class="card shadow-sm h-100">
+                <div class="card-body p-4">
+                    <h2 class="h4 fw-bold text-success mb-2">🔓 Decrypt Text</h2>
+                    <p class="text-muted small mb-4">Convert encrypted text back into its original message.</p>
+
+                    <div id="decryptAlert" class="alert d-none" role="alert"></div>
+
+                    <div class="mb-3">
+                        <label for="decryptInput" class="form-label fw-semibold">Encrypted Message</label>
+                        <textarea class="form-control" id="decryptInput" rows="5"
+                                  placeholder="Paste your encrypted text here..."></textarea>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="decryptPassword" class="form-label fw-semibold">Original Secret Password</label>
+                        <div class="password-wrapper">
+                            <input type="password" class="form-control" id="decryptPassword"
+                                   placeholder="Enter the same password used for encryption" autocomplete="current-password">
+                            <button type="button" class="btn btn-sm btn-outline-secondary"
+                                    onclick="togglePassword('decryptPassword')">Show</button>
+                        </div>
+                    </div>
+
+                    <button type="button" class="btn btn-success w-100 py-2 fw-semibold mb-3"
+                            onclick="handleDecrypt()">Decrypt Message</button>
+
+                    <div class="d-flex justify-content-between align-items-center gap-2 mb-1">
+                        <label for="decryptOutput" class="form-label fw-semibold mb-0">Original Message</label>
+                        <div class="d-flex gap-2">
+                            <button type="button" class="btn btn-sm btn-outline-primary"
+                                    onclick="copyOutput('decryptOutput','decryptAlert')">Copy</button>
+                            <button type="button" class="btn btn-sm btn-outline-danger"
+                                    onclick="clearPanel('decryptInput','decryptPassword','decryptOutput','decryptAlert')">Clear</button>
+                        </div>
+                    </div>
+                    <textarea class="form-control result-box" id="decryptOutput" rows="5" readonly
+                              placeholder="Your original message will appear here..."></textarea>
+                    <p class="text-muted small mt-2 mb-0">Use the exact same password that was used to encrypt the message.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ABOUT THIS TOOL -->
+<div class="container pb-5">
 
     <div class="row justify-content-center">
-        <div class="col-12 col-md-8 col-lg-6">
+        <div class="col-12 col-md-8 col-lg-8">
 
-            <div class="card shadow-sm">
+            <div class="card shadow-sm mt-3">
                 <div class="card-body p-4">
 
-                    <h1 class="h4 text-center mb-3 fw-bold">
-                        AES-GCM Text Encryptor
-                    </h1>
+                    <h2 class="h4 section-title">
+                        <span class="text-primary">ℹ</span>
+                        Know This Tool
+                    </h2>
 
-                    <p class="text-muted small text-center mb-4">
-                        Encrypt and decrypt text securely in your browser.
-                        No data is sent to any server.
+                    <p class="text-muted">
+                        AES-GCM Text Encryptor is a simple browser-based
+                        tool that helps you encrypt and decrypt private
+                        messages using a secret password.
                     </p>
 
-                    <!-- Alert -->
-                    <div id="alertBox"
-                         class="alert d-none"
-                         role="alert">
-                    </div>
-
-                    <!-- Input -->
-                    <div class="mb-3">
-
-                        <label for="inputText" class="form-label fw-semibold">
-                            Message or Encrypted Payload
-                        </label>
-
-                        <textarea
-                            class="form-control"
-                            id="inputText"
-                            rows="4"
-                            placeholder="Enter text to encrypt or encrypted text to decrypt..."></textarea>
-
-                    </div>
-
-                    <!-- Password -->
-                    <div class="mb-4">
-
-                        <label for="password" class="form-label fw-semibold">
-                            Secret Password
-                        </label>
-
-                        <div class="password-wrapper">
-
-                            <input
-                                type="password"
-                                class="form-control"
-                                id="password"
-                                placeholder="Enter a strong password"
-                                autocomplete="new-password">
-
-                            <button
-                                type="button"
-                                class="btn btn-sm btn-outline-secondary"
-                                onclick="togglePassword()">
-                                Show
-                            </button>
-
-                        </div>
-
-                    </div>
-
-                    <!-- Action Buttons -->
-                    <div class="d-grid gap-2 d-sm-flex mb-4">
-
-                        <button
-                            id="encryptBtn"
-                            class="btn btn-primary flex-fill py-2 fw-semibold"
-                            onclick="handleEncrypt()">
-                            Encrypt
-                        </button>
-
-                        <button
-                            id="decryptBtn"
-                            class="btn btn-dark flex-fill py-2 fw-semibold"
-                            onclick="handleDecrypt()">
-                            Decrypt
-                        </button>
-
-                    </div>
-
-                    <!-- Output -->
-                    <div class="mb-3">
-
-                        <div class="d-flex justify-content-between align-items-center mb-1 flex-wrap gap-2">
-
-                            <label for="outputText" class="form-label fw-semibold mb-0">
-                                Result
-                            </label>
-
-                            <div class="d-flex gap-2">
-
-                                <button
-                                    type="button"
-                                    class="btn btn-sm btn-outline-primary"
-                                    onclick="copyOutput()">
-                                    Copy
-                                </button>
-
-                                <button
-                                    type="button"
-                                    class="btn btn-sm btn-outline-secondary"
-                                    onclick="selectOutput()">
-                                    Select All
-                                </button>
-
-                                <button
-                                    type="button"
-                                    class="btn btn-sm btn-outline-danger"
-                                    onclick="clearAll()">
-                                    Clear
-                                </button>
-
-                            </div>
-
-                        </div>
-
-                        <textarea
-                            class="form-control result-box"
-                            id="outputText"
-                            rows="4"
-                            readonly
-                            placeholder="Your result will appear here..."></textarea>
-
-                    </div>
-
-                    <p class="text-muted text-center small mb-0">
-                        AES-256-GCM | PBKDF2-SHA256 | 600,000 iterations
+                    <p class="text-muted mb-0">
+                        It uses AES-256-GCM encryption with PBKDF2-SHA256
+                        to protect your information. Encryption and
+                        decryption happen locally in your browser.
                     </p>
 
                 </div>
             </div>
 
+
+            <!-- HOW TO USE -->
+            <div class="card shadow-sm mt-4">
+                <div class="card-body p-4">
+
+                    <h2 class="h4 section-title">
+                        How to Use
+                    </h2>
+
+                    <!-- ENCRYPT -->
+                    <div class="mb-4">
+
+                        <h3 class="h6 fw-bold text-primary">
+                            1. How to Encrypt Text
+                        </h3>
+
+                        <ol class="text-muted">
+                            <li>Enter your original message in the input box.</li>
+                            <li>Enter a strong secret password.</li>
+                            <li>Click the <strong>Encrypt</strong> button.</li>
+                            <li>Your encrypted text will appear in the Result box.</li>
+                            <li>Click Copy to copy your encrypted text.</li>
+                            <li>Save your encrypted text and remember your password.</li>
+                        </ol>
+
+                    </div>
+
+                    <hr>
+
+                    <!-- DECRYPT -->
+                    <div>
+
+                        <h3 class="h6 fw-bold text-success">
+                            2. How to Decrypt Text
+                        </h3>
+
+                        <ol class="text-muted">
+                            <li>Paste your encrypted text into the input box.</li>
+                            <li>Enter the same password used during encryption.</li>
+                            <li>Click the <strong>Decrypt</strong> button.</li>
+                            <li>The original message will appear in the Result box.</li>
+                            <li>Click Copy to copy your decrypted message.</li>
+                        </ol>
+
+                    </div>
+
+                </div>
+            </div>
+
+
+            <!-- SECURITY AND PRIVACY -->
+            <div class="card shadow-sm mt-4">
+                <div class="card-body p-4">
+
+                    <h2 class="h4 section-title">
+                        Security & Privacy
+                    </h2>
+
+                    <div class="row g-3">
+
+                        <div class="col-12 col-sm-6">
+                            <div class="info-card">
+
+                                <div class="info-icon">🔐</div>
+
+                                <h3 class="h6 fw-bold">
+                                    AES-256-GCM
+                                </h3>
+
+                                <p class="small text-muted mb-0">
+                                    Authenticated encryption to protect
+                                    your text from unauthorized access.
+                                </p>
+
+                            </div>
+                        </div>
+
+                        <div class="col-12 col-sm-6">
+                            <div class="info-card">
+
+                                <div class="info-icon">🔒</div>
+
+                                <h3 class="h6 fw-bold">
+                                    Browser-Based
+                                </h3>
+
+                                <p class="small text-muted mb-0">
+                                    Encryption and decryption are
+                                    performed locally in your browser.
+                                </p>
+
+                            </div>
+                        </div>
+
+                        <div class="col-12 col-sm-6">
+                            <div class="info-card">
+
+                                <div class="info-icon">🛡️</div>
+
+                                <h3 class="h6 fw-bold">
+                                    No Password Storage
+                                </h3>
+
+                                <p class="small text-muted mb-0">
+                                    This tool does not intentionally
+                                    transmit or store your password.
+                                </p>
+
+                            </div>
+                        </div>
+
+                        <div class="col-12 col-sm-6">
+                            <div class="info-card">
+
+                                <div class="info-icon">⚡</div>
+
+                                <h3 class="h6 fw-bold">
+                                    Random Salt & IV
+                                </h3>
+
+                                <p class="small text-muted mb-0">
+                                    Fresh random values are generated
+                                    for every encryption operation.
+                                </p>
+
+                            </div>
+                        </div>
+
+                    </div>
+
+                </div>
+            </div>
+
+
+            <!-- IMPORTANT NOTES -->
+            <div class="card shadow-sm mt-4">
+                <div class="card-body p-4">
+
+                    <h2 class="h4 section-title">
+                        Important Things to Remember
+                    </h2>
+
+                    <ul class="text-muted mb-0">
+                        <li class="mb-2">
+                            Always remember your secret password.
+                        </li>
+
+                        <li class="mb-2">
+                            Without the correct password, your encrypted
+                            text cannot normally be decrypted.
+                        </li>
+
+                        <li class="mb-2">
+                            Save your encrypted text somewhere safe.
+                        </li>
+
+                        <li class="mb-2">
+                            Do not share your password with anyone.
+                        </li>
+
+                        <li>
+                            Keep a backup of important encrypted information.
+                        </li>
+                    </ul>
+
+                    <div class="alert alert-warning mt-4 mb-0">
+
+                        <strong>Privacy Note:</strong>
+
+                        This tool performs cryptographic operations
+                        locally in your browser and does not send your
+                        message or password to an application server.
+                        However, the hosting website and third-party
+                        resources may have their own privacy practices.
+
+                    </div>
+
+                </div>
+            </div>
+
+
+            <!-- FAQ -->
+            <div class="card shadow-sm mt-4">
+                <div class="card-body p-4">
+
+                    <h2 class="h4 section-title">
+                        Frequently Asked Questions
+                    </h2>
+
+                    <div class="faq-item">
+
+                        <h3 class="h6 fw-bold">
+                            1. Can anyone decrypt my encrypted text?
+                        </h3>
+
+                        <p class="text-muted small mb-0">
+                            Only someone with the correct password
+                            and compatible encryption settings can
+                            decrypt your message.
+                        </p>
+
+                    </div>
+
+                    <div class="faq-item">
+
+                        <h3 class="h6 fw-bold">
+                            2. What happens if I forget my password?
+                        </h3>
+
+                        <p class="text-muted small mb-0">
+                            There is no password recovery option.
+                            Your original message cannot normally
+                            be recovered without the password.
+                        </p>
+
+                    </div>
+
+                    <div class="faq-item">
+
+                        <h3 class="h6 fw-bold">
+                            3. Is my text uploaded to a server?
+                        </h3>
+
+                        <p class="text-muted small mb-0">
+                            The encryption code processes your text
+                            locally and does not send it to an
+                            application server.
+                        </p>
+
+                    </div>
+
+                    <div class="faq-item">
+
+                        <h3 class="h6 fw-bold">
+                            4. Can I use this tool on mobile?
+                        </h3>
+
+                        <p class="text-muted small mb-0">
+                            Yes. The responsive interface works
+                            on supported desktop and mobile browsers.
+                        </p>
+
+                    </div>
+
+                    <div class="faq-item">
+
+                        <h3 class="h6 fw-bold">
+                            5. Is the encrypted text reversible?
+                        </h3>
+
+                        <p class="text-muted small mb-0">
+                            Yes. You can recover your original message
+                            using the same password and compatible
+                            encryption settings.
+                        </p>
+
+                    </div>
+
+                </div>
+            </div>
+
+
+            <!-- FOOTER -->
+            <footer class="text-center mt-4 small">
+
+                <h3 class="h6 fw-bold text-dark">
+                    AES-GCM Text Encryptor
+                </h3>
+
+                <p class="mb-1">
+                    Simple • Secure • Browser-Based
+                </p>
+
+                <p class="mb-0">
+                    All Rights Reserved.
+                </p>
+
+            </footer>
+
         </div>
     </div>
 
 </div>
+
 
 <script>
 
@@ -195,52 +499,37 @@
 
     const ITERATIONS = 600000;
 
-    // ALERT
-    function showAlert(message, type = "danger") {
-
-        const alertBox = document.getElementById("alertBox");
-
+    // ALERT HELPERS
+    function showAlert(message, type = "danger", alertId = "encryptAlert") {
+        const alertBox = document.getElementById(alertId);
         alertBox.textContent = message;
         alertBox.className = `alert alert-${type}`;
     }
 
-    function clearAlert() {
-
-        const alertBox = document.getElementById("alertBox");
-
+    function clearAlert(alertId = "encryptAlert") {
+        const alertBox = document.getElementById(alertId);
         alertBox.textContent = "";
         alertBox.className = "alert d-none";
     }
 
     // CHECK CRYPTO SUPPORT
     function checkCryptoSupport() {
-
         if (!window.isSecureContext || !window.crypto?.subtle) {
-
-            throw new Error(
-                "Please run this page using HTTPS or localhost."
-            );
-
+            throw new Error("Please run this page using HTTPS or localhost.");
         }
     }
 
     // PASSWORD SHOW / HIDE
-    function togglePassword() {
-
-        const password = document.getElementById("password");
-
+    function togglePassword(passwordId) {
+        const password = document.getElementById(passwordId);
         const button = password.parentElement.querySelector("button");
 
         if (password.type === "password") {
-
             password.type = "text";
             button.textContent = "Hide";
-
         } else {
-
             password.type = "password";
             button.textContent = "Show";
-
         }
     }
 
@@ -311,249 +600,114 @@
 
     // ENCRYPT
     async function handleEncrypt() {
+        const input = document.getElementById("encryptInput");
+        const password = document.getElementById("encryptPassword").value;
+        const output = document.getElementById("encryptOutput");
 
-        clearAlert();
+        clearAlert("encryptAlert");
 
-        const input = document.getElementById("inputText");
-
-        const password = document.getElementById("password").value;
-
-        const output = document.getElementById("outputText");
-
-        const text = input.value;
-
-        if (!text.trim() || !password) {
-
-            showAlert("Please enter both text and password.");
-
+        if (!input.value.trim() || !password) {
+            showAlert("Please enter your message and create a password.", "danger", "encryptAlert");
             return;
         }
 
         try {
-
             checkCryptoSupport();
-
             output.value = "";
 
-            const salt = crypto.getRandomValues(
-                new Uint8Array(16)
-            );
-
-            const iv = crypto.getRandomValues(
-                new Uint8Array(12)
-            );
-
+            const salt = crypto.getRandomValues(new Uint8Array(16));
+            const iv = crypto.getRandomValues(new Uint8Array(12));
             const key = await deriveKey(password, salt);
 
             const encryptedContent = await crypto.subtle.encrypt(
-                {
-                    name: "AES-GCM",
-                    iv: iv,
-                    tagLength: 128
-                },
+                { name: "AES-GCM", iv: iv, tagLength: 128 },
                 key,
-                enc.encode(text)
+                enc.encode(input.value)
             );
 
-            // COMBINE SALT + IV + CIPHERTEXT
-            const combined = new Uint8Array(
-                salt.length + iv.length + encryptedContent.byteLength
-            );
-
+            // Store salt + IV + ciphertext together in the output.
+            const combined = new Uint8Array(salt.length + iv.length + encryptedContent.byteLength);
             combined.set(salt, 0);
-
             combined.set(iv, salt.length);
-
-            combined.set(
-                new Uint8Array(encryptedContent),
-                salt.length + iv.length
-            );
+            combined.set(new Uint8Array(encryptedContent), salt.length + iv.length);
 
             output.value = bufferToBase64(combined);
-
-            showAlert("Encrypted successfully!", "success");
-
+            showAlert("Encrypted successfully! Save the result and password.", "success", "encryptAlert");
         } catch (error) {
-
-            showAlert(
-                error.message || "Encryption failed."
-            );
-
+            showAlert(error.message || "Encryption failed.", "danger", "encryptAlert");
         }
     }
 
     // DECRYPT
     async function handleDecrypt() {
-
-        clearAlert();
-
-        const input = document.getElementById("inputText");
-
-        const password = document.getElementById("password").value;
-
-        const output = document.getElementById("outputText");
-
+        const input = document.getElementById("decryptInput");
+        const password = document.getElementById("decryptPassword").value;
+        const output = document.getElementById("decryptOutput");
         const base64Data = input.value.trim();
 
+        clearAlert("decryptAlert");
+
         if (!base64Data || !password) {
-
-            showAlert(
-                "Please enter encrypted text and password."
-            );
-
+            showAlert("Please paste encrypted text and enter its password.", "danger", "decryptAlert");
             return;
         }
 
-        // SELECT ENCRYPTED TEXT AUTOMATICALLY
-        input.focus();
-        input.select();
-        input.setSelectionRange(0, input.value.length);
-
         try {
-
             checkCryptoSupport();
-
             output.value = "";
 
             const combined = base64ToBuffer(base64Data);
 
-            // SALT 16 + IV 12 + AUTH TAG 16
+            // Minimum: 16-byte salt + 12-byte IV + 16-byte GCM authentication tag.
             if (combined.length < 44) {
-
                 throw new Error("Invalid encrypted data.");
-
             }
 
             const salt = combined.slice(0, 16);
-
             const iv = combined.slice(16, 28);
-
             const ciphertext = combined.slice(28);
-
             const key = await deriveKey(password, salt);
 
             const decryptedContent = await crypto.subtle.decrypt(
-                {
-                    name: "AES-GCM",
-                    iv: iv,
-                    tagLength: 128
-                },
+                { name: "AES-GCM", iv: iv, tagLength: 128 },
                 key,
                 ciphertext
             );
 
             output.value = dec.decode(decryptedContent);
-
-            showAlert("Decrypted successfully!", "success");
-
+            showAlert("Decrypted successfully!", "success", "decryptAlert");
         } catch (error) {
-
             output.value = "";
-
-            showAlert(
-                "Decryption failed. Incorrect password or corrupted data."
-            );
-
+            showAlert("Decryption failed. Incorrect password or corrupted data.", "danger", "decryptAlert");
         }
     }
 
     // COPY OUTPUT
-    function copyOutput() {
-
-        const output = document.getElementById("outputText");
+    async function copyOutput(outputId, alertId) {
+        const output = document.getElementById(outputId);
 
         if (!output.value) {
-
-            showAlert("Nothing to copy.", "warning");
-
+            showAlert("Nothing to copy.", "warning", alertId);
             return;
         }
 
-        const text = output.value;
-
-        // CREATE TEMPORARY TEXTAREA
-        const temp = document.createElement("textarea");
-
-        temp.value = text;
-
-        temp.setAttribute("readonly", "");
-
-        temp.style.position = "fixed";
-        temp.style.top = "0";
-        temp.style.left = "0";
-        temp.style.width = "2px";
-        temp.style.height = "2px";
-        temp.style.opacity = "0";
-
-        document.body.appendChild(temp);
-
-        temp.focus();
-        temp.select();
-
-        let copied = false;
-
         try {
-
-            copied = document.execCommand("copy");
-
+            await navigator.clipboard.writeText(output.value);
+            showAlert("Copied successfully!", "success", alertId);
         } catch (error) {
-
-            copied = false;
-
-        }
-
-        document.body.removeChild(temp);
-
-        if (copied) {
-
-            showAlert("Copied successfully!", "success");
-
-        } else {
-
             output.focus();
             output.select();
             output.setSelectionRange(0, output.value.length);
-
-            showAlert(
-                "Copy blocked by browser. Press Ctrl+C to copy selected text.",
-                "warning"
-            );
-
+            showAlert("Copy was blocked. Press Ctrl+C to copy the selected text.", "warning", alertId);
         }
     }
 
-    // SELECT ALL OUTPUT
-    function selectOutput() {
-
-        const output = document.getElementById("outputText");
-
-        if (!output.value) {
-
-            showAlert("Nothing to select.", "warning");
-
-            return;
-        }
-
-        output.focus();
-        output.select();
-        output.setSelectionRange(0, output.value.length);
-
-        showAlert(
-            "Text selected. Press Ctrl+C to copy.",
-            "info"
-        );
-    }
-
-    // CLEAR ALL
-    function clearAll() {
-
-        document.getElementById("inputText").value = "";
-
-        document.getElementById("outputText").value = "";
-
-        document.getElementById("password").value = "";
-
-        clearAlert();
+    // CLEAR ONLY THE SELECTED SECTION
+    function clearPanel(inputId, passwordId, outputId, alertId) {
+        document.getElementById(inputId).value = "";
+        document.getElementById(passwordId).value = "";
+        document.getElementById(outputId).value = "";
+        clearAlert(alertId);
     }
 
 </script>
