@@ -1,0 +1,1295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FreeConvert — Browser File Converter</title>
+  <!-- Bootstrap 5 & Icons -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+
+  <!-- Client-Side Conversion Libraries -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+  <script src="https://unpkg.com/@ffmpeg/ffmpeg@0.11.6/dist/ffmpeg.min.js"></script>
+
+  <style>
+    :root {
+      --fc-indigo: #6b74e6;
+      --fc-indigo-hover: #5861d8;
+      --fc-indigo-divider: #868eee;
+      --fc-drop-bg: #f4f5fc;
+      --fc-drop-border: #c3c8f2;
+      --fc-dark-text: #22252a;
+      --fc-muted-text: #5f6672;
+      --fc-done-green: #2fb380;
+      --fc-grey-btn: #6c737f;
+      --fc-footer-bg: #eef0f6;
+    }
+
+    body {
+      background-color: #ffffff;
+      color: var(--fc-dark-text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      min-height: 100vh;
+    }
+
+    /* Top Header */
+    .fc-header {
+      height: 64px;
+      background: #fff;
+      border-bottom: 1px solid #eceef4;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.03);
+    }
+    .fc-menu-btn {
+      background: none;
+      border: none;
+      font-size: 1.65rem;
+      color: #2c3038;
+      padding: 0;
+      line-height: 1;
+    }
+    .fc-logo {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      text-decoration: none;
+      font-size: 1.35rem;
+      font-weight: 700;
+      letter-spacing: -0.3px;
+    }
+    .fc-logo-icon {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: var(--fc-indigo);
+      color: #fff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1rem;
+    }
+    .fc-logo-free { color: var(--fc-indigo); }
+    .fc-logo-convert { color: #22252a; }
+
+    /* Hero Typography */
+    .fc-title {
+      font-size: 2.15rem;
+      font-weight: 700;
+      color: var(--fc-dark-text);
+      letter-spacing: -0.5px;
+    }
+    .fc-subtitle {
+      color: var(--fc-muted-text);
+      font-size: 1rem;
+    }
+
+    /* Dashed Dropzone */
+    .fc-dropzone {
+      background-color: var(--fc-drop-bg);
+      border: 2px dashed var(--fc-drop-border);
+      border-radius: 6px;
+      padding: 3.25rem 1.5rem;
+      text-align: center;
+      transition: all 0.2s ease;
+    }
+    .fc-dropzone.dragover {
+      background-color: #eaecfa;
+      border-color: var(--fc-indigo);
+    }
+
+    /* Split Indigo Buttons */
+    .btn-fc-split-main {
+      background-color: var(--fc-indigo);
+      border: none;
+      color: #fff;
+      font-weight: 600;
+      padding: 0.85rem 1.75rem;
+      font-size: 1.1rem;
+      border-radius: 5px 0 0 5px !important;
+    }
+    .btn-fc-split-main:hover, .btn-fc-split-toggle:hover {
+      background-color: var(--fc-indigo-hover);
+      color: #fff;
+    }
+    .btn-fc-split-toggle {
+      background-color: var(--fc-indigo);
+      border: none;
+      border-left: 1px solid var(--fc-indigo-divider) !important;
+      color: #fff;
+      padding: 0.85rem 0.9rem;
+      border-radius: 0 5px 5px 0 !important;
+    }
+
+    /* Smaller Split Buttons inside Rows & Footer */
+    .btn-fc-sm-main {
+      background-color: var(--fc-indigo);
+      border: none;
+      color: #fff;
+      font-weight: 600;
+      font-size: 0.9rem;
+      padding: 0.45rem 1.15rem;
+      border-radius: 4px 0 0 4px !important;
+    }
+    .btn-fc-sm-toggle {
+      background-color: var(--fc-indigo);
+      border: none;
+      border-left: 1px solid var(--fc-indigo-divider) !important;
+      color: #fff;
+      font-size: 0.85rem;
+      padding: 0.45rem 0.65rem;
+      border-radius: 0 4px 4px 0 !important;
+    }
+    .btn-fc-sm-main:hover, .btn-fc-sm-toggle:hover {
+      background-color: var(--fc-indigo-hover);
+      color: #fff;
+    }
+
+    /* Conversion Card & Rows */
+    .fc-results-card {
+      background: #ffffff;
+      border: 1px solid #e6e8f0;
+      border-radius: 6px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.04);
+      overflow: hidden;
+    }
+    .fc-file-row {
+      padding: 1rem 1.25rem;
+      border-bottom: 1px solid #edf0f5;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .fc-filename {
+      font-size: 0.95rem;
+      font-weight: 500;
+      color: #2b2f36;
+      max-width: 280px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .fc-status-done {
+      border: 1px solid var(--fc-done-green);
+      color: var(--fc-done-green);
+      background: #fff;
+      border-radius: 4px;
+      padding: 0.25rem 1.15rem;
+      font-size: 0.85rem;
+      font-weight: 500;
+    }
+    .fc-status-ready {
+      border: 1px solid #cbd2df;
+      color: #5f6672;
+      background: #fff;
+      border-radius: 4px;
+      padding: 0.25rem 0.95rem;
+      font-size: 0.85rem;
+    }
+    .fc-status-working {
+      border: 1px solid #f0ad4e;
+      color: #c87f0a;
+      background: #fffdf7;
+      border-radius: 4px;
+      padding: 0.25rem 0.85rem;
+      font-size: 0.85rem;
+    }
+    .fc-status-error {
+      border: 1px solid #dc3545;
+      color: #dc3545;
+      background: #fff5f5;
+      border-radius: 4px;
+      padding: 0.25rem 0.85rem;
+      font-size: 0.82rem;
+    }
+    .fc-remove-btn {
+      background: none;
+      border: none;
+      color: #8c93a0;
+      font-size: 1.15rem;
+      padding: 2px 4px;
+      line-height: 1;
+    }
+    .fc-remove-btn:hover {
+      color: #dc3545;
+    }
+
+    /* Card Bottom Action Bar */
+    .fc-card-footer {
+      background-color: var(--fc-footer-bg);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding-right: 1rem;
+    }
+    .btn-fc-convert-more {
+      background-color: var(--fc-grey-btn);
+      color: #fff;
+      border: none;
+      border-radius: 0;
+      padding: 0.85rem 1.35rem;
+      font-weight: 600;
+      font-size: 0.92rem;
+    }
+    .btn-fc-convert-more:hover {
+      background-color: #5a606b;
+      color: #fff;
+    }
+    .fc-trash-btn {
+      background: none;
+      border: none;
+      color: #6c737f;
+      font-size: 1.25rem;
+      padding: 0.4rem 0.6rem;
+    }
+    .fc-trash-btn:hover {
+      color: #dc3545;
+    }
+
+    /* Floating Bottom-Left Help Pill */
+    .fc-help-pill {
+      position: fixed;
+      bottom: 18px;
+      left: 18px;
+      z-index: 1040;
+      background-color: var(--fc-indigo);
+      color: #fff;
+      border: none;
+      border-radius: 50px;
+      padding: 0.55rem 1.1rem;
+      font-weight: 600;
+      font-size: 0.92rem;
+      box-shadow: 0 4px 14px rgba(107, 116, 230, 0.4);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .fc-help-pill:hover {
+      background-color: var(--fc-indigo-hover);
+      color: #fff;
+    }
+  </style>
+</head>
+<body>
+
+<!-- Top Header -->
+<header class="fc-header sticky-top d-flex align-items-center px-3 px-md-4">
+  <button class="fc-menu-btn" type="button" data-bs-toggle="offcanvas" data-bs-target="#toolsDrawer" aria-label="Menu">
+    <i class="bi bi-list"></i>
+  </button>
+
+  <div class="mx-auto">
+    <a href="#" class="fc-logo" onclick="resetAll()">
+      <span class="fc-logo-icon"><i class="bi bi-arrow-repeat"></i></span>
+      <span><span class="fc-logo-free">Free</span><span class="fc-logo-convert">Convert</span></span>
+    </a>
+  </div>
+
+  <div style="width: 28px;"></div>
+</header>
+
+<!-- Main Content -->
+<main class="container py-4 py-md-5">
+  <div class="row justify-content-center">
+    <div class="col-12 col-lg-9 col-xl-8">
+
+      <!-- Dynamic Page Heading -->
+      <div class="text-center mb-4">
+        <h1 id="mainHeading" class="fc-title mb-2">File Converter</h1>
+        <p id="subHeading" class="fc-subtitle mb-0">Easily convert files from one format to another, online.</p>
+      </div>
+
+      <!-- STATE 1: Initial Dropzone -->
+      <div id="dropZoneSection">
+        <div id="dropZone" class="fc-dropzone">
+          <div class="btn-group mb-3 shadow-sm">
+            <button type="button" class="btn btn-fc-split-main d-inline-flex align-items-center gap-2" onclick="document.getElementById('fileInput').click()">
+              <i class="bi bi-file-earmark-plus"></i> Choose Files
+            </button>
+            <button type="button" class="btn btn-fc-split-toggle dropdown-toggle dropdown-toggle-split" data-bs-toggle="dropdown" aria-expanded="false">
+              <span class="visually-hidden">Toggle Dropdown</span>
+            </button>
+            <ul class="dropdown-menu dropdown-menu-end shadow-sm">
+              <li><a class="dropdown-item" href="#" onclick="triggerFileSelect('')"><i class="bi bi-laptop me-2"></i>From Device (All Files)</a></li>
+              <li><a class="dropdown-item" href="#" onclick="triggerFileSelect('image/*,.heic')"><i class="bi bi-image me-2"></i>Images (PNG, JPG, WEBP, HEIC)</a></li>
+              <li><a class="dropdown-item" href="#" onclick="triggerFileSelect('.pdf,.docx,.xlsx,.csv,.json,.txt,.md')"><i class="bi bi-file-earmark-text me-2"></i>Documents (PDF, Word, Excel)</a></li>
+              <li><a class="dropdown-item" href="#" onclick="triggerFileSelect('video/*,audio/*')"><i class="bi bi-film me-2"></i>Video & Audio (MP4, MP3, WAV)</a></li>
+              <li><hr class="dropdown-divider"></li>
+              <li><a class="dropdown-item" href="#" data-bs-toggle="modal" data-bs-target="#urlModal"><i class="bi bi-link-45deg me-2"></i>From URL</a></li>
+            </ul>
+          </div>
+          <input type="file" id="fileInput" class="d-none" multiple>
+
+          <p class="small text-muted mb-0">
+            100% browser-based privacy. <a href="#" class="text-decoration-underline" style="color: var(--fc-indigo);" data-bs-toggle="modal" data-bs-target="#apiKeyModal">Cloud API</a> optional for extra formats.
+          </p>
+        </div>
+      </div>
+
+      <!-- STATE 2: File Queue & Conversion Results Card -->
+      <div id="resultsSection" class="d-none">
+        <div class="fc-results-card">
+          <div id="fileList"></div>
+
+          <div class="fc-card-footer">
+            <button type="button" class="btn btn-fc-convert-more d-inline-flex align-items-center gap-2" onclick="document.getElementById('fileInput').click()">
+              Convert More <i class="bi bi-box-arrow-up-right"></i>
+            </button>
+
+            <div class="d-flex align-items-center gap-2 py-2 ms-auto">
+              <button id="convertAllBtn" class="btn btn-fc-sm-main rounded px-3 py-2 d-none" onclick="convertAllFiles()">
+                Convert All <i class="bi bi-arrow-right ms-1"></i>
+              </button>
+
+              <div id="downloadAllGroup" class="btn-group d-none">
+                <button type="button" class="btn btn-fc-sm-main py-2 d-inline-flex align-items-center gap-2" onclick="downloadAllAsZip()">
+                  <i class="bi bi-download"></i> Download All
+                </button>
+                <button type="button" class="btn btn-fc-sm-toggle py-2 dropdown-toggle dropdown-toggle-split" data-bs-toggle="dropdown">
+                  <span class="visually-hidden">Toggle Dropdown</span>
+                </button>
+                <ul class="dropdown-menu dropdown-menu-end shadow-sm">
+                  <li><a class="dropdown-item" href="#" onclick="downloadAllAsZip()"><i class="bi bi-file-earmark-zip me-2"></i>Download All as ZIP</a></li>
+                  <li><a class="dropdown-item" href="#" onclick="downloadAllIndividually()"><i class="bi bi-files me-2"></i>Download Individually</a></li>
+                </ul>
+              </div>
+
+              <button type="button" class="fc-trash-btn" onclick="resetAll()" title="Clear all files">
+                <i class="bi bi-trash"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <p class="text-muted small mt-3 mb-0">
+          Files are converted locally in your browser and never uploaded to any server to protect your privacy.
+        </p>
+      </div>
+
+    </div>
+  </div>
+</main>
+
+<!-- Floating Bottom-Left Help Button -->
+<button type="button" class="fc-help-pill" data-bs-toggle="modal" data-bs-target="#helpModal">
+  <i class="bi bi-question-circle"></i> Help
+</button>
+
+<!-- Slide-Out Tools Drawer -->
+<div class="offcanvas offcanvas-start" tabindex="-1" id="toolsDrawer">
+  <div class="offcanvas-header border-bottom">
+    <h5 class="offcanvas-title fw-bold">
+      <span class="fc-logo-free">Free</span><span class="fc-logo-convert">Convert</span> Tools
+    </h5>
+    <button type="button" class="btn-close" data-bs-dismiss="offcanvas"></button>
+  </div>
+  <div class="offcanvas-body">
+    <p class="small text-muted fw-semibold text-uppercase mb-2">Quick Converters</p>
+    <div class="list-group list-group-flush mb-4">
+      <button class="list-group-item list-group-item-action" data-bs-dismiss="offcanvas" onclick="triggerFileSelect('image/*,.heic')">
+        <i class="bi bi-image me-2 text-primary"></i>Image Converter (PNG, JPG, WEBP, HEIC)
+      </button>
+      <button class="list-group-item list-group-item-action" data-bs-dismiss="offcanvas" onclick="triggerFileSelect('.pdf')">
+        <i class="bi bi-file-earmark-pdf me-2 text-danger"></i>PDF to Image / Split PDF
+      </button>
+      <button class="list-group-item list-group-item-action" data-bs-dismiss="offcanvas" onclick="triggerFileSelect('.docx,.md,.txt')">
+        <i class="bi bi-file-earmark-word me-2 text-info"></i>Word & Markdown to PDF
+      </button>
+      <button class="list-group-item list-group-item-action" data-bs-dismiss="offcanvas" onclick="triggerFileSelect('.xlsx,.xls,.csv,.json')">
+        <i class="bi bi-file-earmark-spreadsheet me-2 text-success"></i>Excel / CSV / JSON Converter
+      </button>
+      <button class="list-group-item list-group-item-action" data-bs-dismiss="offcanvas" onclick="triggerFileSelect('video/*')">
+        <i class="bi bi-film me-2" style="color:var(--fc-indigo)"></i>Video Converter (MP4, WEBM, GIF)
+      </button>
+      <button class="list-group-item list-group-item-action" data-bs-dismiss="offcanvas" onclick="triggerFileSelect('audio/*')">
+        <i class="bi bi-music-note-beamed me-2 text-warning"></i>Audio Converter (MP3, WAV, OGG)
+      </button>
+      <button class="list-group-item list-group-item-action" data-bs-dismiss="offcanvas" onclick="triggerFileSelect('.zip')">
+        <i class="bi bi-file-earmark-zip me-2 text-secondary"></i>ZIP Extractor
+      </button>
+    </div>
+
+    <div id="drawerBatchTools" class="d-none mb-4">
+      <p class="small text-muted fw-semibold text-uppercase mb-2">Batch Combine</p>
+      <div class="d-grid gap-2">
+        <button class="btn btn-sm btn-outline-primary" data-bs-dismiss="offcanvas" onclick="mergeQueuedPdfs()">Merge Queued PDFs</button>
+        <button class="btn btn-sm btn-outline-primary" data-bs-dismiss="offcanvas" onclick="combineQueuedImagesToPdf()">Combine Queued Images to 1 PDF</button>
+      </div>
+    </div>
+
+    <button class="btn btn-outline-secondary w-100 btn-sm" data-bs-dismiss="offcanvas" data-bs-toggle="modal" data-bs-target="#apiKeyModal">
+      <i class="bi bi-cloud-check me-1"></i>Configure Optional Cloud API
+    </button>
+  </div>
+</div>
+
+<!-- Per-File Settings Modal -->
+<div class="modal fade" id="settingsModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title fw-bold"><i class="bi bi-sliders me-2"></i>Conversion Options</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body" id="settingsModalBody"></div>
+      <div class="modal-footer">
+        <button type="button" class="btn text-white" style="background:var(--fc-indigo)" data-bs-dismiss="modal">Apply</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- From URL Modal -->
+<div class="modal fade" id="urlModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title fw-bold">Import File from URL</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <input type="url" id="remoteFileUrl" class="form-control" placeholder="https://example.com/sample.png">
+        <div class="form-text">Note: The remote server must allow browser CORS requests.</div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn text-white" style="background:var(--fc-indigo)" onclick="importFromUrl()" data-bs-dismiss="modal">Add File</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Optional Cloud API Modal -->
+<div class="modal fade" id="apiKeyModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title fw-bold">Optional Cloud API Fallback</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <p class="small text-muted">
+          Most formats convert directly in your browser. For formats browsers cannot read natively (like <strong>PPTX, DOC, or EPUB</strong>), enter a free API Secret from <a href="https://www.convertapi.com/" target="_blank">ConvertAPI.com</a>.
+        </p>
+        <input type="password" id="convertApiSecret" class="form-control" placeholder="Paste ConvertAPI secret...">
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline-danger me-auto" onclick="clearApiKey()">Remove</button>
+        <button type="button" class="btn text-white" style="background:var(--fc-indigo)" onclick="saveApiKey()" data-bs-dismiss="modal">Save</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Help Modal -->
+<div class="modal fade" id="helpModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title fw-bold">Supported Formats & Privacy</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body small">
+        <p><strong>100% Client-Side:</strong> Your files are processed in browser memory using WebAssembly and HTML5 Canvas—nothing is uploaded to a server.</p>
+        <ul class="mb-0">
+          <li><strong>Images:</strong> PNG, JPG, WEBP, HEIC → PNG, JPG, WEBP, PDF</li>
+          <li><strong>Documents:</strong> PDF → PNG/JPG/Split PDF; DOCX/MD/TXT → PDF/HTML/TXT</li>
+          <li><strong>Data:</strong> XLSX, XLS, CSV, JSON ↔ XLSX, CSV, JSON</li>
+          <li><strong>Media:</strong> MP4, WEBM, MOV, MP3, WAV, OGG ↔ MP4, WEBM, GIF, MP3, WAV</li>
+          <li><strong>Archives:</strong> Extract ZIP files</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+  pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+
+  let fileQueue = [];
+  let ffmpegInstance = null;
+
+  window.addEventListener('DOMContentLoaded', () => {
+    document.getElementById('convertApiSecret').value = localStorage.getItem('convertapi_secret') || '';
+  });
+
+  function saveApiKey() {
+    localStorage.setItem('convertapi_secret', document.getElementById('convertApiSecret').value.trim());
+    renderUI();
+  }
+
+  function clearApiKey() {
+    localStorage.removeItem('convertapi_secret');
+    document.getElementById('convertApiSecret').value = '';
+    renderUI();
+  }
+
+  const dropZone = document.getElementById('dropZone');
+  const fileInput = document.getElementById('fileInput');
+
+  function triggerFileSelect(acceptStr) {
+    fileInput.accept = acceptStr;
+    fileInput.click();
+    setTimeout(() => { fileInput.accept = ''; }, 500);
+  }
+
+  dropZone.addEventListener('dragover', (e) => { e.preventDefault(); dropZone.classList.add('dragover'); });
+  dropZone.addEventListener('dragleave', () => dropZone.classList.remove('dragover'));
+  dropZone.addEventListener('drop', (e) => {
+    e.preventDefault();
+    dropZone.classList.remove('dragover');
+    if (e.dataTransfer.files.length) addFiles(e.dataTransfer.files);
+  });
+  fileInput.addEventListener('change', () => {
+    if (fileInput.files.length) addFiles(fileInput.files);
+    fileInput.value = '';
+  });
+
+  async function importFromUrl() {
+    const url = document.getElementById('remoteFileUrl').value.trim();
+    if (!url) return;
+    try {
+      const res = await fetch(url);
+      if (!res.ok) throw new Error('Could not fetch URL');
+      const blob = await res.blob();
+      const name = url.split('/').pop().split('?')[0] || 'downloaded_file';
+      addFiles([new File([blob], name, { type: blob.type })]);
+    } catch (e) {
+      alert('Failed to load file from URL (CORS blocked or invalid URL).');
+    }
+  }
+
+  function detectFileOptions(file) {
+    const ext = file.name.split('.').pop().toLowerCase();
+
+    if (ext === 'heic' || ext === 'heif') {
+      return {
+        ext, category: 'heic',
+        options: [
+          { value: 'jpg', label: 'JPG' },
+          { value: 'png', label: 'PNG' },
+          { value: 'webp', label: 'WEBP' }
+        ],
+        settings: { quality: 90 }
+      };
+    }
+
+    if (file.type.startsWith('image/')) {
+      return {
+        ext, category: 'image',
+        options: [
+          { value: 'png', label: 'PNG' },
+          { value: 'jpg', label: 'JPG' },
+          { value: 'webp', label: 'WEBP' },
+          { value: 'pdf', label: 'PDF' }
+        ].filter(o => o.value !== ext),
+        settings: { quality: 92, scale: 100 }
+      };
+    }
+
+    if (file.type.startsWith('video/') || ['mp4', 'webm', 'mov', 'avi', 'mkv'].includes(ext)) {
+      return {
+        ext, category: 'video',
+        options: [
+          { value: 'mp4', label: 'MP4' },
+          { value: 'webm', label: 'WEBM' },
+          { value: 'gif', label: 'GIF' },
+          { value: 'mp3', label: 'MP3' },
+          { value: 'wav', label: 'WAV' }
+        ].filter(o => o.value !== ext),
+        settings: { resolution: 'original', audioBitrate: '192k' }
+      };
+    }
+
+    if (file.type.startsWith('audio/') || ['mp3', 'wav', 'ogg', 'aac', 'm4a', 'flac'].includes(ext)) {
+      return {
+        ext, category: 'audio',
+        options: [
+          { value: 'mp3', label: 'MP3' },
+          { value: 'wav', label: 'WAV' },
+          { value: 'ogg', label: 'OGG' },
+          { value: 'm4a', label: 'M4A' }
+        ].filter(o => o.value !== ext),
+        settings: { audioBitrate: '192k' }
+      };
+    }
+
+    if (ext === 'pdf') {
+      return {
+        ext, category: 'pdf',
+        options: [
+          { value: 'png', label: 'PNG' },
+          { value: 'jpg', label: 'JPG' },
+          { value: 'split_pdf', label: 'Split PDF' }
+        ],
+        settings: { dpiScale: 2.0 }
+      };
+    }
+
+    if (ext === 'docx') {
+      return {
+        ext, category: 'docx',
+        options: [
+          { value: 'pdf', label: 'PDF' },
+          { value: 'txt', label: 'TXT' },
+          { value: 'html', label: 'HTML' }
+        ],
+        settings: {}
+      };
+    }
+
+    if (['xlsx', 'xls', 'csv', 'json'].includes(ext)) {
+      return {
+        ext, category: 'sheet',
+        options: [
+          { value: 'csv', label: 'CSV' },
+          { value: 'xlsx', label: 'XLSX' },
+          { value: 'json', label: 'JSON' }
+        ].filter(o => o.value !== ext),
+        settings: {}
+      };
+    }
+
+    if (ext === 'zip') {
+      return {
+        ext, category: 'zip',
+        options: [{ value: 'extract', label: 'Extract' }],
+        settings: {}
+      };
+    }
+
+    if (file.type.startsWith('text/') || ['txt', 'md', 'html', 'xml', 'js', 'css'].includes(ext)) {
+      return {
+        ext, category: 'text',
+        options: [
+          { value: 'pdf', label: 'PDF' },
+          { value: 'html', label: 'HTML' },
+          { value: 'txt', label: 'TXT' }
+        ],
+        settings: {}
+      };
+    }
+
+    if (localStorage.getItem('convertapi_secret')) {
+      return {
+        ext, category: 'cloud',
+        options: [
+          { value: 'pdf', label: 'PDF' },
+          { value: 'png', label: 'PNG' },
+          { value: 'jpg', label: 'JPG' }
+        ],
+        settings: {}
+      };
+    }
+
+    return { ext, category: 'unsupported', options: [], settings: {} };
+  }
+
+  function addFiles(files) {
+    for (const file of files) {
+      const info = detectFileOptions(file);
+      fileQueue.push({
+        id: crypto.randomUUID(),
+        file,
+        ext: info.ext,
+        category: info.category,
+        options: info.options,
+        settings: info.settings,
+        targetFormat: info.options.length ? info.options[0].value : '',
+        status: info.category === 'unsupported' ? 'unsupported' : 'ready',
+        progressText: '',
+        errorMsg: info.category === 'unsupported' ? 'Unsupported' : '',
+        outputs: []
+      });
+    }
+    renderUI();
+  }
+
+  function renderUI() {
+    const dropZoneSection = document.getElementById('dropZoneSection');
+    const resultsSection = document.getElementById('resultsSection');
+    const mainHeading = document.getElementById('mainHeading');
+    const subHeading = document.getElementById('subHeading');
+    const fileList = document.getElementById('fileList');
+
+    if (fileQueue.length === 0) {
+      dropZoneSection.classList.remove('d-none');
+      resultsSection.classList.add('d-none');
+      mainHeading.textContent = 'File Converter';
+      subHeading.textContent = 'Easily convert files from one format to another, online.';
+      subHeading.classList.remove('d-none');
+      document.getElementById('drawerBatchTools').classList.add('d-none');
+      return;
+    }
+
+    dropZoneSection.classList.add('d-none');
+    resultsSection.classList.remove('d-none');
+    document.getElementById('drawerBatchTools').classList.toggle('d-none', fileQueue.length < 2);
+
+    const anyDone = fileQueue.some(f => f.status === 'done');
+    const anyReady = fileQueue.some(f => f.status === 'ready');
+
+    if (anyDone && !anyReady) {
+      mainHeading.textContent = 'Conversion Results';
+      subHeading.classList.add('d-none');
+    } else {
+      mainHeading.textContent = 'File Converter';
+      subHeading.textContent = 'Choose output formats and convert your files.';
+      subHeading.classList.remove('d-none');
+    }
+
+    document.getElementById('convertAllBtn').classList.toggle('d-none', !anyReady);
+    document.getElementById('downloadAllGroup').classList.toggle('d-none', !anyDone);
+
+    fileList.innerHTML = '';
+
+    fileQueue.forEach(item => {
+      const row = document.createElement('div');
+      row.className = 'fc-file-row';
+
+      const optionsHtml = item.options.map(opt =>
+        `<option value="${opt.value}" ${opt.value === item.targetFormat ? 'selected' : ''}>${opt.label}</option>`
+      ).join('');
+
+      const hasSettings = Object.keys(item.settings).length > 0;
+
+      let statusHtml = '';
+      if (item.status === 'ready') {
+        statusHtml = `<span class="fc-status-ready">Ready</span>`;
+      } else if (item.status === 'converting') {
+        statusHtml = `<span class="fc-status-working"><span class="spinner-border spinner-border-sm me-1"></span>${item.progressText || 'Converting'}</span>`;
+      } else if (item.status === 'done') {
+        statusHtml = `<span class="fc-status-done">Done</span>`;
+      } else {
+        statusHtml = `<span class="fc-status-error">${item.errorMsg}</span>`;
+      }
+
+      let rightControls = '';
+      if (item.status === 'done') {
+        rightControls = `
+          <div class="btn-group">
+            <button type="button" class="btn btn-fc-sm-main" onclick="downloadItem('${item.id}')">Download</button>
+            <button type="button" class="btn btn-fc-sm-toggle dropdown-toggle dropdown-toggle-split" data-bs-toggle="dropdown">
+              <span class="visually-hidden">Toggle Dropdown</span>
+            </button>
+            <ul class="dropdown-menu dropdown-menu-end shadow-sm">
+              <li><a class="dropdown-item" href="#" onclick="downloadItem('${item.id}')"><i class="bi bi-download me-2"></i>Save to Device</a></li>
+              <li><a class="dropdown-item" href="#" onclick="requeueItem('${item.id}')"><i class="bi bi-arrow-counterclockwise me-2"></i>Convert to Another Format</a></li>
+            </ul>
+          </div>
+        `;
+      } else if (item.status === 'ready') {
+        rightControls = `
+          <div class="d-flex align-items-center gap-2">
+            <span class="text-muted small">to</span>
+            <select class="form-select form-select-sm w-auto fw-semibold" onchange="updateTarget('${item.id}', this.value)">
+              ${optionsHtml}
+            </select>
+            ${hasSettings ? `
+              <button class="btn btn-sm btn-outline-secondary" onclick="openSettings('${item.id}')" title="Settings">
+                <i class="bi bi-gear"></i>
+              </button>
+            ` : ''}
+            <button class="btn btn-fc-sm-main rounded px-3" onclick="convertSingle('${item.id}')">Convert</button>
+          </div>
+        `;
+      }
+
+      const displayName = item.status === 'done' && item.outputs.length === 1
+        ? item.outputs[0].filename
+        : item.file.name;
+
+      row.innerHTML = `
+        <div class="fc-filename" title="${displayName}">${displayName}</div>
+        <div class="d-flex align-items-center gap-3 ms-auto">
+          ${statusHtml}
+          ${rightControls}
+          <button class="fc-remove-btn" onclick="removeItem('${item.id}')" title="Remove">
+            <i class="bi bi-x-circle"></i>
+          </button>
+        </div>
+      `;
+
+      fileList.appendChild(row);
+    });
+  }
+
+  function requeueItem(id) {
+    const item = fileQueue.find(f => f.id === id);
+    if (item) {
+      item.status = 'ready';
+      item.outputs = [];
+      renderUI();
+    }
+  }
+
+  function updateTarget(id, val) {
+    const item = fileQueue.find(f => f.id === id);
+    if (item) {
+      item.targetFormat = val;
+      item.status = 'ready';
+      item.outputs = [];
+      renderUI();
+    }
+  }
+
+  function removeItem(id) {
+    fileQueue = fileQueue.filter(f => f.id !== id);
+    renderUI();
+  }
+
+  function resetAll() {
+    fileQueue = [];
+    renderUI();
+  }
+
+  function openSettings(id) {
+    const item = fileQueue.find(f => f.id === id);
+    if (!item) return;
+    const body = document.getElementById('settingsModalBody');
+    let html = '';
+
+    if (item.category === 'image' || item.category === 'heic') {
+      html += `
+        <div class="mb-3">
+          <label class="form-label fw-semibold">Quality: <span id="qLabel">${item.settings.quality}</span>%</label>
+          <input type="range" class="form-range" min="10" max="100" value="${item.settings.quality}"
+            oninput="document.getElementById('qLabel').textContent=this.value; updateSetting('${id}', 'quality', parseInt(this.value))">
+        </div>
+      `;
+      if (item.category === 'image') {
+        html += `
+          <div>
+            <label class="form-label fw-semibold">Resize Scale: <span id="sLabel">${item.settings.scale}</span>%</label>
+            <input type="range" class="form-range" min="10" max="200" step="10" value="${item.settings.scale}"
+              oninput="document.getElementById('sLabel').textContent=this.value; updateSetting('${id}', 'scale', parseInt(this.value))">
+          </div>
+        `;
+      }
+    } else if (item.category === 'video' || item.category === 'audio') {
+      html += `
+        <div class="mb-3">
+          <label class="form-label fw-semibold">Audio Bitrate</label>
+          <select class="form-select" onchange="updateSetting('${id}', 'audioBitrate', this.value)">
+            <option value="128k" ${item.settings.audioBitrate === '128k' ? 'selected' : ''}>128 kbps</option>
+            <option value="192k" ${item.settings.audioBitrate === '192k' ? 'selected' : ''}>192 kbps</option>
+            <option value="320k" ${item.settings.audioBitrate === '320k' ? 'selected' : ''}>320 kbps</option>
+          </select>
+        </div>
+      `;
+      if (item.category === 'video') {
+        html += `
+          <div>
+            <label class="form-label fw-semibold">Resolution</label>
+            <select class="form-select" onchange="updateSetting('${id}', 'resolution', this.value)">
+              <option value="original" ${item.settings.resolution === 'original' ? 'selected' : ''}>Original</option>
+              <option value="1280:-2" ${item.settings.resolution === '1280:-2' ? 'selected' : ''}>720p HD</option>
+              <option value="854:-2" ${item.settings.resolution === '854:-2' ? 'selected' : ''}>480p SD</option>
+            </select>
+          </div>
+        `;
+      }
+    } else if (item.category === 'pdf') {
+      html += `
+        <div>
+          <label class="form-label fw-semibold">Image DPI Scale</label>
+          <select class="form-select" onchange="updateSetting('${id}', 'dpiScale', parseFloat(this.value))">
+            <option value="1.5" ${item.settings.dpiScale === 1.5 ? 'selected' : ''}>Standard (1.5x)</option>
+            <option value="2.0" ${item.settings.dpiScale === 2.0 ? 'selected' : ''}>High (2.0x)</option>
+            <option value="3.0" ${item.settings.dpiScale === 3.0 ? 'selected' : ''}>Ultra (3.0x)</option>
+          </select>
+        </div>
+      `;
+    }
+
+    body.innerHTML = html;
+    new bootstrap.Modal(document.getElementById('settingsModal')).show();
+  }
+
+  function updateSetting(id, key, val) {
+    const item = fileQueue.find(f => f.id === id);
+    if (item) item.settings[key] = val;
+  }
+
+  async function convertAllFiles() {
+    for (const item of fileQueue) {
+      if (item.status === 'ready') {
+        await convertSingle(item.id);
+      }
+    }
+  }
+
+  async function convertSingle(id) {
+    const item = fileQueue.find(f => f.id === id);
+    if (!item || item.status === 'unsupported') return;
+
+    item.status = 'converting';
+    item.progressText = 'Working...';
+    item.outputs = [];
+    renderUI();
+
+    const baseName = item.file.name.replace(/\.[^/.]+$/, '');
+
+    try {
+      if (item.category === 'image') item.outputs = await processImage(item, baseName);
+      else if (item.category === 'heic') item.outputs = await processHeic(item, baseName);
+      else if (item.category === 'video' || item.category === 'audio') item.outputs = await processMediaFFmpeg(item, baseName);
+      else if (item.category === 'pdf') item.outputs = await processPdf(item, baseName);
+      else if (item.category === 'docx') item.outputs = await processDocx(item, baseName);
+      else if (item.category === 'sheet') item.outputs = await processSheet(item, baseName);
+      else if (item.category === 'text') item.outputs = await processText(item, baseName);
+      else if (item.category === 'zip') item.outputs = await processUnzip(item);
+      else if (item.category === 'cloud') item.outputs = await processCloudApi(item, baseName);
+
+      item.status = 'done';
+    } catch (err) {
+      item.status = 'error';
+      item.errorMsg = err.message || 'Failed';
+    }
+    renderUI();
+  }
+
+  // --- CONVERSION ENGINES ---
+
+  function loadImage(fileOrBlob) {
+    return new Promise((resolve, reject) => {
+      const img = new Image();
+      const url = URL.createObjectURL(fileOrBlob);
+      img.onload = () => { URL.revokeObjectURL(url); resolve(img); };
+      img.onerror = () => reject(new Error('Invalid image'));
+      img.src = url;
+    });
+  }
+
+  async function processImage(item, baseName) {
+    const img = await loadImage(item.file);
+    const scale = (item.settings.scale || 100) / 100;
+    const quality = (item.settings.quality || 92) / 100;
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.round(img.width * scale);
+    canvas.height = Math.round(img.height * scale);
+    const ctx = canvas.getContext('2d');
+
+    if (item.targetFormat === 'jpg' || item.targetFormat === 'pdf') {
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+    }
+    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+
+    if (item.targetFormat === 'pdf') {
+      const { jsPDF } = window.jspdf;
+      const orientation = canvas.width > canvas.height ? 'l' : 'p';
+      const pdf = new jsPDF({ orientation, unit: 'px', format: [canvas.width, canvas.height] });
+      pdf.addImage(canvas.toDataURL('image/jpeg', quality), 'JPEG', 0, 0, canvas.width, canvas.height);
+      return [{ filename: `${baseName}.pdf`, blob: pdf.output('blob') }];
+    }
+
+    const mime = item.targetFormat === 'jpg' ? 'image/jpeg' : `image/${item.targetFormat}`;
+    const blob = await new Promise(res => canvas.toBlob(res, mime, quality));
+    return [{ filename: `${baseName}.${item.targetFormat}`, blob }];
+  }
+
+  async function processHeic(item, baseName) {
+    const toType = item.targetFormat === 'jpg' ? 'image/jpeg' : `image/${item.targetFormat}`;
+    const quality = (item.settings.quality || 90) / 100;
+    const convertedBlob = await heic2any({ blob: item.file, toType, quality });
+    const finalBlob = Array.isArray(convertedBlob) ? convertedBlob[0] : convertedBlob;
+    return [{ filename: `${baseName}.${item.targetFormat}`, blob: finalBlob }];
+  }
+
+  async function getFFmpeg(item) {
+    if (!ffmpegInstance) {
+      item.progressText = 'Loading Engine...';
+      renderUI();
+      const { createFFmpeg } = FFmpeg;
+      ffmpegInstance = createFFmpeg({
+        log: false,
+        corePath: 'https://unpkg.com/@ffmpeg/core-st@0.11.1/dist/ffmpeg-core.js',
+        mainName: 'main'
+      });
+      await ffmpegInstance.load();
+    }
+    return ffmpegInstance;
+  }
+
+  async function processMediaFFmpeg(item, baseName) {
+    const ffmpeg = await getFFmpeg(item);
+    const { fetchFile } = FFmpeg;
+    const inName = `input.${item.ext}`;
+    const outName = `output.${item.targetFormat}`;
+
+    ffmpeg.setProgress(({ ratio }) => {
+      if (ratio >= 0 && ratio <= 1) {
+        item.progressText = `${Math.round(ratio * 100)}%`;
+        renderUI();
+      }
+    });
+
+    ffmpeg.FS('writeFile', inName, await fetchFile(item.file));
+    const args = ['-i', inName];
+    if (item.category === 'video' && item.settings.resolution !== 'original' && ['mp4', 'webm', 'gif'].includes(item.targetFormat)) {
+      args.push('-vf', `scale=${item.settings.resolution}`);
+    }
+    if (['mp3', 'ogg', 'm4a', 'mp4', 'webm'].includes(item.targetFormat)) {
+      args.push('-b:a', item.settings.audioBitrate || '192k');
+    }
+    if (item.targetFormat === 'gif') args.push('-r', '12');
+    args.push(outName);
+
+    await ffmpeg.run(...args);
+    const data = ffmpeg.FS('readFile', outName);
+    ffmpeg.FS('unlink', inName);
+    ffmpeg.FS('unlink', outName);
+
+    return [{ filename: `${baseName}.${item.targetFormat}`, blob: new Blob([data.buffer]) }];
+  }
+
+  async function processPdf(item, baseName) {
+    const bytes = await item.file.arrayBuffer();
+
+    if (item.targetFormat === 'split_pdf') {
+      const { PDFDocument } = PDFLib;
+      const srcPdf = await PDFDocument.load(bytes);
+      const outputs = [];
+      for (let i = 0; i < srcPdf.getPageCount(); i++) {
+        const single = await PDFDocument.create();
+        const [page] = await single.copyPages(srcPdf, [i]);
+        single.addPage(page);
+        outputs.push({
+          filename: `${baseName}_page_${i + 1}.pdf`,
+          blob: new Blob([await single.save()], { type: 'application/pdf' })
+        });
+      }
+      return outputs;
+    }
+
+    const pdf = await pdfjsLib.getDocument({ data: bytes }).promise;
+    const mime = item.targetFormat === 'jpg' ? 'image/jpeg' : 'image/png';
+    const scale = item.settings.dpiScale || 2.0;
+    const outputs = [];
+
+    for (let i = 1; i <= pdf.numPages; i++) {
+      item.progressText = `${i}/${pdf.numPages}`;
+      renderUI();
+      const page = await pdf.getPage(i);
+      const viewport = page.getViewport({ scale });
+      const canvas = document.createElement('canvas');
+      canvas.width = viewport.width;
+      canvas.height = viewport.height;
+      await page.render({ canvasContext: canvas.getContext('2d'), viewport }).promise;
+      const blob = await new Promise(res => canvas.toBlob(res, mime, 0.92));
+      outputs.push({ filename: `${baseName}_page_${i}.${item.targetFormat}`, blob });
+    }
+    return outputs;
+  }
+
+  async function processDocx(item, baseName) {
+    const bytes = await item.file.arrayBuffer();
+
+    if (item.targetFormat === 'txt') {
+      const res = await mammoth.extractRawText({ arrayBuffer: bytes });
+      return [{ filename: `${baseName}.txt`, blob: new Blob([res.value], { type: 'text/plain' }) }];
+    }
+
+    const res = await mammoth.convertToHtml({ arrayBuffer: bytes });
+    const styledHtml = `
+      <div style="background:#ffffff; color:#000000; font-family:Arial, sans-serif; font-size:14px; line-height:1.6; padding:20px;">
+        ${res.value || '<p>(Empty Document)</p>'}
+      </div>
+    `;
+
+    if (item.targetFormat === 'html') {
+      const fullHtml = `<!DOCTYPE html><html><head><meta charset="UTF-8"></head><body style="max-width:800px;margin:2rem auto;">${styledHtml}</body></html>`;
+      return [{ filename: `${baseName}.html`, blob: new Blob([fullHtml], { type: 'text/html' }) }];
+    }
+
+    const pdfBlob = await html2pdf().set({
+      margin: 12,
+      image: { type: 'jpeg', quality: 0.98 },
+      html2canvas: { scale: 2, backgroundColor: '#ffffff', useCORS: true },
+      jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+    }).from(styledHtml, 'string').outputPdf('blob');
+
+    return [{ filename: `${baseName}.pdf`, blob: pdfBlob }];
+  }
+
+  async function processSheet(item, baseName) {
+    let workbook;
+    if (item.ext === 'json') {
+      const jsonData = JSON.parse(await item.file.text());
+      const ws = XLSX.utils.json_to_sheet(Array.isArray(jsonData) ? jsonData : [jsonData]);
+      workbook = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(workbook, ws, 'Sheet1');
+    } else {
+      workbook = XLSX.read(await item.file.arrayBuffer(), { type: 'array' });
+    }
+
+    const ws = workbook.Sheets[workbook.SheetNames[0]];
+    if (item.targetFormat === 'json') {
+      const out = JSON.stringify(XLSX.utils.sheet_to_json(ws), null, 2);
+      return [{ filename: `${baseName}.json`, blob: new Blob([out], { type: 'application/json' }) }];
+    }
+    if (item.targetFormat === 'csv') {
+      const out = XLSX.utils.sheet_to_csv(ws);
+      return [{ filename: `${baseName}.csv`, blob: new Blob([out], { type: 'text/csv' }) }];
+    }
+    const wbOut = XLSX.write(workbook, { bookType: 'xlsx', type: 'array' });
+    return [{
+      filename: `${baseName}.xlsx`,
+      blob: new Blob([wbOut], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' })
+    }];
+  }
+
+  async function processText(item, baseName) {
+    const text = await item.file.text();
+    const htmlContent = item.ext === 'md' ? marked.parse(text) : `<pre style="white-space:pre-wrap;font-family:inherit;">${text.replace(/</g, '<')}</pre>`;
+
+    if (item.targetFormat === 'html') {
+      const html = `<!DOCTYPE html><html><head><meta charset="UTF-8"></head><body style="font-family:sans-serif;max-width:800px;margin:2rem auto;">${htmlContent}</body></html>`;
+      return [{ filename: `${baseName}.html`, blob: new Blob([html], { type: 'text/html' }) }];
+    }
+
+    if (item.targetFormat === 'pdf') {
+      if (item.ext === 'md') {
+        const styledHtml = `<div style="background:#ffffff;color:#000000;font-family:Arial,sans-serif;padding:20px;">${htmlContent}</div>`;
+        const pdfBlob = await html2pdf().set({
+          margin: 12,
+          html2canvas: { scale: 2, backgroundColor: '#ffffff' },
+          jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+        }).from(styledHtml, 'string').outputPdf('blob');
+        return [{ filename: `${baseName}.pdf`, blob: pdfBlob }];
+      }
+      const { jsPDF } = window.jspdf;
+      const pdf = new jsPDF();
+      pdf.text(pdf.splitTextToSize(text, 180), 15, 15);
+      return [{ filename: `${baseName}.pdf`, blob: pdf.output('blob') }];
+    }
+
+    return [{ filename: `${baseName}.txt`, blob: new Blob([text], { type: 'text/plain' }) }];
+  }
+
+  async function processUnzip(item) {
+    const zip = await JSZip.loadAsync(await item.file.arrayBuffer());
+    const outputs = [];
+    for (const [path, entry] of Object.entries(zip.files)) {
+      if (!entry.dir) {
+        outputs.push({ filename: path.split('/').pop(), blob: await entry.async('blob') });
+      }
+    }
+    return outputs;
+  }
+
+  async function processCloudApi(item, baseName) {
+    const secret = localStorage.getItem('convertapi_secret');
+    if (!secret) throw new Error('Missing API Key');
+    const formData = new FormData();
+    formData.append('File', item.file);
+    const url = `https://v2.convertapi.com/convert/${item.ext}/to/${item.targetFormat}?Secret=${encodeURIComponent(secret)}`;
+    const res = await fetch(url, { method: 'POST', body: formData });
+    if (!res.ok) throw new Error('Cloud API error');
+    const json = await res.json();
+    const fileData = json.Files[0];
+    const byteChars = atob(fileData.FileData);
+    const byteNumbers = new Array(byteChars.length);
+    for (let i = 0; i < byteChars.length; i++) byteNumbers[i] = byteChars.charCodeAt(i);
+    return [{ filename: `${baseName}.${item.targetFormat}`, blob: new Blob([new Uint8Array(byteNumbers)]) }];
+  }
+
+  // --- BATCH HELPERS ---
+
+  async function mergeQueuedPdfs() {
+    const pdfItems = fileQueue.filter(f => f.category === 'pdf');
+    if (pdfItems.length < 2) return alert('Add at least 2 PDF files first.');
+    const { PDFDocument } = PDFLib;
+    const merged = await PDFDocument.create();
+    for (const item of pdfItems) {
+      const src = await PDFDocument.load(await item.file.arrayBuffer());
+      const pages = await merged.copyPages(src, src.getPageIndices());
+      pages.forEach(p => merged.addPage(p));
+    }
+    triggerDownload(new Blob([await merged.save()], { type: 'application/pdf' }), 'merged.pdf');
+  }
+
+  async function combineQueuedImagesToPdf() {
+    const imgItems = fileQueue.filter(f => f.category === 'image');
+    if (imgItems.length < 2) return alert('Add at least 2 image files first.');
+    const { jsPDF } = window.jspdf;
+    let pdf = null;
+    for (let i = 0; i < imgItems.length; i++) {
+      const img = await loadImage(imgItems[i].file);
+      const orientation = img.width > img.height ? 'l' : 'p';
+      if (i === 0) pdf = new jsPDF({ orientation, unit: 'px', format: [img.width, img.height] });
+      else pdf.addPage([img.width, img.height], orientation);
+
+      const canvas = document.createElement('canvas');
+      canvas.width = img.width;
+      canvas.height = img.height;
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.drawImage(img, 0, 0);
+      pdf.addImage(canvas.toDataURL('image/jpeg', 0.92), 'JPEG', 0, 0, img.width, img.height);
+    }
+    pdf.save('combined_images.pdf');
+  }
+
+  // --- DOWNLOAD HELPERS ---
+
+  function triggerDownload(blob, filename) {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(a.href);
+  }
+
+  async function downloadItem(id) {
+    const item = fileQueue.find(f => f.id === id);
+    if (!item || !item.outputs.length) return;
+
+    if (item.outputs.length === 1) {
+      triggerDownload(item.outputs[0].blob, item.outputs[0].filename);
+    } else {
+      const zip = new JSZip();
+      item.outputs.forEach(out => zip.file(out.filename, out.blob));
+      const baseName = item.file.name.replace(/\.[^/.]+$/, '');
+      triggerDownload(await zip.generateAsync({ type: 'blob' }), `${baseName}_files.zip`);
+    }
+  }
+
+  async function downloadAllAsZip() {
+    const doneItems = fileQueue.filter(f => f.status === 'done');
+    if (!doneItems.length) return;
+    if (doneItems.length === 1 && doneItems[0].outputs.length === 1) {
+      return downloadItem(doneItems[0].id);
+    }
+    const zip = new JSZip();
+    doneItems.forEach(item => {
+      item.outputs.forEach(out => zip.file(out.filename, out.blob));
+    });
+    triggerDownload(await zip.generateAsync({ type: 'blob' }), 'Converted_Files.zip');
+  }
+
+  function downloadAllIndividually() {
+    fileQueue.filter(f => f.status === 'done').forEach(item => {
+      item.outputs.forEach(out => triggerDownload(out.blob, out.filename));
+    });
+  }
+</script>
+
+</body>
+</html>
