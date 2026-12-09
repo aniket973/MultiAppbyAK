@@ -1,0 +1,562 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>AES-GCM Text Encryptor & Decryptor</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <style>
+        body {
+            background-color: #f4f6f9;
+            min-height: 100vh;
+        }
+
+        .card {
+            border: none;
+            border-radius: 14px;
+        }
+
+        textarea {
+            resize: vertical;
+        }
+
+        .password-wrapper {
+            position: relative;
+        }
+
+        .password-wrapper button {
+            position: absolute;
+            right: 8px;
+            top: 50%;
+            transform: translateY(-50%);
+        }
+
+        .password-wrapper input {
+            padding-right: 70px;
+        }
+
+        .result-box {
+            background-color: #f8f9fa;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container py-4 py-md-5">
+
+    <div class="row justify-content-center">
+        <div class="col-12 col-md-8 col-lg-6">
+
+            <div class="card shadow-sm">
+                <div class="card-body p-4">
+
+                    <h1 class="h4 text-center mb-3 fw-bold">
+                        AES-GCM Text Encryptor
+                    </h1>
+
+                    <p class="text-muted small text-center mb-4">
+                        Encrypt and decrypt text securely in your browser.
+                        No data is sent to any server.
+                    </p>
+
+                    <!-- Alert -->
+                    <div id="alertBox"
+                         class="alert d-none"
+                         role="alert">
+                    </div>
+
+                    <!-- Input -->
+                    <div class="mb-3">
+
+                        <label for="inputText" class="form-label fw-semibold">
+                            Message or Encrypted Payload
+                        </label>
+
+                        <textarea
+                            class="form-control"
+                            id="inputText"
+                            rows="4"
+                            placeholder="Enter text to encrypt or encrypted text to decrypt..."></textarea>
+
+                    </div>
+
+                    <!-- Password -->
+                    <div class="mb-4">
+
+                        <label for="password" class="form-label fw-semibold">
+                            Secret Password
+                        </label>
+
+                        <div class="password-wrapper">
+
+                            <input
+                                type="password"
+                                class="form-control"
+                                id="password"
+                                placeholder="Enter a strong password"
+                                autocomplete="new-password">
+
+                            <button
+                                type="button"
+                                class="btn btn-sm btn-outline-secondary"
+                                onclick="togglePassword()">
+                                Show
+                            </button>
+
+                        </div>
+
+                    </div>
+
+                    <!-- Action Buttons -->
+                    <div class="d-grid gap-2 d-sm-flex mb-4">
+
+                        <button
+                            id="encryptBtn"
+                            class="btn btn-primary flex-fill py-2 fw-semibold"
+                            onclick="handleEncrypt()">
+                            Encrypt
+                        </button>
+
+                        <button
+                            id="decryptBtn"
+                            class="btn btn-dark flex-fill py-2 fw-semibold"
+                            onclick="handleDecrypt()">
+                            Decrypt
+                        </button>
+
+                    </div>
+
+                    <!-- Output -->
+                    <div class="mb-3">
+
+                        <div class="d-flex justify-content-between align-items-center mb-1 flex-wrap gap-2">
+
+                            <label for="outputText" class="form-label fw-semibold mb-0">
+                                Result
+                            </label>
+
+                            <div class="d-flex gap-2">
+
+                                <button
+                                    type="button"
+                                    class="btn btn-sm btn-outline-primary"
+                                    onclick="copyOutput()">
+                                    Copy
+                                </button>
+
+                                <button
+                                    type="button"
+                                    class="btn btn-sm btn-outline-secondary"
+                                    onclick="selectOutput()">
+                                    Select All
+                                </button>
+
+                                <button
+                                    type="button"
+                                    class="btn btn-sm btn-outline-danger"
+                                    onclick="clearAll()">
+                                    Clear
+                                </button>
+
+                            </div>
+
+                        </div>
+
+                        <textarea
+                            class="form-control result-box"
+                            id="outputText"
+                            rows="4"
+                            readonly
+                            placeholder="Your result will appear here..."></textarea>
+
+                    </div>
+
+                    <p class="text-muted text-center small mb-0">
+                        AES-256-GCM | PBKDF2-SHA256 | 600,000 iterations
+                    </p>
+
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+</div>
+
+<script>
+
+    const enc = new TextEncoder();
+    const dec = new TextDecoder("utf-8", { fatal: true });
+
+    const ITERATIONS = 600000;
+
+    // ALERT
+    function showAlert(message, type = "danger") {
+
+        const alertBox = document.getElementById("alertBox");
+
+        alertBox.textContent = message;
+        alertBox.className = `alert alert-${type}`;
+    }
+
+    function clearAlert() {
+
+        const alertBox = document.getElementById("alertBox");
+
+        alertBox.textContent = "";
+        alertBox.className = "alert d-none";
+    }
+
+    // CHECK CRYPTO SUPPORT
+    function checkCryptoSupport() {
+
+        if (!window.isSecureContext || !window.crypto?.subtle) {
+
+            throw new Error(
+                "Please run this page using HTTPS or localhost."
+            );
+
+        }
+    }
+
+    // PASSWORD SHOW / HIDE
+    function togglePassword() {
+
+        const password = document.getElementById("password");
+
+        const button = password.parentElement.querySelector("button");
+
+        if (password.type === "password") {
+
+            password.type = "text";
+            button.textContent = "Hide";
+
+        } else {
+
+            password.type = "password";
+            button.textContent = "Show";
+
+        }
+    }
+
+    // DERIVE AES KEY
+    async function deriveKey(password, salt) {
+
+        const keyMaterial = await crypto.subtle.importKey(
+            "raw",
+            enc.encode(password),
+            { name: "PBKDF2" },
+            false,
+            ["deriveKey"]
+        );
+
+        return crypto.subtle.deriveKey(
+            {
+                name: "PBKDF2",
+                salt: salt,
+                iterations: ITERATIONS,
+                hash: "SHA-256"
+            },
+            keyMaterial,
+            {
+                name: "AES-GCM",
+                length: 256
+            },
+            false,
+            ["encrypt", "decrypt"]
+        );
+    }
+
+    // ARRAYBUFFER TO BASE64
+    function bufferToBase64(buffer) {
+
+        const bytes = new Uint8Array(buffer);
+
+        const chunkSize = 0x8000;
+
+        let binary = "";
+
+        for (let i = 0; i < bytes.length; i += chunkSize) {
+
+            binary += String.fromCharCode(
+                ...bytes.subarray(i, i + chunkSize)
+            );
+
+        }
+
+        return btoa(binary);
+    }
+
+    // BASE64 TO ARRAYBUFFER
+    function base64ToBuffer(base64) {
+
+        if (
+            !/^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/.test(base64)
+        ) {
+            throw new Error("Invalid Base64 format.");
+        }
+
+        const binary = atob(base64);
+
+        return Uint8Array.from(
+            binary,
+            char => char.charCodeAt(0)
+        );
+    }
+
+    // ENCRYPT
+    async function handleEncrypt() {
+
+        clearAlert();
+
+        const input = document.getElementById("inputText");
+
+        const password = document.getElementById("password").value;
+
+        const output = document.getElementById("outputText");
+
+        const text = input.value;
+
+        if (!text.trim() || !password) {
+
+            showAlert("Please enter both text and password.");
+
+            return;
+        }
+
+        try {
+
+            checkCryptoSupport();
+
+            output.value = "";
+
+            const salt = crypto.getRandomValues(
+                new Uint8Array(16)
+            );
+
+            const iv = crypto.getRandomValues(
+                new Uint8Array(12)
+            );
+
+            const key = await deriveKey(password, salt);
+
+            const encryptedContent = await crypto.subtle.encrypt(
+                {
+                    name: "AES-GCM",
+                    iv: iv,
+                    tagLength: 128
+                },
+                key,
+                enc.encode(text)
+            );
+
+            // COMBINE SALT + IV + CIPHERTEXT
+            const combined = new Uint8Array(
+                salt.length + iv.length + encryptedContent.byteLength
+            );
+
+            combined.set(salt, 0);
+
+            combined.set(iv, salt.length);
+
+            combined.set(
+                new Uint8Array(encryptedContent),
+                salt.length + iv.length
+            );
+
+            output.value = bufferToBase64(combined);
+
+            showAlert("Encrypted successfully!", "success");
+
+        } catch (error) {
+
+            showAlert(
+                error.message || "Encryption failed."
+            );
+
+        }
+    }
+
+    // DECRYPT
+    async function handleDecrypt() {
+
+        clearAlert();
+
+        const input = document.getElementById("inputText");
+
+        const password = document.getElementById("password").value;
+
+        const output = document.getElementById("outputText");
+
+        const base64Data = input.value.trim();
+
+        if (!base64Data || !password) {
+
+            showAlert(
+                "Please enter encrypted text and password."
+            );
+
+            return;
+        }
+
+        // SELECT ENCRYPTED TEXT AUTOMATICALLY
+        input.focus();
+        input.select();
+        input.setSelectionRange(0, input.value.length);
+
+        try {
+
+            checkCryptoSupport();
+
+            output.value = "";
+
+            const combined = base64ToBuffer(base64Data);
+
+            // SALT 16 + IV 12 + AUTH TAG 16
+            if (combined.length < 44) {
+
+                throw new Error("Invalid encrypted data.");
+
+            }
+
+            const salt = combined.slice(0, 16);
+
+            const iv = combined.slice(16, 28);
+
+            const ciphertext = combined.slice(28);
+
+            const key = await deriveKey(password, salt);
+
+            const decryptedContent = await crypto.subtle.decrypt(
+                {
+                    name: "AES-GCM",
+                    iv: iv,
+                    tagLength: 128
+                },
+                key,
+                ciphertext
+            );
+
+            output.value = dec.decode(decryptedContent);
+
+            showAlert("Decrypted successfully!", "success");
+
+        } catch (error) {
+
+            output.value = "";
+
+            showAlert(
+                "Decryption failed. Incorrect password or corrupted data."
+            );
+
+        }
+    }
+
+    // COPY OUTPUT
+    function copyOutput() {
+
+        const output = document.getElementById("outputText");
+
+        if (!output.value) {
+
+            showAlert("Nothing to copy.", "warning");
+
+            return;
+        }
+
+        const text = output.value;
+
+        // CREATE TEMPORARY TEXTAREA
+        const temp = document.createElement("textarea");
+
+        temp.value = text;
+
+        temp.setAttribute("readonly", "");
+
+        temp.style.position = "fixed";
+        temp.style.top = "0";
+        temp.style.left = "0";
+        temp.style.width = "2px";
+        temp.style.height = "2px";
+        temp.style.opacity = "0";
+
+        document.body.appendChild(temp);
+
+        temp.focus();
+        temp.select();
+
+        let copied = false;
+
+        try {
+
+            copied = document.execCommand("copy");
+
+        } catch (error) {
+
+            copied = false;
+
+        }
+
+        document.body.removeChild(temp);
+
+        if (copied) {
+
+            showAlert("Copied successfully!", "success");
+
+        } else {
+
+            output.focus();
+            output.select();
+            output.setSelectionRange(0, output.value.length);
+
+            showAlert(
+                "Copy blocked by browser. Press Ctrl+C to copy selected text.",
+                "warning"
+            );
+
+        }
+    }
+
+    // SELECT ALL OUTPUT
+    function selectOutput() {
+
+        const output = document.getElementById("outputText");
+
+        if (!output.value) {
+
+            showAlert("Nothing to select.", "warning");
+
+            return;
+        }
+
+        output.focus();
+        output.select();
+        output.setSelectionRange(0, output.value.length);
+
+        showAlert(
+            "Text selected. Press Ctrl+C to copy.",
+            "info"
+        );
+    }
+
+    // CLEAR ALL
+    function clearAll() {
+
+        document.getElementById("inputText").value = "";
+
+        document.getElementById("outputText").value = "";
+
+        document.getElementById("password").value = "";
+
+        clearAlert();
+    }
+
+</script>
+
+</body>
+</html>
