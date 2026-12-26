@@ -1,8 +1,7 @@
 <!DOCTYPE html>
 <!--
   Fog Vision: real-time fog & night enhancement for the phone camera.
-  Copyright (c) 2026 Narendra Sisodiya. Released under the MIT License.
-  Source: https://github.com/nsisodiya/fog-vision
+  Copyright (c) Aniket Kumbhar
 -->
 <html lang="en">
 <head>
@@ -94,7 +93,6 @@
 (function () {
 'use strict';
 
-// ---------- Presets & settings ----------
 var PARAMS = [
   { k:'omega', name:'Haze removal (omega)', min:0, max:1, step:0.01 },
   { k:'cgain', name:'Max contrast gain', min:1, max:10, step:0.1 },
@@ -138,13 +136,12 @@ function save() {
   try { localStorage.setItem(STORE, JSON.stringify({ preset:state.preset, p:state.p, split:state.split })); } catch (e) {}
 }
 
-// ---------- DOM ----------
 var $ = function (id) { return document.getElementById(id); };
 var cv = $('cv'), vid = $('vid'), bar = $('bar'), tune = $('tune'), tuneSliders = $('tuneSliders');
 var startEl = $('start'), errEl = $('err'), fileIn = $('file'), fpsEl = $('fps');
-var uiVisible = true, sourceMode = 'none', stillImg = null, stream = null, rafId = 0, contextLost = false;
+var sourceMode = 'none', stillImg = null, stream = null, rafId = 0, contextLost = false;
+var draggingSplit = false, sliderInputs = {};
 
-// ---------- WebGL setup ----------
 var gl = cv.getContext('webgl', { alpha:false, antialias:false, depth:false, stencil:false,
   preserveDrawingBuffer:false, powerPreference:'high-performance' }) ||
   cv.getContext('experimental-webgl');
@@ -337,7 +334,7 @@ function createRT(w, h, filter) {
   return { w:w, h:h, tex:tex, fb:fb };
 }
 function destroyRT(r) {
-  if (!r) return;
+  if (!r || !gl) return;
   gl.deleteTexture(r.tex);
   gl.deleteFramebuffer(r.fb);
 }
@@ -365,3 +362,303 @@ function initGL() {
          toonA:null, toonB:null, st:null, hasAcc:false };
 }
 
+function ensureRT(w, h) {
+  if (!rt || (rt.w === w && rt.h === h)) return;
+  ['raw','accA','accB','meanA','meanB','devA','devB','toonA','toonB','st'].forEach(function (k) {
+    destroyRT(rt[k]);
+    rt[k] = null;
+  });
+  var mw = Math.max(1, w >> 2), mh = Math.max(1, h >> 2);
+  rt.w = w; rt.h = h;
+  rt.raw = createRT(w, h, gl.LINEAR);
+  rt.accA = createRT(w, h, gl.LINEAR);
+  rt.accB = createRT(w, h, gl.LINEAR);
+  rt.meanA = createRT(mw, mh, gl.LINEAR);
+  rt.meanB = createRT(mw, mh, gl.LINEAR);
+  rt.devA = createRT(mw, mh, gl.LINEAR);
+  rt.devB = createRT(mw, mh, gl.LINEAR);
+  rt.toonA = createRT(w, h, gl.LINEAR);
+  rt.toonB = createRT(w, h, gl.LINEAR);
+  rt.st = createRT(w, h, gl.LINEAR);
+  rt.accIdx = 0;
+  rt.hasAcc = false;
+}
+
+function bindTex(unit, tex) {
+  gl.activeTexture(gl.TEXTURE0 + unit);
+  gl.bindTexture(gl.TEXTURE_2D, tex);
+}
+function runPass(prog, fb, w, h, uniforms) {
+  gl.useProgram(prog);
+  gl.bindFramebuffer(gl.FRAMEBUFFER, fb);
+  gl.viewport(0, 0, w, h);
+  Object.keys(uniforms).forEach(function (k) {
+    var loc = gl.getUniformLocation(prog, k);
+    if (!loc) return;
+    var val = uniforms[k];
+    if (typeof val === 'number') gl.uniform1f(loc, val);
+    else if (val.length === 2) gl.uniform2f(loc, val[0], val[1]);
+  });
+  gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+}
+
+// ---------- UI & presets ----------
+function syncUI() {
+  document.querySelectorAll('#bar [data-preset]').forEach(function (btn) {
+    btn.classList.toggle('on', btn.dataset.preset === state.preset);
+  });
+  $('bCompare').classList.toggle('on', state.compare);
+  $('bTune').classList.toggle('on', tune.classList.contains('open'));
+  PARAMS.forEach(function (d) {
+    var ref = sliderInputs[d.k];
+    if (!ref) return;
+    ref.input.value = state.p[d.k];
+    ref.val.textContent = Number(state.p[d.k]).toFixed(d.step < 1 ? 2 : 0);
+  });
+}
+
+function applyPreset(name) {
+  if (!PRESETS[name]) return;
+  state.preset = name;
+  state.p = Object.assign({}, PRESETS[name]);
+  save();
+  syncUI();
+}
+
+function buildTune() {
+  tuneSliders.innerHTML = '';
+  PARAMS.forEach(function (d) {
+    var lbl = document.createElement('label');
+    var spName = document.createElement('span');
+    spName.textContent = d.name;
+    var spVal = document.createElement('span');
+    spVal.className = 'v';
+    var inp = document.createElement('input');
+    inp.type = 'range';
+    inp.min = d.min; inp.max = d.max; inp.step = d.step;
+    inp.value = state.p[d.k];
+    inp.addEventListener('input', function () {
+      state.p[d.k] = parseFloat(inp.value);
+      state.preset = 'custom';
+      spVal.textContent = Number(state.p[d.k]).toFixed(d.step < 1 ? 2 : 0);
+      save();
+      syncUI();
+    });
+    lbl.appendChild(spName);
+    lbl.appendChild(spVal);
+    lbl.appendChild(inp);
+    tuneSliders.appendChild(lbl);
+    sliderInputs[d.k] = { input:inp, val:spVal };
+  });
+  syncUI();
+}
+
+// ---------- Camera & photo ----------
+function stopStream() {
+  if (stream) {
+    stream.getTracks().forEach(function (t) { t.stop(); });
+    stream = null;
+  }
+}
+
+async function startCamera() {
+  errEl.textContent = '';
+  if (!gl) { errEl.textContent = 'WebGL is unavailable.'; return; }
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    errEl.textContent = 'Camera API requires HTTPS or localhost.';
+    return;
+  }
+  try {
+    stopStream();
+    stream = await navigator.mediaDevices.getUserMedia({
+      video: { facingMode: { ideal:'environment' }, width: { ideal:1280 }, height: { ideal:720 } },
+      audio: false
+    });
+    vid.srcObject = stream;
+    await vid.play();
+    sourceMode = 'camera';
+    stillImg = null;
+    if (rt) rt.hasAcc = false;
+    startEl.classList.add('hidden');
+    bar.classList.remove('hidden');
+    startLoop();
+  } catch (e) {
+    errEl.textContent = e.name + ': ' + e.message;
+  }
+}
+
+function loadPhotoFile(file) {
+  if (!file) return;
+  var reader = new FileReader();
+  reader.onload = function () {
+    var img = new Image();
+    img.onload = function () {
+      stopStream();
+      stillImg = img;
+      sourceMode = 'photo';
+      if (rt) rt.hasAcc = false;
+      startEl.classList.add('hidden');
+      bar.classList.remove('hidden');
+      startLoop();
+    };
+    img.src = reader.result;
+  };
+  reader.readAsDataURL(file);
+}
+
+// ---------- Render loop ----------
+var frames = 0, lastFpsT = performance.now();
+
+function render() {
+  rafId = requestAnimationFrame(render);
+  if (!gl || !progs || contextLost) return;
+
+  var src = null, sw = 0, sh = 0;
+  if (sourceMode === 'camera' && vid.readyState >= 2) {
+    src = vid; sw = vid.videoWidth; sh = vid.videoHeight;
+  } else if (sourceMode === 'photo' && stillImg) {
+    src = stillImg; sw = stillImg.naturalWidth; sh = stillImg.naturalHeight;
+  }
+  if (!src || !sw || !sh) return;
+
+  var maxDim = 1280;
+  var scale = Math.min(1, maxDim / Math.max(sw, sh));
+  var w = Math.max(2, Math.round(sw * scale));
+  var h = Math.max(2, Math.round(sh * scale));
+
+  var dpr = Math.min(window.devicePixelRatio || 1, 2);
+  var cw = Math.max(2, Math.round(cv.clientWidth * dpr));
+  var ch = Math.max(2, Math.round(cv.clientHeight * dpr));
+  if (cv.width !== cw || cv.height !== ch) { cv.width = cw; cv.height = ch; }
+
+  ensureRT(w, h);
+
+  gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, 1);
+  bindTex(0, rt.raw.tex);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, src);
+
+  var accIn = rt.accIdx === 0 ? rt.accA : rt.accB;
+  var accOut = rt.accIdx === 0 ? rt.accB : rt.accA;
+  var kAcc = sourceMode === 'photo' ? 1.0 : (1.0 - Math.min(0.95, Math.max(0, state.p.nr)));
+  if (!rt.hasAcc) {
+    runPass(progs.copy, accOut.fb, w, h, { uSrc:0 });
+    rt.hasAcc = true;
+  } else {
+    bindTex(0, rt.raw.tex);
+    bindTex(1, accIn.tex);
+    runPass(progs.acc, accOut.fb, w, h, { uFrame:0, uPrev:1, uK:kAcc });
+  }
+  rt.accIdx = 1 - rt.accIdx;
+
+  var mw = rt.meanA.w, mh = rt.meanA.h, mts = [1 / mw, 1 / mh];
+  bindTex(0, accOut.tex);
+  runPass(progs.down1, rt.meanA.fb, mw, mh, { uSrc:0, uTs:[1 / w, 1 / h] });
+  bindTex(0, rt.meanA.tex);
+  runPass(progs.blur, rt.meanB.fb, mw, mh, { uSrc:0, uDir:[mts[0], 0] });
+  bindTex(0, rt.meanB.tex);
+  runPass(progs.blur, rt.meanA.fb, mw, mh, { uSrc:0, uDir:[0, mts[1]] });
+
+  bindTex(0, accOut.tex);
+  bindTex(1, rt.meanA.tex);
+  runPass(progs.down2, rt.devA.fb, mw, mh, { uSrc:0, uMean:1, uTs:[1 / w, 1 / h] });
+  bindTex(0, rt.devA.tex);
+  runPass(progs.blur, rt.devB.fb, mw, mh, { uSrc:0, uDir:[mts[0], 0] });
+  bindTex(0, rt.devB.tex);
+  runPass(progs.blur, rt.devA.fb, mw, mh, { uSrc:0, uDir:[0, mts[1]] });
+
+  var targetFB = state.p.toon >= 0.5 ? rt.toonA.fb : null;
+  var outW = state.p.toon >= 0.5 ? w : cw;
+  var outH = state.p.toon >= 0.5 ? h : ch;
+
+  bindTex(0, accOut.tex);
+  bindTex(1, rt.raw.tex);
+  bindTex(2, rt.meanA.tex);
+  bindTex(3, rt.devA.tex);
+  runPass(progs.final, targetFB, outW, outH, {
+    uAcc:0, uRaw:1, uMean:2, uDev:3,
+    uTs:[1 / w, 1 / h], uA:0.85,
+    p_omega:state.p.omega, p_cgain:state.p.cgain, p_flat:state.p.flat,
+    p_expo:state.p.expo, p_gam:state.p.gam, p_dn:state.p.dn,
+    p_edge:state.p.edge, p_mono:state.p.mono,
+    uCompare:state.compare ? 1.0 : 0.0, uSplit:state.split, uLineW:0.003
+  });
+
+  if (state.p.toon >= 0.5) {
+    bindTex(0, rt.toonA.tex);
+    runPass(progs.st, rt.st.fb, w, h, { uSrc:0, uTs:[1 / w, 1 / h] });
+    bindTex(0, rt.toonA.tex);
+    bindTex(1, rt.st.tex);
+    runPass(progs.bilat, rt.toonB.fb, w, h, { uSrc:0, uST:1, uTs:[1 / w, 1 / h], uAlong:0, uSr:0.12 });
+    bindTex(0, rt.toonB.tex);
+    bindTex(1, rt.st.tex);
+    runPass(progs.bilat, rt.toonA.fb, w, h, { uSrc:0, uST:1, uTs:[1 / w, 1 / h], uAlong:1, uSr:0.18 });
+    bindTex(0, rt.toonA.tex);
+    bindTex(1, rt.st.tex);
+    runPass(progs.toon, null, cw, ch, {
+      uSrc:0, uST:1, uTs:[1 / w, 1 / h],
+      uLevels:state.p.levels, uInk:state.p.ink, uAbst:state.p.abst
+    });
+  }
+
+  frames++;
+  var now = performance.now();
+  if (now - lastFpsT >= 500) {
+    fpsEl.textContent = Math.round((frames * 1000) / (now - lastFpsT)) + ' fps';
+    frames = 0; lastFpsT = now;
+  }
+}
+
+function startLoop() {
+  if (!rafId) rafId = requestAnimationFrame(render);
+}
+
+// ---------- Events ----------
+document.querySelectorAll('#bar [data-preset]').forEach(function (btn) {
+  btn.addEventListener('click', function () { applyPreset(btn.dataset.preset); });
+});
+$('bStart').addEventListener('click', startCamera);
+$('bTest').addEventListener('click', function () { fileIn.click(); });
+$('bPhoto').addEventListener('click', function () { fileIn.click(); });
+fileIn.addEventListener('change', function () {
+  if (fileIn.files && fileIn.files[0]) loadPhotoFile(fileIn.files[0]);
+  fileIn.value = '';
+});
+$('bCompare').addEventListener('click', function () {
+  state.compare = !state.compare;
+  syncUI();
+});
+$('bTune').addEventListener('click', function () {
+  tune.classList.toggle('open');
+  syncUI();
+});
+$('bFull').addEventListener('click', function () {
+  if (!document.fullscreenElement && cv.requestFullscreen) {
+    cv.requestFullscreen().catch(function () {});
+  } else if (document.fullscreenElement && document.exitFullscreen) {
+    document.exitFullscreen().catch(function () {});
+  }
+});
+
+cv.addEventListener('pointerdown', function (e) {
+  if (!state.compare) return;
+  draggingSplit = true;
+  state.split = Math.min(0.95, Math.max(0.05, e.clientX / Math.max(1, cv.clientWidth)));
+  save();
+});
+window.addEventListener('pointermove', function (e) {
+  if (!draggingSplit) return;
+  state.split = Math.min(0.95, Math.max(0.05, e.clientX / Math.max(1, cv.clientWidth)));
+});
+window.addEventListener('pointerup', function () {
+  if (draggingSplit) { draggingSplit = false; save(); }
+});
+
+cv.addEventListener('webglcontextlost', function (e) { e.preventDefault(); contextLost = true; });
+cv.addEventListener('webglcontextrestored', function () { contextLost = false; initGL(); });
+
+try { initGL(); } catch (e) { errEl.textContent = e.message; }
+buildTune();
+})();
+</script>
+</body>
+</html>
