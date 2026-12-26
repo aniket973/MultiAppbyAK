@@ -46,35 +46,10 @@
   #start .safety { border:1px solid var(--amber-d); background:#1a1406; color:#ffd27a; border-radius:10px; padding:10px 14px; max-width:420px; }
   #start small { color:var(--mut); max-width:420px; }
   #err { color:#ff7a6a; max-width:420px; }
-  .igcard { display:flex; align-items:center; gap:12px; width:100%; max-width:360px; padding:10px 12px;
-    border-radius:16px; text-decoration:none; color:#fff; text-align:left; position:relative;
-    background:linear-gradient(#141416,#141416) padding-box,
-      linear-gradient(45deg,#feda75,#fa7e1e,#d62976,#962fbf,#4f5bd5) border-box;
-    border:2px solid transparent; box-shadow:0 6px 24px rgba(214,41,118,.28); transition:transform .15s, box-shadow .15s; }
-  .igcard:hover, .igcard:active { transform:translateY(-1px); box-shadow:0 8px 30px rgba(214,41,118,.45); }
-  .igava { flex:none; width:46px; height:46px; border-radius:50%; padding:2px;
-    background:linear-gradient(45deg,#feda75,#fa7e1e,#d62976,#962fbf,#4f5bd5); }
-  .igava span { display:flex; align-items:center; justify-content:center; width:100%; height:100%; border-radius:50%;
-    background:#141416; border:2px solid #141416; font-weight:800; font-size:15px; letter-spacing:.5px; color:#fff; }
-  .igtxt { flex:1; min-width:0; line-height:1.25; }
-  .igtxt small { display:block; color:#aaa; font-size:11px; text-transform:uppercase; letter-spacing:.6px; }
-  .igtxt b { display:block; font-size:15px; }
-  .igtxt em { display:flex; align-items:center; gap:4px; font-style:normal; color:#ccc; font-size:12.5px;
-    white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-  .igtxt em svg { flex:none; }
-  .igbtn { flex:none; padding:8px 14px; border-radius:999px; font-weight:700; font-size:13px; color:#fff;
-    background:linear-gradient(45deg,#fa7e1e,#d62976,#962fbf); box-shadow:0 2px 10px rgba(214,41,118,.5); }
-  #tune .igcard { margin:8px 0 2px; max-width:none; }
   .oss { color:#888; font-size:12.5px; display:flex; align-items:center; gap:6px; justify-content:center; flex-wrap:wrap; }
   .oss a { color:#ddd; text-decoration:none; border:1px solid #333; border-radius:999px; padding:4px 10px; display:inline-flex; align-items:center; gap:6px; }
   .oss a:hover { border-color:var(--amber); color:#fff; }
   #tune .oss { margin-top:10px; }
-  #tune .igcard { gap:9px; padding:8px 9px; }
-  #tune .igava { width:36px; height:36px; }
-  #tune .igava span { font-size:12px; }
-  #tune .igtxt b { font-size:13.5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-  #tune .igtxt em { font-size:11.5px; }
-  #tune .igbtn { padding:7px 11px; font-size:12px; }
 </style>
 </head>
 <body>
@@ -97,7 +72,12 @@
   <span id="fps">-- fps</span>
 </div>
 
-<div id="tune"><div id="tuneCredit"><a class="igcard" href="https://www.instagram.com/narendra_sisodiya_1983/" target="_blank" rel="noopener" aria-label="Follow Narendra Sisodiya on Instagram"><span class="igava"><span>NS</span></span><span class="igtxt"><small>Built by</small><b>Narendra Sisodiya</b><em><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>@narendra_sisodiya_1983</em></span><span class="igbtn">Follow</span></a><div class="oss">Free &amp; open source · MIT License <a href="https://github.com/nsisodiya/fog-vision" target="_blank" rel="noopener"><svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>Source on GitHub</a></div></div></div>
+<div id="tune">
+  <div id="tuneSliders"></div>
+  <div id="tuneCredit">
+    <div class="oss">Free &amp; open source · MIT License <a href="https://github.com/nsisodiya/fog-vision" target="_blank" rel="noopener"><svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>Source on GitHub</a></div>
+  </div>
+</div>
 
 <div id="start">
   <h1>Fog Vision</h1>
@@ -107,7 +87,6 @@
   <button class="link" id="bTest">or test with a photo</button>
   <div id="err"></div>
   <small>This only enhances what the camera can already see. It does not replace fog lights, low speed or a safe following distance.</small>
-  <a class="igcard" href="https://www.instagram.com/narendra_sisodiya_1983/" target="_blank" rel="noopener" aria-label="Follow Narendra Sisodiya on Instagram"><span class="igava"><span>NS</span></span><span class="igtxt"><small>Built by</small><b>Narendra Sisodiya</b><em><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>@narendra_sisodiya_1983</em></span><span class="igbtn">Follow</span></a>
   <div class="oss">Free &amp; open source · MIT License <a href="https://github.com/nsisodiya/fog-vision" target="_blank" rel="noopener"><svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>Source on GitHub</a></div>
 </div>
 
@@ -141,7 +120,10 @@ var PRESETS = {
   toon:  { omega:.88, cgain:4,   flat:.60, expo:1.20, gam:.85, nr:.60, dn:.60, edge:.75, mono:0,
            toon:1, levels:5, ink:.9, abst:.55 }
 };
-['light','dense','lane','night','off'].forEach(function (k) { PRESETS[k] = Object.assign({}, TOON_OFF, PRESETS[k]); });
+Object.keys(PRESETS).forEach(function (k) {
+  if (k !== 'toon') PRESETS[k] = Object.assign({}, TOON_OFF, PRESETS[k]);
+});
+
 var STORE = 'fogvision.v1';
 var state = { preset:'dense', p:Object.assign({}, PRESETS.dense), compare:false, split:0.5 };
 try {
@@ -158,9 +140,9 @@ function save() {
 
 // ---------- DOM ----------
 var $ = function (id) { return document.getElementById(id); };
-var cv = $('cv'), vid = $('vid'), bar = $('bar'), tune = $('tune'), startEl = $('start'), errEl = $('err');
-var fileIn = $('file'), fpsEl = $('fps');
-var uiVisible = true;
+var cv = $('cv'), vid = $('vid'), bar = $('bar'), tune = $('tune'), tuneSliders = $('tuneSliders');
+var startEl = $('start'), errEl = $('err'), fileIn = $('file'), fpsEl = $('fps');
+var uiVisible = true, sourceMode = 'none', stillImg = null, stream = null, rafId = 0, contextLost = false;
 
 // ---------- WebGL setup ----------
 var gl = cv.getContext('webgl', { alpha:false, antialias:false, depth:false, stencil:false,
@@ -177,7 +159,6 @@ var FS_ACC = HEAD +
   'void main(){ vec3 f = texture2D(uFrame, v).rgb; vec3 a = texture2D(uPrev, v).rgb;\n' +
   '  gl_FragColor = vec4(mix(a, f, uK), 1.0); }';
 
-// 16 bilinear taps at +-1,+-3 source texels -> averages an 8x8 block
 var FS_DOWN1 = HEAD +
   'uniform sampler2D uSrc; uniform vec2 uTs;\n' +
   'void main(){ float d = 0.0, l = 0.0;\n' +
@@ -251,9 +232,7 @@ var FS_FINAL = HEAD +
   '  gl_FragColor = vec4(K, 1.0);\n' +
   '}';
 
-// ---------- Cartoon (image abstraction) shaders, run at 1/2 resolution ----------
 var TOONHEAD = HEAD +
-  // structure tensor (E, F, G) -> unit gradient direction (major eigenvector)
   'vec2 gradDir(vec4 t){ float E = t.r, F = t.g*2.0 - 1.0, G = t.b;\n' +
   '  float d = sqrt((E-G)*(E-G) + 4.0*F*F); float l1 = 0.5*(E + G + d);\n' +
   '  vec2 g = vec2(l1 - G, F); float n = length(g);\n' +
@@ -262,8 +241,6 @@ var TOONHEAD = HEAD +
 
 var FS_COPY = HEAD + 'uniform sampler2D uSrc; void main(){ gl_FragColor = vec4(texture2D(uSrc, v).rgb, 1.0); }';
 
-// Sobel -> structure tensor. The gradient is stored as unit direction * sqrt(clamped magnitude), so
-// E,F,G scale linearly with edge strength and survive 8-bit storage.
 var FS_ST = HEAD +
   'uniform sampler2D uSrc; uniform vec2 uTs;\n' +
   'float L(vec2 o){ return lum(texture2D(uSrc, v + o*uTs).rgb); }\n' +
@@ -276,7 +253,6 @@ var FS_ST = HEAD +
   '  vec2 u = m > 1e-5 ? g/m * sqrt(clamp(m*4.0, 0.0, 1.0)) : vec2(0.0);\n' +
   '  gl_FragColor = vec4(u.x*u.x, u.x*u.y*0.5 + 0.5, u.y*u.y, 1.0); }';
 
-// Orientation-aligned separable bilateral filter: across edges (uAlong=0), then along them (uAlong=1).
 var FS_BILAT = TOONHEAD +
   'uniform sampler2D uSrc, uST; uniform vec2 uTs; uniform float uAlong, uSr;\n' +
   'void main(){\n' +
@@ -288,4 +264,104 @@ var FS_BILAT = TOONHEAD +
   '  for (int i = 1; i <= 5; i++) {\n' +
   '    float x = float(i)*st; float wsp = exp(-x*x/(2.0*sig*sig));\n' +
   '    vec3 a = texture2D(uSrc, v + d*x*uTs).rgb, b = texture2D(uSrc, v - d*x*uTs).rgb;\n' +
-  '    vec3 da = a - c, db = b - c;\n'
+  '    vec3 da = a - c, db = b - c;\n' +
+  '    float wa = wsp * exp(-dot(da, da)*k);\n' +
+  '    float wb = wsp * exp(-dot(db, db)*k);\n' +
+  '    s += a*wa + b*wb; ws += wa + wb;\n' +
+  '  }\n' +
+  '  gl_FragColor = vec4(s/max(ws, 1e-5), 1.0); }';
+
+var FS_TOON = TOONHEAD +
+  'uniform sampler2D uSrc, uST; uniform vec2 uTs;\n' +
+  'uniform float uLevels, uInk, uAbst;\n' +
+  'void main(){\n' +
+  '  vec3 c = texture2D(uSrc, v).rgb;\n' +
+  '  vec4 t = texture2D(uST, v);\n' +
+  '  float edgeStrength = clamp(sqrt(t.r + t.b), 0.0, 1.0);\n' +
+  '  float q = max(2.0, uLevels);\n' +
+  '  vec3 quant = floor(c * q + 0.5) / q;\n' +
+  '  vec3 outCol = mix(c, quant, clamp(uAbst, 0.0, 1.0));\n' +
+  '  float inkMask = smoothstep(0.32, 0.78, edgeStrength) * clamp(uInk, 0.0, 1.0);\n' +
+  '  outCol = mix(outCol, vec3(0.02, 0.02, 0.02), inkMask);\n' +
+  '  gl_FragColor = vec4(outCol, 1.0); }';
+
+var quadBuf = null, progs = null, rt = null;
+
+function compileShader(type, src) {
+  var sh = gl.createShader(type);
+  gl.shaderSource(sh, src);
+  gl.compileShader(sh);
+  if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) {
+    var info = gl.getShaderInfoLog(sh);
+    gl.deleteShader(sh);
+    throw new Error('Shader compile failed: ' + info);
+  }
+  return sh;
+}
+function createProg(fsSrc) {
+  var p = gl.createProgram();
+  var vs = compileShader(gl.VERTEX_SHADER, VS);
+  var fs = compileShader(gl.FRAGMENT_SHADER, fsSrc);
+  gl.attachShader(p, vs);
+  gl.attachShader(p, fs);
+  gl.bindAttribLocation(p, 0, 'p');
+  gl.linkProgram(p);
+  gl.deleteShader(vs);
+  gl.deleteShader(fs);
+  if (!gl.getProgramParameter(p, gl.LINK_STATUS)) {
+    var info = gl.getProgramInfoLog(p);
+    gl.deleteProgram(p);
+    throw new Error('Program link failed: ' + info);
+  }
+  return p;
+}
+function createTex(w, h, filter) {
+  var tex = gl.createTexture();
+  gl.bindTexture(gl.TEXTURE_2D, tex);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, filter || gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, filter || gl.LINEAR);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+  return tex;
+}
+function createRT(w, h, filter) {
+  var tex = createTex(w, h, filter);
+  var fb = gl.createFramebuffer();
+  gl.bindFramebuffer(gl.FRAMEBUFFER, fb);
+  gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tex, 0);
+  if (gl.checkFramebufferStatus(gl.FRAMEBUFFER) !== gl.FRAMEBUFFER_COMPLETE) {
+    throw new Error('Framebuffer incomplete');
+  }
+  gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+  return { w:w, h:h, tex:tex, fb:fb };
+}
+function destroyRT(r) {
+  if (!r) return;
+  gl.deleteTexture(r.tex);
+  gl.deleteFramebuffer(r.fb);
+}
+
+function initGL() {
+  if (!gl) return;
+  quadBuf = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, quadBuf);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 1,-1, -1,1, 1,1]), gl.STATIC_DRAW);
+  gl.enableVertexAttribArray(0);
+  gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+
+  progs = {
+    acc:   createProg(FS_ACC),
+    down1: createProg(FS_DOWN1),
+    down2: createProg(FS_DOWN2),
+    blur:  createProg(FS_BLUR),
+    final: createProg(FS_FINAL),
+    copy:  createProg(FS_COPY),
+    st:    createProg(FS_ST),
+    bilat: createProg(FS_BILAT),
+    toon:  createProg(FS_TOON)
+  };
+  rt = { w:0, h:0, raw:null, accA:null, accB:null, accIdx:0, meanA:null, meanB:null, devA:null, devB:null,
+         toonA:null, toonB:null, st:null, hasAcc:false };
+}
+
