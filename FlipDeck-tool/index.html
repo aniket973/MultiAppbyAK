@@ -1,0 +1,1000 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FlipDeck — Flashcards &amp; Memory Cards</title>
+<!-- Load Tailwind CSS -->
+<script src="https://cdn.tailwindcss.com"></script>
+<!-- Load Inter Font -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    color-scheme: dark;
+  }
+  body {
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    background-color: #0b1120;
+    background-image: radial-gradient(circle at 20% 0%, rgba(99, 102, 241, 0.14), transparent 40%),
+                      radial-gradient(circle at 80% 100%, rgba(16, 185, 129, 0.08), transparent 40%);
+    min-height: 100vh;
+    color: #f1f5f9;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  /* 3D Flashcard Flip Animation */
+  .scene {
+    perspective: 1200px;
+  }
+  .flashcard {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    transform-style: preserve-3d;
+    transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    cursor: pointer;
+  }
+  .flashcard.is-flipped {
+    transform: rotateY(180deg);
+  }
+  .card-face {
+    position: absolute;
+    inset: 0;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 1.5rem;
+    border-radius: 1.25rem;
+    border: 1px solid rgba(148, 163, 184, 0.18);
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+    overflow-y: auto;
+  }
+  .card-front {
+    background: linear-gradient(155deg, #1e293b 0%, #0f172a 100%);
+  }
+  .card-back {
+    background: linear-gradient(155deg, #172038 0%, #0b1324 100%);
+    border-color: rgba(99, 102, 241, 0.45);
+    transform: rotateY(180deg);
+  }
+
+  /* Subtle custom scrollbar */
+  ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: #334155;
+    border-radius: 999px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: #475569;
+  }
+
+  /* Keyboard shortcut badge */
+  .kbd {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.12rem 0.42rem;
+    font-size: 0.68rem;
+    font-weight: 600;
+    line-height: 1.2;
+    border-radius: 0.35rem;
+    background: rgba(15, 23, 42, 0.75);
+    border: 1px solid rgba(148, 163, 184, 0.25);
+    color: #94a3b8;
+  }
+</style>
+</head>
+<body class="antialiased">
+
+<!-- Main App Shell -->
+<div class="min-h-screen flex flex-col">
+
+  <!-- Top Header -->
+  <header class="sticky top-0 z-30 border-b border-slate-800/80 bg-slate-950/80 backdrop-blur-md">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <!-- Brand -->
+      <div class="flex items-center gap-2.5 shrink-0">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-500 to-violet-600 flex items-center justify-center shadow-lg shadow-indigo-500/25">
+          <svg class="w-5 h-5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="5" width="14" height="14" rx="2.5"></rect>
+            <path d="M7 9h6"></path>
+            <path d="M7 13h4"></path>
+            <path d="M17 9h2.5A1.5 1.5 0 0 1 21 10.5v7A2.5 2.5 0 0 1 18.5 20h-9A1.5 1.5 0 0 1 8 18.5"></path>
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-base sm:text-lg font-bold tracking-tight text-white leading-none">FlipDeck</h1>
+          <p class="text-[11px] text-slate-400 hidden sm:block mt-0.5">Offline Memory Cards</p>
+        </div>
+      </div>
+
+      <!-- Mode Switcher (Study / Browse) -->
+      <div class="flex items-center bg-slate-900 border border-slate-800 rounded-xl p-1">
+        <button id="tabStudy" class="px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-indigo-600 text-white shadow-sm">
+          Study
+        </button>
+        <button id="tabBrowse" class="px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-400 hover:text-slate-100">
+          Browse
+        </button>
+      </div>
+
+      <!-- Header Actions -->
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="btnExport" title="Export JSON Backup" class="px-2.5 sm:px-3 py-2 rounded-xl bg-slate-900 border border-slate-700/80 text-slate-300 hover:text-white hover:border-slate-500 text-xs font-medium flex items-center gap-1.5 transition">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          <span class="hidden md:inline">Export</span>
+        </button>
+        <label title="Import JSON Backup" class="cursor-pointer px-2.5 sm:px-3 py-2 rounded-xl bg-slate-900 border border-slate-700/80 text-slate-300 hover:text-white hover:border-slate-500 text-xs font-medium flex items-center gap-1.5 transition">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+          <span class="hidden md:inline">Import</span>
+          <input id="inputImportJson" type="file" accept=".json,application/json" class="hidden">
+        </label>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content Layout -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-5 sm:py-7 grid grid-cols-1 lg:grid-cols-[270px_1fr] gap-5 sm:gap-6">
+
+    <!-- Sidebar: Deck Manager -->
+    <aside class="flex flex-col gap-4">
+      <div class="rounded-2xl bg-slate-900/75 border border-slate-800 p-4">
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="text-xs font-bold uppercase tracking-wider text-slate-400">Your Decks</h2>
+          <button id="btnNewDeck" class="px-2.5 py-1 rounded-lg bg-indigo-600/20 border border-indigo-500/40 text-indigo-300 hover:bg-indigo-600 hover:text-white text-xs font-semibold transition">
+            + New Deck
+          </button>
+        </div>
+        <div id="deckList" class="flex flex-row lg:flex-col gap-2 overflow-x-auto lg:overflow-x-visible pb-1 lg:pb-0"></div>
+      </div>
+
+      <!-- Active Deck Quick Stats -->
+      <div id="deckStatsCard" class="rounded-2xl bg-slate-900/75 border border-slate-800 p-4 hidden lg:block">
+        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3">Deck Progress</h3>
+        <div class="flex items-end justify-between mb-2">
+          <span class="text-2xl font-extrabold text-white" id="statMasteryPct">0%</span>
+          <span class="text-xs text-slate-400">Mastery</span>
+        </div>
+        <div class="w-full h-2.5 rounded-full bg-slate-800 overflow-hidden mb-3">
+          <div id="statMasteryBar" class="h-full rounded-full bg-gradient-to-r from-indigo-500 to-emerald-400 transition-all duration-300" style="width: 0%"></div>
+        </div>
+        <div class="grid grid-cols-2 gap-2 text-xs">
+          <div class="rounded-xl bg-slate-950/70 border border-slate-800/80 p-2.5">
+            <div class="text-slate-400">Total Cards</div>
+            <div id="statTotalCards" class="text-base font-bold text-slate-100 mt-0.5">0</div>
+          </div>
+          <div class="rounded-xl bg-slate-950/70 border border-slate-800/80 p-2.5">
+            <div class="text-slate-400">Reviews</div>
+            <div id="statTotalReviews" class="text-base font-bold text-slate-100 mt-0.5">0</div>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <section class="flex flex-col gap-4 min-w-0">
+
+      <!-- Active Deck Title & Action Bar -->
+      <div class="rounded-2xl bg-slate-900/75 border border-slate-800 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <h2 id="activeDeckTitle" class="text-lg sm:text-xl font-bold text-white truncate">Select a deck</h2>
+            <span id="activeDeckBadge" class="px-2 py-0.5 rounded-full bg-slate-800 border border-slate-700 text-[11px] font-semibold text-slate-300 shrink-0">0 cards</span>
+          </div>
+          <p id="activeDeckMeta" class="text-xs text-slate-400 mt-0.5">0% mastery · 0 total reviews</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="btnAddCard" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs sm:text-sm font-semibold shadow-sm shadow-indigo-500/20 transition">
+            + Add Card
+          </button>
+          <button id="btnBulkImport" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs sm:text-sm font-semibold transition">
+            Bulk Import
+          </button>
+          <button id="btnDeleteDeck" title="Delete Active Deck" class="p-2 rounded-xl bg-slate-800 hover:bg-rose-500/20 border border-slate-700 hover:border-rose-500/50 text-slate-400 hover:text-rose-400 transition">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- STUDY VIEW -->
+      <div id="studyView" class="flex flex-col gap-4">
+        <!-- Study Progress & Shuffle -->
+        <div class="flex items-center justify-between gap-3 px-1">
+          <div class="flex items-center gap-3 flex-1 min-w-0">
+            <span id="studyCounter" class="text-xs font-semibold text-slate-300 whitespace-nowrap">Card 0 of 0</span>
+            <div class="flex-1 h-2 rounded-full bg-slate-800 overflow-hidden">
+              <div id="studyProgressBar" class="h-full rounded-full bg-indigo-500 transition-all duration-300" style="width: 0%"></div>
+            </div>
+          </div>
+          <button id="btnShuffle" class="px-3 py-1.5 rounded-xl bg-slate-900 border border-slate-700/80 text-xs font-semibold text-slate-300 hover:text-white flex items-center gap-1.5 transition shrink-0">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/><polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/><line x1="4" y1="4" x2="9" y2="9"/></svg>
+            <span id="shuffleLabel">Shuffle: Off</span>
+          </button>
+        </div>
+
+        <!-- 3D Flip Card Area -->
+        <div id="cardArea" class="scene w-full h-72 sm:h-80 md:h-96">
+          <div id="flashcard" class="flashcard" role="button" tabindex="0" aria-label="Flip flashcard">
+            <!-- Front Face -->
+            <div class="card-face card-front">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-[11px] font-bold uppercase tracking-widest text-indigo-400">Question</span>
+                <span id="frontMasteryBadge" class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-slate-800 text-slate-300">New</span>
+              </div>
+              <div id="cardFrontText" class="text-xl sm:text-2xl md:text-3xl font-bold text-center text-white leading-snug my-auto py-4 break-words whitespace-pre-wrap"></div>
+              <div class="flex items-center justify-between text-xs text-slate-400">
+                <span>Tap card or press <span class="kbd">Space</span> to flip</span>
+                <span id="cardReviewMeta" class="text-[11px]">0 reviews</span>
+              </div>
+            </div>
+            <!-- Back Face -->
+            <div class="card-face card-back">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-[11px] font-bold uppercase tracking-widest text-emerald-400">Answer</span>
+                <span id="backMasteryBadge" class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-slate-800 text-slate-300">New</span>
+              </div>
+              <div id="cardBackText" class="text-lg sm:text-xl md:text-2xl font-medium text-center text-slate-100 leading-relaxed my-auto py-4 break-words whitespace-pre-wrap"></div>
+              <div class="flex items-center justify-center text-xs text-slate-400">
+                <span>Rate your confidence below (<span class="kbd mx-0.5">1</span> <span class="kbd mx-0.5">2</span> <span class="kbd mx-0.5">3</span>)</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Empty State inside Study View -->
+        <div id="studyEmpty" class="hidden rounded-2xl border border-dashed border-slate-700 bg-slate-900/50 p-10 text-center">
+          <div class="w-12 h-12 rounded-2xl bg-slate-800 text-slate-400 flex items-center justify-center mx-auto mb-3">
+            <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+          </div>
+          <h3 class="text-base font-bold text-white">No cards in this deck yet</h3>
+          <p class="text-sm text-slate-400 mt-1 mb-4">Add your first card or paste multiple cards at once with Bulk Import.</p>
+          <div class="flex justify-center gap-2">
+            <button id="btnEmptyAdd" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-semibold transition">+ Add Card</button>
+            <button id="btnEmptyBulk" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-sm font-semibold transition">Bulk Import</button>
+          </div>
+        </div>
+
+        <!-- Self-Rating Buttons -->
+        <div id="ratingBar" class="grid grid-cols-3 gap-2.5 sm:gap-3">
+          <button data-rating="hard" class="rate-btn py-3 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/40 text-rose-300 font-semibold text-sm flex flex-col items-center gap-0.5 transition active:scale-[0.98]">
+            <span>Hard</span>
+            <span class="text-[11px] font-normal text-rose-300/75">Press 1</span>
+          </button>
+          <button data-rating="good" class="rate-btn py-3 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/40 text-amber-300 font-semibold text-sm flex flex-col items-center gap-0.5 transition active:scale-[0.98]">
+            <span>Good</span>
+            <span class="text-[11px] font-normal text-amber-300/75">Press 2</span>
+          </button>
+          <button data-rating="easy" class="rate-btn py-3 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-emerald-300 font-semibold text-sm flex flex-col items-center gap-0.5 transition active:scale-[0.98]">
+            <span>Easy</span>
+            <span class="text-[11px] font-normal text-emerald-300/75">Press 3</span>
+          </button>
+        </div>
+
+        <!-- Navigation Controls -->
+        <div id="navBar" class="flex items-center justify-between gap-3">
+          <button id="btnPrev" class="flex-1 sm:flex-none px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700/80 text-slate-200 text-sm font-semibold flex items-center justify-center gap-2 transition">
+            <span>← Prev</span>
+            <span class="kbd hidden sm:inline-flex">←</span>
+          </button>
+          <button id="btnFlip" class="px-5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600/70 text-white text-sm font-semibold transition">
+            Flip Card
+          </button>
+          <button id="btnNext" class="flex-1 sm:flex-none px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700/80 text-slate-200 text-sm font-semibold flex items-center justify-center gap-2 transition">
+            <span class="kbd hidden sm:inline-flex">→</span>
+            <span>Next →</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- BROWSE / SEARCH VIEW -->
+      <div id="browseView" class="hidden flex-col gap-4">
+        <div class="relative">
+          <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input id="searchInput" type="text" placeholder="Search questions or answers in this deck..." class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-slate-900 border border-slate-700/80 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500 transition">
+        </div>
+        <div id="browseList" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+      </div>
+
+    </section>
+  </main>
+</div>
+
+<!-- MODAL: New Deck -->
+<div id="modalDeck" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/75 backdrop-blur-sm p-4">
+  <div class="w-full max-w-md rounded-2xl bg-slate-900 border border-slate-700 p-5 shadow-2xl">
+    <h3 class="text-lg font-bold text-white mb-1">Create New Deck</h3>
+    <p class="text-xs text-slate-400 mb-4">Give your deck a clear topic or subject name.</p>
+    <input id="inputDeckName" type="text" maxlength="60" placeholder="e.g., JavaScript Basics, Biology Ch. 4" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500 mb-4">
+    <div class="flex justify-end gap-2">
+      <button class="modal-close px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-sm font-semibold transition">Cancel</button>
+      <button id="btnSaveDeck" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-semibold transition">Create Deck</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: Add / Edit Card -->
+<div id="modalCard" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/75 backdrop-blur-sm p-4">
+  <div class="w-full max-w-lg rounded-2xl bg-slate-900 border border-slate-700 p-5 shadow-2xl">
+    <h3 id="modalCardTitle" class="text-lg font-bold text-white mb-4">Add Flashcard</h3>
+    <div class="flex flex-col gap-3">
+      <div>
+        <label class="block text-xs font-semibold text-slate-300 mb-1.5">Front (Question / Prompt)</label>
+        <textarea id="inputCardFront" rows="3" placeholder="Enter your question..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500 resize-none"></textarea>
+      </div>
+      <div>
+        <label class="block text-xs font-semibold text-slate-300 mb-1.5">Back (Answer / Explanation)</label>
+        <textarea id="inputCardBack" rows="4" placeholder="Enter the answer..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500 resize-none"></textarea>
+      </div>
+    </div>
+    <div class="flex justify-end gap-2 mt-5">
+      <button class="modal-close px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-sm font-semibold transition">Cancel</button>
+      <button id="btnSaveCard" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-semibold transition">Save Card</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: Bulk Import -->
+<div id="modalBulk" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/75 backdrop-blur-sm p-4">
+  <div class="w-full max-w-xl rounded-2xl bg-slate-900 border border-slate-700 p-5 shadow-2xl">
+    <h3 class="text-lg font-bold text-white mb-1">Bulk Import Cards</h3>
+    <p class="text-xs text-slate-400 mb-3">Paste one card per line using <code class="px-1.5 py-0.5 rounded bg-slate-800 text-indigo-300">Question | Answer</code> format.</p>
+    <textarea id="inputBulkText" rows="7" placeholder="Capital of Japan | Tokyo&#10;H2O stands for | Water&#10;Fastest land animal | Cheetah" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500 font-mono resize-y"></textarea>
+    <div class="flex justify-end gap-2 mt-4">
+      <button class="modal-close px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-sm font-semibold transition">Cancel</button>
+      <button id="btnConfirmBulk" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-semibold transition">Import Cards</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: Confirm Delete -->
+<div id="modalConfirm" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/75 backdrop-blur-sm p-4">
+  <div class="w-full max-w-sm rounded-2xl bg-slate-900 border border-slate-700 p-5 shadow-2xl">
+    <h3 id="confirmTitle" class="text-base font-bold text-white mb-1.5">Confirm Delete</h3>
+    <p id="confirmMessage" class="text-sm text-slate-400 mb-5">Are you sure?</p>
+    <div class="flex justify-end gap-2">
+      <button class="modal-close px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-sm font-semibold transition">Cancel</button>
+      <button id="btnConfirmAction" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-sm font-semibold transition">Delete</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast Notification -->
+<div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 translate-y-2 transition-all duration-200 px-4 py-2.5 rounded-xl bg-slate-800 border border-slate-600 text-sm font-medium text-white shadow-xl"></div>
+
+<script>
+(function () {
+  'use strict';
+
+  const STORAGE_KEY = 'flipdeck_data_v1';
+
+  // Generate unique IDs
+  function uid() {
+    return Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+  }
+
+  // Default pre-loaded sample deck for instant testing
+  function createDefaultData() {
+    const sampleDeckId = uid();
+    return {
+      activeDeckId: sampleDeckId,
+      decks: [
+        {
+          id: sampleDeckId,
+          name: 'Quick Start: Web & Tech',
+          createdAt: Date.now(),
+          cards: [
+            { id: uid(), front: 'What does HTTP stand for?', back: 'HyperText Transfer Protocol — the foundation of data communication on the web.', reviews: 2, score: 85, lastRated: 'easy' },
+            { id: uid(), front: 'What is localStorage in the browser?', back: 'A built-in web storage API that saves key-value string data locally with no expiration time.', reviews: 1, score: 65, lastRated: 'good' },
+            { id: uid(), front: 'Difference between const and let in JS?', back: 'const cannot be reassigned after initialization, while let can be reassigned within its block scope.', reviews: 0, score: 0, lastRated: null },
+            { id: uid(), front: 'What does CSS perspective do?', back: 'It gives 3D-positioned elements depth so flips and rotations look three-dimensional.', reviews: 0, score: 0, lastRated: null },
+            { id: uid(), front: 'Tip: How do you study fast in FlipDeck?', back: 'Press Space to flip, Left/Right arrows to navigate, and 1 / 2 / 3 to rate Hard, Good, or Easy.', reviews: 0, score: 0, lastRated: null }
+          ]
+        }
+      ]
+    };
+  }
+
+  // App State
+  let data = loadData();
+  let mode = 'study'; // 'study' | 'browse'
+  let currentIndex = 0;
+  let isFlipped = false;
+  let shuffleOn = false;
+  let order = []; // array of card indices for study mode
+  let editingCardId = null;
+  let confirmCallback = null;
+
+  // DOM References
+  const elDeckList = document.getElementById('deckList');
+  const elActiveDeckTitle = document.getElementById('activeDeckTitle');
+  const elActiveDeckBadge = document.getElementById('activeDeckBadge');
+  const elActiveDeckMeta = document.getElementById('activeDeckMeta');
+  const elStatMasteryPct = document.getElementById('statMasteryPct');
+  const elStatMasteryBar = document.getElementById('statMasteryBar');
+  const elStatTotalCards = document.getElementById('statTotalCards');
+  const elStatTotalReviews = document.getElementById('statTotalReviews');
+
+  const elTabStudy = document.getElementById('tabStudy');
+  const elTabBrowse = document.getElementById('tabBrowse');
+  const elStudyView = document.getElementById('studyView');
+  const elBrowseView = document.getElementById('browseView');
+
+  const elCardArea = document.getElementById('cardArea');
+  const elFlashcard = document.getElementById('flashcard');
+  const elStudyEmpty = document.getElementById('studyEmpty');
+  const elRatingBar = document.getElementById('ratingBar');
+  const elNavBar = document.getElementById('navBar');
+  const elCardFrontText = document.getElementById('cardFrontText');
+  const elCardBackText = document.getElementById('cardBackText');
+  const elFrontMasteryBadge = document.getElementById('frontMasteryBadge');
+  const elBackMasteryBadge = document.getElementById('backMasteryBadge');
+  const elCardReviewMeta = document.getElementById('cardReviewMeta');
+  const elStudyCounter = document.getElementById('studyCounter');
+  const elStudyProgressBar = document.getElementById('studyProgressBar');
+  const elShuffleLabel = document.getElementById('shuffleLabel');
+  const elBtnShuffle = document.getElementById('btnShuffle');
+
+  const elSearchInput = document.getElementById('searchInput');
+  const elBrowseList = document.getElementById('browseList');
+
+  // Storage Helpers
+  function loadData() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && Array.isArray(parsed.decks) && parsed.decks.length > 0) {
+          return parsed;
+        }
+      }
+    } catch (e) {
+      console.error('Failed to read localStorage:', e);
+    }
+    const fresh = createDefaultData();
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(fresh));
+    return fresh;
+  }
+
+  function saveData() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+    } catch (e) {
+      showToast('Storage full or unavailable');
+    }
+  }
+
+  function getActiveDeck() {
+    let deck = data.decks.find(d => d.id === data.activeDeckId);
+    if (!deck && data.decks.length > 0) {
+      deck = data.decks[0];
+      data.activeDeckId = deck.id;
+    }
+    return deck || null;
+  }
+
+  function calcDeckStats(deck) {
+    if (!deck || deck.cards.length === 0) {
+      return { total: 0, reviews: 0, mastery: 0 };
+    }
+    const total = deck.cards.length;
+    let reviews = 0;
+    let scoreSum = 0;
+    deck.cards.forEach(c => {
+      reviews += c.reviews || 0;
+      scoreSum += c.score || 0;
+    });
+    return {
+      total,
+      reviews,
+      mastery: Math.round(scoreSum / total)
+    };
+  }
+
+  function rebuildOrder() {
+    const deck = getActiveDeck();
+    const len = deck ? deck.cards.length : 0;
+    order = Array.from({ length: len }, (_, i) => i);
+    if (shuffleOn) {
+      for (let i = order.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [order[i], order[j]] = [order[j], order[i]];
+      }
+    }
+    if (currentIndex >= len) currentIndex = Math.max(0, len - 1);
+  }
+
+  function getBadgeInfo(card) {
+    if (!card || !card.reviews) {
+      return { label: 'New', cls: 'bg-slate-800 text-slate-300 border border-slate-700' };
+    }
+    const s = card.score || 0;
+    if (s >= 80) return { label: `Mastered ${s}%`, cls: 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/35' };
+    if (s >= 45) return { label: `Learning ${s}%`, cls: 'bg-amber-500/15 text-amber-300 border border-amber-500/35' };
+    return { label: `Needs Review ${s}%`, cls: 'bg-rose-500/15 text-rose-300 border border-rose-500/35' };
+  }
+
+  // Render All
+  function render() {
+    const deck = getActiveDeck();
+    renderDeckList(deck);
+    renderDeckHeader(deck);
+    if (mode === 'study') {
+      elStudyView.classList.remove('hidden');
+      elBrowseView.classList.add('hidden');
+      elTabStudy.className = 'px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-indigo-600 text-white shadow-sm';
+      elTabBrowse.className = 'px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-400 hover:text-slate-100';
+      renderStudy(deck);
+    } else {
+      elStudyView.classList.add('hidden');
+      elBrowseView.classList.remove('hidden');
+      elBrowseView.classList.add('flex');
+      elTabBrowse.className = 'px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-indigo-600 text-white shadow-sm';
+      elTabStudy.className = 'px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-400 hover:text-slate-100';
+      renderBrowse(deck);
+    }
+  }
+
+  function renderDeckList(activeDeck) {
+    elDeckList.innerHTML = '';
+    if (data.decks.length === 0) {
+      elDeckList.innerHTML = '<p class="text-xs text-slate-500 py-2">No decks yet. Create one!</p>';
+      return;
+    }
+    data.decks.forEach(deck => {
+      const isActive = activeDeck && deck.id === activeDeck.id;
+      const stats = calcDeckStats(deck);
+      const btn = document.createElement('button');
+      btn.className = `shrink-0 lg:shrink w-52 lg:w-full text-left p-3 rounded-xl border transition-all ${
+        isActive
+          ? 'bg-indigo-600/20 border-indigo-500/60 text-white shadow-sm'
+          : 'bg-slate-950/60 border-slate-800 text-slate-300 hover:border-slate-600'
+      }`;
+      btn.innerHTML = `
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-sm font-semibold truncate">${escapeHtml(deck.name)}</span>
+          <span class="text-[11px] font-medium px-1.5 py-0.5 rounded-md ${isActive ? 'bg-indigo-500/30 text-indigo-200' : 'bg-slate-800 text-slate-400'}">${stats.total}</span>
+        </div>
+        <div class="flex items-center gap-2 mt-2">
+          <div class="flex-1 h-1.5 rounded-full bg-slate-800 overflow-hidden">
+            <div class="h-full rounded-full ${stats.mastery >= 80 ? 'bg-emerald-400' : 'bg-indigo-400'}" style="width:${stats.mastery}%"></div>
+          </div>
+          <span class="text-[11px] text-slate-400">${stats.mastery}%</span>
+        </div>
+      `;
+      btn.addEventListener('click', () => {
+        data.activeDeckId = deck.id;
+        currentIndex = 0;
+        isFlipped = false;
+        elFlashcard.classList.remove('is-flipped');
+        rebuildOrder();
+        saveData();
+        render();
+      });
+      elDeckList.appendChild(btn);
+    });
+  }
+
+  function renderDeckHeader(deck) {
+    const stats = calcDeckStats(deck);
+    elActiveDeckTitle.textContent = deck ? deck.name : 'No Deck Selected';
+    elActiveDeckBadge.textContent = `${stats.total} ${stats.total === 1 ? 'card' : 'cards'}`;
+    elActiveDeckMeta.textContent = `${stats.mastery}% mastery · ${stats.reviews} total ${stats.reviews === 1 ? 'review' : 'reviews'}`;
+
+    elStatMasteryPct.textContent = `${stats.mastery}%`;
+    elStatMasteryBar.style.width = `${stats.mastery}%`;
+    elStatTotalCards.textContent = stats.total;
+    elStatTotalReviews.textContent = stats.reviews;
+
+    const hasDeck = !!deck;
+    document.getElementById('btnAddCard').disabled = !hasDeck;
+    document.getElementById('btnBulkImport').disabled = !hasDeck;
+    document.getElementById('btnDeleteDeck').disabled = !hasDeck;
+  }
+
+  function renderStudy(deck) {
+    elShuffleLabel.textContent = `Shuffle: ${shuffleOn ? 'On' : 'Off'}`;
+    elBtnShuffle.className = `px-3 py-1.5 rounded-xl border text-xs font-semibold flex items-center gap-1.5 transition shrink-0 ${
+      shuffleOn
+        ? 'bg-indigo-600/20 border-indigo-500/50 text-indigo-300'
+        : 'bg-slate-900 border-slate-700/80 text-slate-300 hover:text-white'
+    }`;
+
+    if (!deck || deck.cards.length === 0) {
+      elCardArea.classList.add('hidden');
+      elRatingBar.classList.add('hidden');
+      elNavBar.classList.add('hidden');
+      elStudyEmpty.classList.remove('hidden');
+      elStudyCounter.textContent = 'Card 0 of 0';
+      elStudyProgressBar.style.width = '0%';
+      return;
+    }
+
+    if (order.length !== deck.cards.length) rebuildOrder();
+
+    elCardArea.classList.remove('hidden');
+    elRatingBar.classList.remove('hidden');
+    elNavBar.classList.remove('hidden');
+    elStudyEmpty.classList.add('hidden');
+
+    const card = deck.cards[order[currentIndex]];
+    elCardFrontText.textContent = card.front;
+    elCardBackText.textContent = card.back;
+
+    const badge = getBadgeInfo(card);
+    elFrontMasteryBadge.textContent = badge.label;
+    elFrontMasteryBadge.className = `px-2.5 py-0.5 rounded-full text-[11px] font-semibold ${badge.cls}`;
+    elBackMasteryBadge.textContent = badge.label;
+    elBackMasteryBadge.className = `px-2.5 py-0.5 rounded-full text-[11px] font-semibold ${badge.cls}`;
+
+    const revs = card.reviews || 0;
+    elCardReviewMeta.textContent = `${revs} ${revs === 1 ? 'review' : 'reviews'}`;
+
+    const pos = currentIndex + 1;
+    elStudyCounter.textContent = `Card ${pos} of ${deck.cards.length}`;
+    elStudyProgressBar.style.width = `${Math.round((pos / deck.cards.length) * 100)}%`;
+
+    elFlashcard.classList.toggle('is-flipped', isFlipped);
+  }
+
+  function renderBrowse(deck) {
+    elBrowseList.innerHTML = '';
+    if (!deck || deck.cards.length === 0) {
+      elBrowseList.innerHTML = `<div class="col-span-full rounded-2xl border border-dashed border-slate-700 bg-slate-900/40 p-8 text-center text-sm text-slate-400">No cards in this deck yet. Click <strong>+ Add Card</strong> to get started.</div>`;
+      return;
+    }
+    const q = elSearchInput.value.trim().toLowerCase();
+    const filtered = deck.cards.filter(c =>
+      !q || c.front.toLowerCase().includes(q) || c.back.toLowerCase().includes(q)
+    );
+    if (filtered.length === 0) {
+      elBrowseList.innerHTML = `<div class="col-span-full rounded-2xl border border-slate-800 bg-slate-900/40 p-8 text-center text-sm text-slate-400">No cards match "${escapeHtml(q)}".</div>`;
+      return;
+    }
+    filtered.forEach(card => {
+      const badge = getBadgeInfo(card);
+      const item = document.createElement('div');
+      item.className = 'rounded-2xl bg-slate-900/80 border border-slate-800 hover:border-slate-700 p-4 flex flex-col justify-between gap-3 transition';
+      item.innerHTML = `
+        <div class="space-y-2">
+          <div class="flex items-start justify-between gap-2">
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold ${badge.cls}">${badge.label}</span>
+            <span class="text-[11px] text-slate-500">${card.reviews || 0} rev</span>
+          </div>
+          <p class="text-sm font-bold text-white whitespace-pre-wrap break-words">${escapeHtml(card.front)}</p>
+          <p class="text-xs text-slate-300 border-t border-slate-800 pt-2 whitespace-pre-wrap break-words">${escapeHtml(card.back)}</p>
+        </div>
+        <div class="flex items-center justify-end gap-2 pt-1">
+          <button class="btn-edit-card px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-medium transition" data-id="${card.id}">Edit</button>
+          <button class="btn-del-card px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-rose-500/20 text-slate-400 hover:text-rose-400 text-xs font-medium transition" data-id="${card.id}">Delete</button>
+        </div>
+      `;
+      item.querySelector('.btn-edit-card').addEventListener('click', () => openCardModal(card));
+      item.querySelector('.btn-del-card').addEventListener('click', () => {
+        openConfirm('Delete Card', 'Remove this flashcard permanently from the deck?', () => {
+          deck.cards = deck.cards.filter(c => c.id !== card.id);
+          rebuildOrder();
+          saveData();
+          render();
+          showToast('Card deleted');
+        });
+      });
+      elBrowseList.appendChild(item);
+    });
+  }
+
+  // Study Actions
+  function flipCard() {
+    const deck = getActiveDeck();
+    if (!deck || deck.cards.length === 0) return;
+    isFlipped = !isFlipped;
+    elFlashcard.classList.toggle('is-flipped', isFlipped);
+  }
+
+  function stepCard(delta) {
+    const deck = getActiveDeck();
+    if (!deck || deck.cards.length === 0) return;
+    isFlipped = false;
+    elFlashcard.classList.remove('is-flipped');
+    currentIndex = (currentIndex + delta + order.length) % order.length;
+    renderStudy(deck);
+  }
+
+  function rateCard(rating) {
+    const deck = getActiveDeck();
+    if (!deck || deck.cards.length === 0) return;
+    const card = deck.cards[order[currentIndex]];
+    card.reviews = (card.reviews || 0) + 1;
+    card.lastRated = rating;
+    const prev = card.score || 0;
+    if (rating === 'hard') {
+      card.score = Math.max(10, Math.round(prev ? prev * 0.65 : 25));
+      showToast('Marked Hard — keep practicing');
+    } else if (rating === 'good') {
+      card.score = Math.min(100, Math.round(prev ? prev + (100 - prev) * 0.4 : 65));
+      showToast('Marked Good');
+    } else {
+      card.score = Math.min(100, Math.round(prev ? prev + (100 - prev) * 0.75 : 95));
+      showToast('Marked Easy — mastered!');
+    }
+    saveData();
+    renderDeckList(deck);
+    renderDeckHeader(deck);
+    if (deck.cards.length > 1) {
+      isFlipped = false;
+      currentIndex = (currentIndex + 1) % order.length;
+    }
+    renderStudy(deck);
+  }
+
+  // Modal Helpers
+  function openModal(id) {
+    const el = document.getElementById(id);
+    el.classList.remove('hidden');
+    el.classList.add('flex');
+  }
+  function closeAllModals() {
+    ['modalDeck', 'modalCard', 'modalBulk', 'modalConfirm'].forEach(id => {
+      const el = document.getElementById(id);
+      el.classList.add('hidden');
+      el.classList.remove('flex');
+    });
+    confirmCallback = null;
+  }
+  function openCardModal(card) {
+    editingCardId = card ? card.id : null;
+    document.getElementById('modalCardTitle').textContent = card ? 'Edit Flashcard' : 'Add Flashcard';
+    document.getElementById('inputCardFront').value = card ? card.front : '';
+    document.getElementById('inputCardBack').value = card ? card.back : '';
+    openModal('modalCard');
+    setTimeout(() => document.getElementById('inputCardFront').focus(), 50);
+  }
+  function openConfirm(title, message, onConfirm) {
+    document.getElementById('confirmTitle').textContent = title;
+    document.getElementById('confirmMessage').textContent = message;
+    confirmCallback = onConfirm;
+    openModal('modalConfirm');
+  }
+
+  // Toast
+  let toastTimer = null;
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.remove('opacity-0', 'translate-y-2');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => {
+      t.classList.add('opacity-0', 'translate-y-2');
+    }, 2000);
+  }
+
+  function escapeHtml(str) {
+    return String(str).replace(/[&<>"']/g, ch => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    }[ch]));
+  }
+
+  // Event Bindings
+  elTabStudy.addEventListener('click', () => { mode = 'study'; render(); });
+  elTabBrowse.addEventListener('click', () => { mode = 'browse'; render(); });
+
+  elFlashcard.addEventListener('click', flipCard);
+  document.getElementById('btnFlip').addEventListener('click', flipCard);
+  document.getElementById('btnPrev').addEventListener('click', () => stepCard(-1));
+  document.getElementById('btnNext').addEventListener('click', () => stepCard(1));
+
+  elBtnShuffle.addEventListener('click', () => {
+    shuffleOn = !shuffleOn;
+    currentIndex = 0;
+    isFlipped = false;
+    rebuildOrder();
+    render();
+    showToast(shuffleOn ? 'Shuffle enabled' : 'Shuffle disabled');
+  });
+
+  document.querySelectorAll('.rate-btn').forEach(btn => {
+    btn.addEventListener('click', () => rateCard(btn.dataset.rating));
+  });
+
+  elSearchInput.addEventListener('input', () => renderBrowse(getActiveDeck()));
+
+  document.querySelectorAll('.modal-close').forEach(btn => {
+    btn.addEventListener('click', closeAllModals);
+  });
+  ['modalDeck', 'modalCard', 'modalBulk', 'modalConfirm'].forEach(id => {
+    document.getElementById(id).addEventListener('click', (e) => {
+      if (e.target.id === id) closeAllModals();
+    });
+  });
+
+  // Create Deck
+  document.getElementById('btnNewDeck').addEventListener('click', () => {
+    document.getElementById('inputDeckName').value = '';
+    openModal('modalDeck');
+    setTimeout(() => document.getElementById('inputDeckName').focus(), 50);
+  });
+  document.getElementById('btnSaveDeck').addEventListener('click', () => {
+    const name = document.getElementById('inputDeckName').value.trim();
+    if (!name) return showToast('Enter a deck name');
+    const deck = { id: uid(), name, createdAt: Date.now(), cards: [] };
+    data.decks.push(deck);
+    data.activeDeckId = deck.id;
+    currentIndex = 0;
+    isFlipped = false;
+    rebuildOrder();
+    saveData();
+    closeAllModals();
+    render();
+    showToast(`Created "${name}"`);
+  });
+
+  // Delete Deck
+  document.getElementById('btnDeleteDeck').addEventListener('click', () => {
+    const deck = getActiveDeck();
+    if (!deck) return;
+    openConfirm('Delete Deck', `Delete "${deck.name}" and all ${deck.cards.length} cards?`, () => {
+      data.decks = data.decks.filter(d => d.id !== deck.id);
+      data.activeDeckId = data.decks[0] ? data.decks[0].id : null;
+      currentIndex = 0;
+      isFlipped = false;
+      rebuildOrder();
+      saveData();
+      render();
+      showToast('Deck deleted');
+    });
+  });
+
+  // Add / Edit Card
+  document.getElementById('btnAddCard').addEventListener('click', () => openCardModal(null));
+  document.getElementById('btnEmptyAdd').addEventListener('click', () => openCardModal(null));
+  document.getElementById('btnSaveCard').addEventListener('click', () => {
+    const deck = getActiveDeck();
+    if (!deck) return;
+    const front = document.getElementById('inputCardFront').value.trim();
+    const back = document.getElementById('inputCardBack').value.trim();
+    if (!front || !back) return showToast('Both Question and Answer are required');
+
+    if (editingCardId) {
+      const card = deck.cards.find(c => c.id === editingCardId);
+      if (card) {
+        card.front = front;
+        card.back = back;
+        showToast('Card updated');
+      }
+    } else {
+      deck.cards.push({ id: uid(), front, back, reviews: 0, score: 0, lastRated: null });
+      rebuildOrder();
+      currentIndex = Math.max(0, order.length - 1);
+      showToast('Card added');
+    }
+    saveData();
+    closeAllModals();
+    render();
+  });
+
+  // Bulk Import
+  function openBulk() {
+    document.getElementById('inputBulkText').value = '';
+    openModal('modalBulk');
+    setTimeout(() => document.getElementById('inputBulkText').focus(), 50);
+  }
+  document.getElementById('btnBulkImport').addEventListener('click', openBulk);
+  document.getElementById('btnEmptyBulk').addEventListener('click', openBulk);
+  document.getElementById('btnConfirmBulk').addEventListener('click', () => {
+    const deck = getActiveDeck();
+    if (!deck) return;
+    const lines = document.getElementById('inputBulkText').value.split('\n');
+    let added = 0;
+    lines.forEach(line => {
+      const idx = line.indexOf('|');
+      if (idx === -1) return;
+      const front = line.slice(0, idx).trim();
+      const back = line.slice(idx + 1).trim();
+      if (front && back) {
+        deck.cards.push({ id: uid(), front, back, reviews: 0, score: 0, lastRated: null });
+        added++;
+      }
+    });
+    if (added === 0) return showToast('Use "Question | Answer" format');
+    rebuildOrder();
+    saveData();
+    closeAllModals();
+    render();
+    showToast(`Imported ${added} ${added === 1 ? 'card' : 'cards'}`);
+  });
+
+  // Confirm Dialog Action
+  document.getElementById('btnConfirmAction').addEventListener('click', () => {
+    const cb = confirmCallback;
+    closeAllModals();
+    if (cb) cb();
+  });
+
+  // Export JSON Backup
+  document.getElementById('btnExport').addEventListener('click', () => {
+    const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `flipdeck-backup-${new Date().toISOString().slice(0, 10)}.json`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+    showToast('Backup exported as JSON');
+  });
+
+  // Import JSON Backup
+  document.getElementById('inputImportJson').addEventListener('change', (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const imported = JSON.parse(reader.result);
+        if (!imported || !Array.isArray(imported.decks)) {
+          throw new Error('Invalid format');
+        }
+        data = imported;
+        if (!data.activeDeckId && data.decks[0]) data.activeDeckId = data.decks[0].id;
+        currentIndex = 0;
+        isFlipped = false;
+        rebuildOrder();
+        saveData();
+        render();
+        showToast(`Imported ${data.decks.length} deck(s)`);
+      } catch (err) {
+        showToast('Invalid JSON backup file');
+      }
+      e.target.value = '';
+    };
+    reader.readAsText(file);
+  });
+
+  // Keyboard Shortcuts
+  document.addEventListener('keydown', (e) => {
+    const tag = (e.target.tagName || '').toLowerCase();
+    if (tag === 'input' || tag === 'textarea') return;
+    if (!document.getElementById('modalDeck').classList.contains('hidden') ||
+        !document.getElementById('modalCard').classList.contains('hidden') ||
+        !document.getElementById('modalBulk').classList.contains('hidden') ||
+        !document.getElementById('modalConfirm').classList.contains('hidden')) {
+      if (e.key === 'Escape') closeAllModals();
+      return;
+    }
+    if (mode !== 'study') return;
+
+    if (e.code === 'Space') {
+      e.preventDefault();
+      flipCard();
+    } else if (e.key === 'ArrowLeft') {
+      e.preventDefault();
+      stepCard(-1);
+    } else if (e.key === 'ArrowRight') {
+      e.preventDefault();
+      stepCard(1);
+    } else if (e.key === '1') {
+      rateCard('hard');
+    } else if (e.key === '2') {
+      rateCard('good');
+    } else if (e.key === '3') {
+      rateCard('easy');
+    }
+  });
+
+  // Boot
+  rebuildOrder();
+  render();
+})();
+</script>
+</body>
+</html>
