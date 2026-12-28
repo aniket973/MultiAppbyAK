@@ -398,15 +398,15 @@
                     <div class="upload-icon">⇧</div>
                     <h3>Choose files or drop them here</h3>
                     <p id="fileHint">Select PDF files from your device</p>
-                    <label class="btn" for="fileInput">Select PDF files</label
-                    ><input id="fileInput" type="file" multiple accept=".pdf,application/pdf" />
+                    <label class="btn" for="fileInput">Select PDF files</label>
+                    <input id="fileInput" type="file" multiple accept=".pdf,application/pdf" />
                 </div>
                 <div class="file-list" id="fileList"></div>
                 <div class="options" id="options"></div>
                 <div class="actions">
-                    <button class="btn" id="runBtn" disabled>Process PDF</button
-                    ><button class="btn secondary" id="clearBtn">Clear files</button
-                    ><span class="status" id="status" aria-live="polite"></span>
+                    <button class="btn" id="runBtn" disabled>Process PDF</button>
+                    <button class="btn secondary" id="clearBtn">Clear files</button>
+                    <span class="status" id="status" aria-live="polite"></span>
                 </div>
                 <div class="note" id="toolNote">
                     Files are processed locally in your browser. Do not close this tab while processing.
@@ -475,14 +475,14 @@
                     "Protect PDF",
                     "Add password protection to a PDF.",
                     "🔒",
-                    "Password encryption is not supported by the included PDF library. Use a trusted offline PDF app for this operation.",
+                    "Select a PDF and enter a password. Note: true encryption requires a WASM/server library (pdf-lib 1.17.1 does not support writing encrypted PDFs).",
                 ],
                 [
                     "unlock",
                     "Unlock PDF",
-                    "Remove a password from a PDF.",
+                    "Remove a password from a PDF you are authorized to access.",
                     "🔓",
-                    "Only PDFs you are authorized to access. Encrypted PDF decryption is not supported by the included PDF library.",
+                    "Select a password-protected PDF and enter its current password.",
                 ],
                 [
                     "numbers",
@@ -520,17 +520,18 @@
                 $("#fileHint").textContent = t[4];
                 $("#fileInput").accept =
                     id === "jpgpdf" ? "image/jpeg,image/png,.jpg,.jpeg,.png" : "application/pdf,.pdf";
-                $("#fileInput").multiple = ["merge", "jpgpdf"].includes(id);
-                $("#fileInput").setAttribute("multiple", ["merge", "jpgpdf"].includes(id));
-                $("#fileInput").disabled = ["protect", "unlock"].includes(id);
-                $("#drop").style.opacity = ["protect", "unlock"].includes(id) ? ".55" : "1";
+                $("#fileInput").toggleAttribute("multiple", ["merge", "jpgpdf"].includes(id));
+                $("#fileInput").disabled = false;
+                $("#drop").style.opacity = "1";
                 $("#options").innerHTML = optionMarkup(id);
                 $("#toolNote").textContent =
-                    id === "protect" || id === "unlock"
-                        ? t[4]
-                        : id === "compress"
-                          ? "Compression rasterizes pages into JPEG images: the output may be smaller, but text will no longer be selectable. Keep your original file."
-                          : "Files are processed locally in your browser. Do not close this tab while processing.";
+                    id === "protect"
+                        ? "pdf-lib 1.17.1 does not implement PDF encryption. To produce real password-protected PDFs locally, integrate a WASM library (like qpdf-wasm) or encrypt on a backend."
+                        : id === "unlock"
+                          ? "Unlocking uses pdf.js to open the file with your password and rebuilds an unencrypted PDF. Pages are rasterized, so text will no longer be selectable."
+                          : id === "compress"
+                            ? "Compression rasterizes pages into JPEG images: the output may be smaller, but text will no longer be selectable. Keep your original file."
+                            : "Files are processed locally in your browser. Do not close this tab while processing.";
                 $("#status").textContent = "";
                 $("#status").className = "status";
                 renderFiles();
@@ -554,6 +555,16 @@
                         f("Opacity (0.05–1)", "opacity", "0.2", "number") +
                         f("Font size", "size", "48", "number")
                     );
+                if (id === "protect")
+                    return (
+                        f("New password", "password", "", "password", "Enter password") +
+                        f("Confirm password", "confirmPassword", "", "password", "Confirm password")
+                    );
+                if (id === "unlock")
+                    return (
+                        f("Current PDF password", "password", "", "password", "Enter password") +
+                        `<div class="field"><label>Output quality</label><select name="scale"><option value="1">Standard</option><option value="1.5" selected>High</option><option value="2">Very high</option></select></div>`
+                    );
                 if (id === "numbers")
                     return (
                         f("Starting number", "start", "1", "number") +
@@ -572,7 +583,8 @@
                 return $(`[name="${n}"]`)?.value ?? "";
             }
             $("#fileInput").addEventListener("change", (e) => {
-                files = [...e.target.files];
+                const allowMulti = ["merge", "jpgpdf"].includes(active);
+                files = allowMulti ? [...e.target.files] : [...e.target.files].slice(0, 1);
                 renderFiles();
             });
             function renderFiles() {
@@ -587,7 +599,7 @@
                     };
                     $("#fileList").appendChild(r);
                 });
-                $("#runBtn").disabled = !files.length || ["protect", "unlock"].includes(active);
+                $("#runBtn").disabled = !files.length;
             }
             function escapeHtml(s) {
                 return s.replace(
@@ -636,11 +648,53 @@
                 st.className = "status";
                 st.textContent = "Processing… Please keep this tab open.";
                 try {
-                    if (active === "protect" || active === "unlock")
+                    if (active === "protect") {
+                        const pw = val("password"),
+                            confirm = val("confirmPassword");
+                        if (!pw) throw Error("Enter a password.");
+                        if (pw !== confirm) throw Error("Passwords do not match.");
                         throw Error(
-                            "Password protection/removal is not available in this static build. The included PDF library does not implement PDF encryption/decryption."
+                            "Real PDF password encryption is not supported by pdf-lib 1.17.1 in this static HTML file. Use a WASM library (like qpdf-wasm) or a server endpoint to encrypt PDFs."
                         );
-                    if (active === "jpgpdf") {
+                    } else if (active === "unlock") {
+                        const f = files[0],
+                            password = val("password"),
+                            scale = Number(val("scale")) || 1.5;
+                        const loadingTask = pdfjsLib.getDocument({
+                            data: await f.arrayBuffer(),
+                            password: password || undefined,
+                        });
+                        let doc;
+                        try {
+                            doc = await loadingTask.promise;
+                        } catch (err) {
+                            if (err?.name === "PasswordException") {
+                                throw Error(
+                                    password
+                                        ? "Incorrect password. Please try again."
+                                        : "This PDF requires a password. Enter it above."
+                                );
+                            }
+                            throw err;
+                        }
+                        const out = await PDFLib.PDFDocument.create();
+                        for (let n = 1; n <= doc.numPages; n++) {
+                            const page = await doc.getPage(n),
+                                vp = page.getViewport({ scale }),
+                                canvas = document.createElement("canvas");
+                            canvas.width = Math.ceil(vp.width);
+                            canvas.height = Math.ceil(vp.height);
+                            await page.render({ canvasContext: canvas.getContext("2d"), viewport: vp }).promise;
+                            const blob = await new Promise((resolve) => canvas.toBlob(resolve, "image/jpeg", 0.92));
+                            if (!blob) throw Error("Could not render page " + n + ".");
+                            const jpg = await out.embedJpg(await blob.arrayBuffer()),
+                                original = page.getViewport({ scale: 1 }),
+                                newPage = out.addPage([original.width, original.height]);
+                            newPage.drawImage(jpg, { x: 0, y: 0, width: original.width, height: original.height });
+                            canvas.width = canvas.height = 0;
+                        }
+                        download(await out.save(), `${f.name.replace(/\.pdf$/i, "")}-unlocked.pdf`);
+                    } else if (active === "jpgpdf") {
                         const out = await PDFLib.PDFDocument.create();
                         for (const f of files) {
                             const bytes = await f.arrayBuffer(),
@@ -802,9 +856,11 @@
                 })
             );
             drop.addEventListener("drop", (e) => {
-                files = [...e.dataTransfer.files].filter(
+                const allowMulti = ["merge", "jpgpdf"].includes(active);
+                const filtered = [...e.dataTransfer.files].filter(
                     (f) => f.type === "application/pdf" || (active === "jpgpdf" && /^image\/(jpeg|png)$/.test(f.type))
                 );
+                files = allowMulti ? filtered : filtered.slice(0, 1);
                 renderFiles();
             });
             selectTool("merge");
