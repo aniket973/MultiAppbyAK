@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -18,7 +17,7 @@
   --red:#ef4444;
   --border:#334155;
 }
-* { box-sizing:border-box; }
+*, *::before, *::after { box-sizing:border-box; }
 body {
   margin:0;
   padding:20px;
@@ -77,7 +76,23 @@ label {
   grid-template-columns:repeat(2,minmax(0,1fr));
   gap:15px;
 }
+.grid-3 {
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:15px;
+}
 .field { min-width:0; }
+.resize-panel {
+  margin-top:14px;
+  padding:16px;
+  border:1px solid var(--border);
+  border-radius:12px;
+  background:#0f172a66;
+  transition:opacity .2s;
+}
+.resize-panel.disabled {
+  opacity:.55;
+}
 .row {
   display:flex;
   align-items:center;
@@ -85,7 +100,7 @@ label {
   flex-wrap:wrap;
 }
 .check { display:flex; align-items:center; gap:8px; }
-.check label { margin:0; }
+.check label { margin:0; cursor:pointer; }
 .presets {
   display:flex;
   flex-wrap:wrap;
@@ -104,7 +119,6 @@ button:disabled { opacity:.45; cursor:not-allowed; }
 .primary { background:var(--accent); color:#082f49; }
 .secondary { background:var(--card2); color:var(--text); }
 .success { background:var(--green); color:#052e16; }
-.danger { background:#7f1d1d; color:white; }
 .small-btn { padding:8px 11px; font-size:12px; }
 button:not(:disabled):hover { filter:brightness(1.12); }
 .status {
@@ -178,6 +192,9 @@ footer {
   font-size:12px;
   padding:15px 0 5px;
 }
+@media(max-width:720px) {
+  .grid-3 { grid-template-columns:1fr; }
+}
 @media(max-width:600px) {
   body { padding:12px; }
   header h1 { font-size:23px; }
@@ -194,8 +211,8 @@ footer {
 <div class="container">
 
 <header>
-  <h1>🖼️ Image Resizer</h1>
-  <p>Resize, compress and convert images to your required size</p>
+  <h1>🖼️ Image Resizer & Compressor</h1>
+  <p>Compress to a target size directly, or check Resize to change dimensions</p>
 </header>
 
 <section class="card">
@@ -209,33 +226,54 @@ footer {
 </section>
 
 <section class="card">
-  <h2>2. Resize Settings</h2>
+  <h2>2. Resize & Compression Settings</h2>
 
-  <div class="grid">
-    <div class="field">
-      <label for="width">Width (pixels)</label>
-      <input type="number" id="width" min="1" max="20000" value="1200">
-    </div>
-    <div class="field">
-      <label for="height">Height (pixels)</label>
-      <input type="number" id="height" min="1" max="20000" value="1200">
-    </div>
+  <div class="check">
+    <input type="checkbox" id="enableResize">
+    <label for="enableResize"><strong>Resize image dimensions</strong> (leave unchecked to compress/convert at original size)</label>
   </div>
 
-  <div class="row" style="margin-top:14px">
-    <div class="check">
-      <input type="checkbox" id="lockRatio" checked>
-      <label for="lockRatio">Maintain aspect ratio</label>
+  <div class="resize-panel disabled" id="resizePanel">
+    <div class="grid-3">
+      <div class="field">
+        <label for="unit">Dimension Unit</label>
+        <select id="unit" disabled>
+          <option value="px">Pixels (px)</option>
+          <option value="cm">Centimeters (cm)</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="width" id="widthLabel">Width (px)</label>
+        <input type="number" id="width" min="0.1" max="20000" step="1" value="1200" disabled>
+      </div>
+      <div class="field">
+        <label for="height" id="heightLabel">Height (px)</label>
+        <input type="number" id="height" min="0.1" max="20000" step="1" value="1200" disabled>
+      </div>
     </div>
-  </div>
 
-  <div class="presets">
-    <button class="secondary small-btn" data-width="1920" data-height="1080">Full HD</button>
-    <button class="secondary small-btn" data-width="1280" data-height="720">HD</button>
-    <button class="secondary small-btn" data-width="1080" data-height="1080">Instagram Square</button>
-    <button class="secondary small-btn" data-width="1080" data-height="1350">Instagram Portrait</button>
-    <button class="secondary small-btn" data-width="800" data-height="800">800 × 800</button>
-    <button class="secondary small-btn" data-width="500" data-height="500">500 × 500</button>
+    <div class="grid" style="margin-top:14px">
+      <div class="field">
+        <label for="dpi">DPI (Dots Per Inch)</label>
+        <input type="number" id="dpi" min="1" max="2400" step="1" value="96">
+        <small style="color:var(--muted)">Used for cm ↔ px math and JPEG JFIF metadata.</small>
+      </div>
+      <div class="field" style="display:flex;align-items:flex-end;padding-bottom:6px">
+        <div class="check">
+          <input type="checkbox" id="lockRatio" checked disabled>
+          <label for="lockRatio">Maintain aspect ratio</label>
+        </div>
+      </div>
+    </div>
+
+    <div class="presets">
+      <button type="button" class="secondary small-btn" data-unit="px" data-width="1920" data-height="1080">Full HD</button>
+      <button type="button" class="secondary small-btn" data-unit="px" data-width="1280" data-height="720">HD</button>
+      <button type="button" class="secondary small-btn" data-unit="px" data-width="1080" data-height="1080">IG Square</button>
+      <button type="button" class="secondary small-btn" data-unit="px" data-width="1080" data-height="1350">IG Portrait</button>
+      <button type="button" class="secondary small-btn" data-unit="cm" data-width="3.5" data-height="4.5" data-dpi="300">Passport (3.5×4.5 cm)</button>
+      <button type="button" class="secondary small-btn" data-unit="cm" data-width="21" data-height="29.7" data-dpi="300">A4 (300 DPI)</button>
+    </div>
   </div>
 
   <div class="grid" style="margin-top:20px">
@@ -270,8 +308,8 @@ footer {
   </div>
 
   <div class="row" style="margin-top:20px">
-    <button class="primary" id="processBtn" disabled>Resize & Compress Images</button>
-    <button class="secondary" id="clearBtn">Clear All</button>
+    <button type="button" class="primary" id="processBtn" disabled>Compress / Process Images</button>
+    <button type="button" class="secondary" id="clearBtn">Clear All</button>
   </div>
   <div class="status" id="processStatus">Select images to get started.</div>
 </section>
@@ -285,10 +323,10 @@ footer {
       <div class="info" id="originalInfo"></div>
     </div>
     <div class="preview-box">
-      <h3>Resized Image</h3>
-      <img id="outputPreview" alt="Resized image preview">
+      <h3>Output Image</h3>
+      <img id="outputPreview" alt="Processed image preview">
       <div class="info" id="outputInfo"></div>
-      <button class="success" id="downloadBtn" style="width:100%;margin-top:12px" disabled>⬇ Download Image</button>
+      <button type="button" class="success" id="downloadBtn" style="width:100%;margin-top:12px" disabled>⬇ Download Image</button>
     </div>
   </div>
 </section>
@@ -296,14 +334,14 @@ footer {
 <section class="card hidden" id="resultsSection">
   <div class="row" style="justify-content:space-between">
     <h2 style="margin:0">4. All Results</h2>
-    <button class="secondary small-btn" id="downloadAllBtn">Download All</button>
+    <button type="button" class="secondary small-btn" id="downloadAllBtn">Download All</button>
   </div>
   <div class="results" id="resultsList" style="margin-top:15px"></div>
 </section>
 
 <footer>
   Image processing happens locally in your browser. Your images are not uploaded to a server.<br>
-  PDF Tool (by AK) · All rights reserved by Aniket
+  Image Resizer (by AK) · All rights reserved by Aniket
 </footer>
 
 </div>
@@ -320,12 +358,15 @@ const clearBtn = $("clearBtn");
 const downloadBtn = $("downloadBtn");
 
 let selectedFiles = [];
+let referenceRatio = null;
 let currentOutput = null;
 let results = [];
 let originalPreviewUrl = null;
 let isProcessing = false;
+let prevUnit = "px";
 
-const MAX_DIMENSION = 20000;
+const CM_PER_INCH = 2.54;
+const MAX_DIMENSION_PX = 20000;
 const MAX_PROCESSING_PIXELS = 40000000;
 
 function setStatus(id, message, type = "") {
@@ -339,6 +380,41 @@ function formatBytes(bytes) {
   if (bytes < 1024) return bytes + " B";
   if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + " KB";
   return (bytes / (1024 * 1024)).toFixed(2) + " MB";
+}
+
+function pxToCm(px, dpi) {
+  return Number(((px * CM_PER_INCH) / dpi).toFixed(2));
+}
+
+function cmToPx(cm, dpi) {
+  return Math.max(1, Math.round((cm / CM_PER_INCH) * dpi));
+}
+
+function getDpi() {
+  const dpi = Number($("dpi").value);
+  if (!Number.isFinite(dpi) || dpi < 1 || dpi > 2400) {
+    throw new Error("DPI must be between 1 and 2400.");
+  }
+  return dpi;
+}
+
+function syncResizeState() {
+  const enabled = $("enableResize").checked;
+  $("resizePanel").classList.toggle("disabled", !enabled);
+  $("unit").disabled = !enabled;
+  $("width").disabled = !enabled;
+  $("height").disabled = !enabled;
+  $("lockRatio").disabled = !enabled;
+  processBtn.textContent = enabled ? "Resize & Compress Images" : "Compress / Process Images";
+}
+
+function syncUnitLabels() {
+  const unit = $("unit").value;
+  const isCm = unit === "cm";
+  $("widthLabel").textContent = isCm ? "Width (cm)" : "Width (px)";
+  $("heightLabel").textContent = isCm ? "Height (cm)" : "Height (px)";
+  $("width").step = isCm ? "0.1" : "1";
+  $("height").step = isCm ? "0.1" : "1";
 }
 
 function safeFilename(name) {
@@ -383,10 +459,17 @@ function clearAll() {
   if (isProcessing) return;
 
   selectedFiles = [];
+  referenceRatio = null;
   revokeResultUrls();
   clearPreview();
 
   fileInput.value = "";
+  $("enableResize").checked = false;
+  syncResizeState();
+  $("unit").value = "px";
+  prevUnit = "px";
+  syncUnitLabels();
+  $("dpi").value = 96;
   $("width").value = 1200;
   $("height").value = 1200;
   $("targetSize").value = "";
@@ -442,20 +525,64 @@ async function selectFiles(files) {
 
     if (originalPreviewUrl) URL.revokeObjectURL(originalPreviewUrl);
     originalPreviewUrl = url;
+    referenceRatio = img.naturalWidth / img.naturalHeight;
+
+    const dpi = Number($("dpi").value) || 96;
+    const isCm = $("unit").value === "cm";
 
     $("originalPreview").src = url;
     $("originalInfo").textContent =
-      images[0].name + " | " + img.naturalWidth + " × " +
-      img.naturalHeight + " | " + formatBytes(images[0].size);
+      images[0].name + " | " + img.naturalWidth + " × " + img.naturalHeight +
+      " px (" + pxToCm(img.naturalWidth, dpi) + " × " + pxToCm(img.naturalHeight, dpi) + " cm @ " + dpi + " DPI)" +
+      " | " + formatBytes(images[0].size);
 
-    $("width").value = img.naturalWidth;
-    $("height").value = img.naturalHeight;
+    $("width").value = isCm ? pxToCm(img.naturalWidth, dpi) : img.naturalWidth;
+    $("height").value = isCm ? pxToCm(img.naturalHeight, dpi) : img.naturalHeight;
     $("previewSection").classList.remove("hidden");
 
   } catch (error) {
     setStatus("fileStatus", error.message, "error");
   }
 }
+
+$("enableResize").addEventListener("change", syncResizeState);
+
+$("unit").addEventListener("change", () => {
+  const nextUnit = $("unit").value;
+  if (nextUnit === prevUnit) return;
+
+  const dpi = Number($("dpi").value) || 96;
+  const w = Number($("width").value);
+  const h = Number($("height").value);
+
+  if (Number.isFinite(w) && w > 0) {
+    $("width").value = nextUnit === "cm" ? pxToCm(w, dpi) : cmToPx(w, dpi);
+  }
+  if (Number.isFinite(h) && h > 0) {
+    $("height").value = nextUnit === "cm" ? pxToCm(h, dpi) : cmToPx(h, dpi);
+  }
+
+  prevUnit = nextUnit;
+  syncUnitLabels();
+});
+
+function syncAspectFrom(source) {
+  if (!$("lockRatio").checked || !referenceRatio) return;
+  const w = Number($("width").value);
+  const h = Number($("height").value);
+  const isCm = $("unit").value === "cm";
+
+  if (source === "width" && Number.isFinite(w) && w > 0) {
+    const nextH = w / referenceRatio;
+    $("height").value = isCm ? Number(nextH.toFixed(2)) : Math.max(1, Math.round(nextH));
+  } else if (source === "height" && Number.isFinite(h) && h > 0) {
+    const nextW = h * referenceRatio;
+    $("width").value = isCm ? Number(nextW.toFixed(2)) : Math.max(1, Math.round(nextW));
+  }
+}
+
+$("width").addEventListener("input", () => syncAspectFrom("width"));
+$("height").addEventListener("input", () => syncAspectFrom("height"));
 
 dropArea.addEventListener("click", () => fileInput.click());
 
@@ -484,19 +611,39 @@ $("quality").addEventListener("input", event => {
 
 document.querySelectorAll("[data-width]").forEach(button => {
   button.addEventListener("click", () => {
+    $("enableResize").checked = true;
+    syncResizeState();
+    const presetUnit = button.dataset.unit || "px";
+    const presetDpi = Number(button.dataset.dpi);
+    if (Number.isFinite(presetDpi) && presetDpi > 0) {
+      $("dpi").value = presetDpi;
+    }
+    $("unit").value = presetUnit;
+    prevUnit = presetUnit;
+    syncUnitLabels();
     $("width").value = button.dataset.width;
     $("height").value = button.dataset.height;
+    referenceRatio = Number(button.dataset.width) / Number(button.dataset.height);
   });
 });
 
-function getDimensions(img) {
-  let width = Number($("width").value);
-  let height = Number($("height").value);
+function getDimensions(img, dpi) {
+  if (!$("enableResize").checked) {
+    return { width: img.naturalWidth, height: img.naturalHeight };
+  }
 
-  if (!Number.isInteger(width) || !Number.isInteger(height) ||
-      width < 1 || height < 1 ||
-      width > MAX_DIMENSION || height > MAX_DIMENSION) {
-    throw new Error("Enter valid width and height between 1 and 20,000 pixels.");
+  let rawW = Number($("width").value);
+  let rawH = Number($("height").value);
+
+  if (!Number.isFinite(rawW) || !Number.isFinite(rawH) || rawW <= 0 || rawH <= 0) {
+    throw new Error("Enter valid positive width and height values.");
+  }
+
+  let width = $("unit").value === "cm" ? cmToPx(rawW, dpi) : Math.round(rawW);
+  let height = $("unit").value === "cm" ? cmToPx(rawH, dpi) : Math.round(rawH);
+
+  if (width < 1 || height < 1 || width > MAX_DIMENSION_PX || height > MAX_DIMENSION_PX) {
+    throw new Error("Resulting pixel dimensions must be between 1 and 20,000.");
   }
 
   if ($("lockRatio").checked) {
@@ -525,7 +672,6 @@ function createCanvas(img, width, height) {
   const ctx = canvas.getContext("2d", { alpha: true });
   if (!ctx) throw new Error("Canvas is not supported in this browser.");
 
-  // JPEG does not support transparency. Use white as the background.
   const format = $("format").value;
   if (format === "image/jpeg") {
     ctx.fillStyle = "#ffffff";
@@ -551,26 +697,56 @@ function canvasBlob(canvas, format, quality) {
   });
 }
 
-async function encodeImage(img, width, height, format, quality) {
+async function injectJpegDpi(blob, dpi) {
+  const buf = new Uint8Array(await blob.arrayBuffer());
+  if (buf.length < 20 || buf[0] !== 0xFF || buf[1] !== 0xD8) return blob;
+
+  const clampedDpi = Math.max(1, Math.min(65535, Math.round(dpi)));
+  const jfif = new Uint8Array([
+    0xFF, 0xE0, 0x00, 0x10,
+    0x4A, 0x46, 0x49, 0x46, 0x00,
+    0x01, 0x01,
+    0x01,
+    (clampedDpi >> 8) & 0xFF, clampedDpi & 0xFF,
+    (clampedDpi >> 8) & 0xFF, clampedDpi & 0xFF,
+    0x00, 0x00
+  ]);
+
+  let insertAt = 2;
+  if (buf[2] === 0xFF && buf[3] === 0xE0) {
+    const segLen = (buf[4] << 8) | buf[5];
+    insertAt = 2 + 2 + segLen;
+  }
+
+  const out = new Uint8Array(buf.length + jfif.length);
+  out.set(buf.subarray(0, 2), 0);
+  out.set(jfif, 2);
+  out.set(buf.subarray(insertAt), 2 + jfif.length);
+  return new Blob([out], { type: "image/jpeg" });
+}
+
+async function encodeImage(img, width, height, format, quality, dpi) {
   const canvas = createCanvas(img, width, height);
   try {
-    return await canvasBlob(canvas, format, quality);
+    let blob = await canvasBlob(canvas, format, quality);
+    if (format === "image/jpeg") {
+      blob = await injectJpegDpi(blob, dpi);
+    }
+    return blob;
   } finally {
     canvas.width = 0;
     canvas.height = 0;
   }
 }
 
-async function compressToTarget(img, startWidth, startHeight, format, targetBytes, quality) {
+async function compressToTarget(img, startWidth, startHeight, format, targetBytes, quality, dpi) {
   let width = startWidth;
   let height = startHeight;
   const autoReduce = $("autoReduce").checked;
 
-  // PNG encoding is lossless; quality settings do not meaningfully
-  // reduce PNG file size. Dimension reduction is the available fallback.
   for (let dimensionAttempt = 0; dimensionAttempt < 12; dimensionAttempt++) {
     if (format === "image/png") {
-      let blob = await encodeImage(img, width, height, format);
+      const blob = await encodeImage(img, width, height, format, undefined, dpi);
 
       if (blob.size <= targetBytes) {
         return { blob, width, height, reachedTarget: true };
@@ -589,16 +765,13 @@ async function compressToTarget(img, startWidth, startHeight, format, targetByte
     let low = 0.05;
     let high = quality;
     let bestBlob = null;
-    let bestQuality = low;
 
-    // Find the highest quality that meets the target.
     for (let attempt = 0; attempt < 8; attempt++) {
       const mid = (low + high) / 2;
-      const blob = await encodeImage(img, width, height, format, mid);
+      const blob = await encodeImage(img, width, height, format, mid, dpi);
 
       if (blob.size <= targetBytes) {
         bestBlob = blob;
-        bestQuality = mid;
         low = mid;
       } else {
         high = mid;
@@ -609,15 +782,10 @@ async function compressToTarget(img, startWidth, startHeight, format, targetByte
       return { blob: bestBlob, width, height, reachedTarget: true };
     }
 
-    const minimumBlob = await encodeImage(img, width, height, format, 0.05);
+    const minimumBlob = await encodeImage(img, width, height, format, 0.05, dpi);
 
     if (!autoReduce || (width === 1 && height === 1)) {
-      return {
-        blob: minimumBlob,
-        width,
-        height,
-        reachedTarget: false
-      };
+      return { blob: minimumBlob, width, height, reachedTarget: false };
     }
 
     const factor = Math.min(0.85, Math.sqrt(targetBytes / minimumBlob.size) * 0.90);
@@ -633,13 +801,8 @@ async function compressToTarget(img, startWidth, startHeight, format, targetByte
     }
   }
 
-  const fallback = await encodeImage(img, width, height, format, quality);
-  return {
-    blob: fallback,
-    width,
-    height,
-    reachedTarget: fallback.size <= targetBytes
-  };
+  const fallback = await encodeImage(img, width, height, format, quality, dpi);
+  return { blob: fallback, width, height, reachedTarget: fallback.size <= targetBytes };
 }
 
 async function processOne(file) {
@@ -647,32 +810,35 @@ async function processOne(file) {
   const img = loaded.img;
 
   try {
-    let { width, height } = getDimensions(img);
+    const dpi = getDpi();
+    const resized = $("enableResize").checked;
+    let { width, height } = getDimensions(img, dpi);
     const format = $("format").value;
     const quality = Number($("quality").value) / 100;
-    const targetKB = Number($("targetSize").value);
+    const targetRaw = $("targetSize").value.trim();
     let blob;
     let reachedTarget = true;
 
-    if ($("targetSize").value.trim() !== "") {
+    if (targetRaw !== "") {
+      const targetKB = Number(targetRaw);
       if (!Number.isFinite(targetKB) || targetKB <= 0) {
         throw new Error("Target size must be greater than 0 KB.");
       }
 
       const result = await compressToTarget(
-        img, width, height, format, targetKB * 1024, quality
+        img, width, height, format, targetKB * 1024, quality, dpi
       );
-
       blob = result.blob;
       width = result.width;
       height = result.height;
       reachedTarget = result.reachedTarget;
     } else {
-      blob = await encodeImage(img, width, height, format, quality);
+      blob = await encodeImage(img, width, height, format, quality, dpi);
     }
 
     const extension = outputExtension(format);
-    const filename = safeFilename(file.name) + "_resized." + extension;
+    const suffix = resized ? "_resized" : "_compressed";
+    const filename = safeFilename(file.name) + suffix + "." + extension;
     const url = URL.createObjectURL(blob);
 
     return {
@@ -681,6 +847,7 @@ async function processOne(file) {
       url,
       width,
       height,
+      dpi,
       originalSize: file.size,
       reachedTarget
     };
@@ -689,7 +856,16 @@ async function processOne(file) {
   }
 }
 
-function renderResult(result, index) {
+function formatResultMeta(result) {
+  return (
+    result.width + " × " + result.height + " px (" +
+    pxToCm(result.width, result.dpi) + " × " + pxToCm(result.height, result.dpi) + " cm @ " +
+    result.dpi + " DPI) | " + formatBytes(result.blob.size) +
+    (result.reachedTarget ? "" : " | Target size not reached")
+  );
+}
+
+function renderResult(result) {
   const item = document.createElement("div");
   item.className = "result";
 
@@ -705,28 +881,25 @@ function renderResult(result, index) {
 
   const details = document.createElement("small");
   details.textContent =
-    result.width + " × " + result.height +
-    " | " + formatBytes(result.blob.size) +
-    " | Original: " + formatBytes(result.originalSize) +
-    (result.reachedTarget ? "" : " | Target size not reached");
+    formatResultMeta(result) + " | Original: " + formatBytes(result.originalSize);
 
   const actions = document.createElement("div");
   actions.className = "result-actions";
 
   const download = document.createElement("button");
+  download.type = "button";
   download.className = "success small-btn";
   download.textContent = "⬇ Download";
   download.addEventListener("click", () => downloadResult(result));
 
   const preview = document.createElement("button");
+  preview.type = "button";
   preview.className = "secondary small-btn";
   preview.textContent = "Preview";
   preview.addEventListener("click", () => {
     currentOutput = result;
     $("outputPreview").src = result.url;
-    $("outputInfo").textContent =
-      result.width + " × " + result.height + " | " +
-      formatBytes(result.blob.size) + " | " + result.filename;
+    $("outputInfo").textContent = formatResultMeta(result) + " | " + result.filename;
     $("previewSection").classList.remove("hidden");
     $("downloadBtn").disabled = false;
     $("previewSection").scrollIntoView({ behavior: "smooth" });
@@ -745,10 +918,9 @@ function downloadResult(result) {
   }
 
   try {
-    // Use the existing object URL. Do not create and revoke another URL here.
     const link = document.createElement("a");
     link.href = result.url;
-    link.download = result.filename || "resized-image.jpg";
+    link.download = result.filename || "processed-image.jpg";
     link.style.display = "none";
 
     document.body.appendChild(link);
@@ -768,9 +940,7 @@ downloadBtn.addEventListener("click", () => {
 
 $("downloadAllBtn").addEventListener("click", () => {
   if (!results.length) return;
-
   results.forEach((result, index) => {
-    // Small delay helps browsers handle multiple downloads.
     setTimeout(() => downloadResult(result), index * 350);
   });
 });
@@ -789,6 +959,7 @@ processBtn.addEventListener("click", async () => {
 
   let completed = 0;
   let failed = 0;
+  const errors = [];
 
   try {
     for (let i = 0; i < selectedFiles.length; i++) {
@@ -807,19 +978,16 @@ processBtn.addEventListener("click", async () => {
         if (!currentOutput) {
           currentOutput = result;
           $("outputPreview").src = result.url;
-          $("outputInfo").textContent =
-            result.width + " × " + result.height + " | " +
-            formatBytes(result.blob.size) + " | " + result.filename +
-            (result.reachedTarget ? "" : " | Target size not reached");
+          $("outputInfo").textContent = formatResultMeta(result) + " | " + result.filename;
         }
 
-        renderResult(result, results.length - 1);
+        renderResult(result);
         $("resultsSection").classList.remove("hidden");
         $("previewSection").classList.remove("hidden");
         updateButtons();
-
       } catch (error) {
         failed++;
+        errors.push(file.name + ": " + error.message);
         console.error("Failed to process " + file.name, error);
       }
     }
@@ -828,13 +996,16 @@ processBtn.addEventListener("click", async () => {
       setStatus(
         "processStatus",
         "Completed: " + completed + " image(s). Failed: " + failed +
-        ". Check each result for its final size.",
+        (errors.length ? " (" + errors.join("; ") + ")" : ""),
         failed ? "error" : "ok"
       );
     } else {
-      setStatus("processStatus", "No images could be processed. Check the selected files and settings.", "error");
+      setStatus(
+        "processStatus",
+        "No images could be processed. " + (errors.join("; ") || "Check selected files and settings."),
+        "error"
+      );
     }
-
   } catch (error) {
     console.error(error);
     setStatus("processStatus", error.message || "An unexpected error occurred.", "error");
@@ -853,6 +1024,8 @@ window.addEventListener("beforeunload", () => {
   });
 });
 
+syncResizeState();
+syncUnitLabels();
 updateButtons();
 </script>
 </body>
