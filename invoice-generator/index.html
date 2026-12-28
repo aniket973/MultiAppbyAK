@@ -62,6 +62,11 @@
       top: 1.5rem;
     }
 
+    .gst-pill {
+      font-size: 0.75rem;
+      padding: 0.2rem 0.6rem;
+    }
+
     @media (max-width: 991.98px) {
       .sticky-preview {
         position: static;
@@ -94,6 +99,14 @@
         border: none !important;
         box-shadow: none !important;
         padding: 0 !important;
+      }
+
+      tr,
+      .totals-block,
+      .payment-block,
+      .invoice-preview footer {
+        break-inside: avoid;
+        page-break-inside: avoid;
       }
     }
   </style>
@@ -130,7 +143,13 @@ City, State 400001</textarea>
           <input class="form-control mb-3" id="companyPhone" type="tel" value="9876543210">
 
           <label class="small-label mb-1" for="socialHandle">Social / Instagram handle</label>
-          <input class="form-control mb-2" id="socialHandle" value="@yourstudiohandle">
+          <input class="form-control mb-3" id="socialHandle" value="@yourstudiohandle">
+
+          <label class="small-label mb-1" for="upiId">UPI ID (optional)</label>
+          <input class="form-control mb-3" id="upiId" placeholder="e.g. yourname@upi">
+
+          <label class="small-label mb-1" for="paymentNotes">Payment terms / notes</label>
+          <textarea class="form-control mb-2" id="paymentNotes" rows="2" placeholder="e.g. Payment due within 7 days."></textarea>
         </div>
 
         <div class="row g-2 mt-1">
@@ -151,8 +170,8 @@ City, State 400001</textarea>
         <input class="form-control mb-3" id="clientName" placeholder="e.g. Alex Morgan">
 
         <label class="small-label mb-1" for="clientPhone">Customer WhatsApp number</label>
-        <input class="form-control" id="clientPhone" type="tel" placeholder="e.g. 919876543210">
-        <div class="form-text">Include country code for direct WhatsApp sharing. Leave blank to choose a contact manually.</div>
+        <input class="form-control" id="clientPhone" type="tel" placeholder="e.g. 9876543210 or 919876543210">
+        <div class="form-text">10-digit numbers automatically use +91. Leave blank to choose a contact manually.</div>
       </div>
 
       <div class="card rounded-4 p-3 p-sm-4 mb-3">
@@ -168,11 +187,28 @@ City, State 400001</textarea>
           <div class="col-6">
             <label class="small-label mb-1" for="discountAmt">Discount (₹)</label>
             <input class="form-control" id="discountAmt" type="number" min="0" step="0.01" value="0">
+            <div class="small text-warning mt-1" id="discountWarning" hidden>
+              <i class="bi bi-exclamation-triangle me-1"></i>Capped at subtotal.
+            </div>
           </div>
           <div class="col-6">
-            <label class="small-label mb-1" for="taxRate">Tax (%)</label>
+            <label class="small-label mb-1" for="taxRate">GST / Tax (%)</label>
             <input class="form-control" id="taxRate" type="number" min="0" max="100" step="0.1" value="0">
           </div>
+        </div>
+
+        <div class="d-flex flex-wrap gap-1 mt-2 align-items-center">
+          <span class="small text-secondary me-1">Quick GST:</span>
+          <button type="button" class="btn btn-outline-secondary rounded-pill gst-pill" data-tax="0">0%</button>
+          <button type="button" class="btn btn-outline-secondary rounded-pill gst-pill" data-tax="5">5%</button>
+          <button type="button" class="btn btn-outline-secondary rounded-pill gst-pill" data-tax="12">12%</button>
+          <button type="button" class="btn btn-outline-secondary rounded-pill gst-pill" data-tax="18">18%</button>
+          <button type="button" class="btn btn-outline-secondary rounded-pill gst-pill" data-tax="28">28%</button>
+        </div>
+
+        <div class="form-check form-switch mt-2">
+          <input class="form-check-input" type="checkbox" id="splitGst">
+          <label class="form-check-label small text-secondary" for="splitGst">Split tax as CGST / SGST (50/50)</label>
         </div>
       </div>
 
@@ -184,7 +220,7 @@ City, State 400001</textarea>
           <i class="bi bi-whatsapp me-2"></i>Send to WhatsApp
         </button>
         <button class="btn btn-outline-secondary rounded-pill" id="clearButton" type="button">
-          <i class="bi bi-arrow-counterclockwise me-1"></i>Reset invoice items
+          <i class="bi bi-arrow-counterclockwise me-1"></i>Reset invoice
         </button>
       </div>
       <p class="small text-secondary text-center mt-3 mb-0">
@@ -236,7 +272,7 @@ City, State 400001</p>
             </table>
           </div>
 
-          <div class="row justify-content-end border-top pt-3">
+          <div class="row justify-content-end border-top pt-3 totals-block">
             <div class="col-10 col-sm-7 col-md-6">
               <div class="d-flex justify-content-between small text-secondary mb-1">
                 <span>Subtotal</span>
@@ -246,15 +282,33 @@ City, State 400001</p>
                 <span>Discount</span>
                 <span id="discountAmount">-₹0.00</span>
               </div>
-              <div class="d-flex justify-content-between small text-secondary mb-2" id="taxRow" hidden>
+              <div class="d-flex justify-content-between small text-secondary mb-1" id="taxRow" hidden>
                 <span>Tax (<span id="taxPercentLabel">0</span>%)</span>
                 <span id="taxAmount">₹0.00</span>
+              </div>
+              <div id="splitGstRows" hidden>
+                <div class="d-flex justify-content-between small text-secondary mb-1">
+                  <span>CGST (<span id="cgstRateLabel">0</span>%)</span>
+                  <span id="cgstAmount">₹0.00</span>
+                </div>
+                <div class="d-flex justify-content-between small text-secondary mb-2">
+                  <span>SGST (<span id="sgstRateLabel">0</span>%)</span>
+                  <span id="sgstAmount">₹0.00</span>
+                </div>
               </div>
               <div class="d-flex justify-content-between align-items-center pt-2 border-top">
                 <strong class="text-dark">Grand Total</strong>
                 <strong class="brand-text fs-5" id="grandTotal">₹0.00</strong>
               </div>
             </div>
+          </div>
+
+          <div id="paymentInfoBlock" class="rounded-3 border bg-light p-3 mt-4 payment-block" hidden>
+            <div class="small-label mb-1">Payment Details</div>
+            <div class="small text-dark mb-1" id="pUpiRow" hidden>
+              UPI ID: <strong id="pUpiId"></strong>
+            </div>
+            <div class="small text-secondary mb-0" id="pNotes" style="white-space:pre-line" hidden></div>
           </div>
 
           <footer class="mt-5 pt-3 border-top text-center text-secondary small">
@@ -269,14 +323,14 @@ City, State 400001</p>
 <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
 <script>
 $(function () {
-  const STORAGE_KEY = "quickInvoiceGeneratorState_v1";
+  const STORAGE_KEY = "quickInvoiceGeneratorState_v2";
 
   const defaultItems = [
     { desc: "Consultation & Design Service", qty: 1, price: 1500 },
     { desc: "Standard Package Item", qty: 1, price: 850 }
   ];
 
-  let items = [...defaultItems];
+  let items = defaultItems.map((d) => ({ ...d }));
 
   function formatINR(num) {
     const safe = Number.isFinite(num) ? num : 0;
@@ -290,18 +344,27 @@ $(function () {
     return $("<div>").text(text || "").html();
   }
 
+  function normalizeWhatsAppPhone(raw) {
+    const digits = (raw || "").replace(/\D/g, "");
+    if (digits.length === 10) return "91" + digits;
+    return digits;
+  }
+
   function saveState() {
     const state = {
       company: $("#company").val(),
       address: $("#address").val(),
       companyPhone: $("#companyPhone").val(),
       socialHandle: $("#socialHandle").val(),
+      upiId: $("#upiId").val(),
+      paymentNotes: $("#paymentNotes").val(),
       invoiceNo: $("#invoiceNo").val(),
       invoiceDate: $("#invoiceDate").val(),
       clientName: $("#clientName").val(),
       clientPhone: $("#clientPhone").val(),
       discountAmt: $("#discountAmt").val(),
       taxRate: $("#taxRate").val(),
+      splitGst: $("#splitGst").prop("checked"),
       items: items
     };
     try {
@@ -316,19 +379,22 @@ $(function () {
     $("#invoiceDate").val(today);
 
     try {
-      const raw = localStorage.getItem(STORAGE_KEY);
+      const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem("quickInvoiceGeneratorState_v1");
       if (!raw) return;
       const saved = JSON.parse(raw);
       if (saved.company !== undefined) $("#company").val(saved.company);
       if (saved.address !== undefined) $("#address").val(saved.address);
       if (saved.companyPhone !== undefined) $("#companyPhone").val(saved.companyPhone);
       if (saved.socialHandle !== undefined) $("#socialHandle").val(saved.socialHandle);
+      if (saved.upiId !== undefined) $("#upiId").val(saved.upiId);
+      if (saved.paymentNotes !== undefined) $("#paymentNotes").val(saved.paymentNotes);
       if (saved.invoiceNo !== undefined) $("#invoiceNo").val(saved.invoiceNo);
       if (saved.invoiceDate) $("#invoiceDate").val(saved.invoiceDate);
       if (saved.clientName !== undefined) $("#clientName").val(saved.clientName);
       if (saved.clientPhone !== undefined) $("#clientPhone").val(saved.clientPhone);
       if (saved.discountAmt !== undefined) $("#discountAmt").val(saved.discountAmt);
       if (saved.taxRate !== undefined) $("#taxRate").val(saved.taxRate);
+      if (saved.splitGst !== undefined) $("#splitGst").prop("checked", Boolean(saved.splitGst));
       if (Array.isArray(saved.items) && saved.items.length > 0) {
         items = saved.items;
       }
@@ -371,6 +437,8 @@ $(function () {
     const address = $("#address").val() || "";
     const companyPhone = ($("#companyPhone").val() || "").trim();
     const social = ($("#socialHandle").val() || "").trim();
+    const upiId = ($("#upiId").val() || "").trim();
+    const paymentNotes = ($("#paymentNotes").val() || "").trim();
     const invoiceNo = ($("#invoiceNo").val() || "INV-001").trim();
     const dateVal = $("#invoiceDate").val();
     const clientName = ($("#clientName").val() || "").trim();
@@ -413,30 +481,65 @@ $(function () {
       `);
     });
 
-    const discount = Math.max(0, parseFloat($("#discountAmt").val()) || 0);
+    const rawDiscount = Math.max(0, parseFloat($("#discountAmt").val()) || 0);
+    const discountCapped = rawDiscount > subtotal;
+    const effectiveDiscount = Math.min(rawDiscount, subtotal);
     const taxRate = Math.max(0, parseFloat($("#taxRate").val()) || 0);
-    const afterDiscount = Math.max(0, subtotal - discount);
+    const splitGst = $("#splitGst").prop("checked");
+    const afterDiscount = Math.max(0, subtotal - effectiveDiscount);
     const taxAmount = (afterDiscount * taxRate) / 100;
     const grandTotal = afterDiscount + taxAmount;
 
+    $("#discountWarning").prop("hidden", !discountCapped);
     $("#subtotalAmount").text(formatINR(subtotal));
 
-    if (discount > 0) {
+    if (effectiveDiscount > 0) {
       $("#discountRow").prop("hidden", false);
-      $("#discountAmount").text("-" + formatINR(discount));
+      $("#discountAmount").text("-" + formatINR(effectiveDiscount));
     } else {
       $("#discountRow").prop("hidden", true);
     }
 
     if (taxRate > 0) {
-      $("#taxRow").prop("hidden", false);
-      $("#taxPercentLabel").text(taxRate);
-      $("#taxAmount").text(formatINR(taxAmount));
+      if (splitGst) {
+        const halfRate = Number((taxRate / 2).toFixed(2));
+        const halfTax = taxAmount / 2;
+        $("#taxRow").prop("hidden", true);
+        $("#splitGstRows").prop("hidden", false);
+        $("#cgstRateLabel").text(halfRate);
+        $("#sgstRateLabel").text(halfRate);
+        $("#cgstAmount").text(formatINR(halfTax));
+        $("#sgstAmount").text(formatINR(halfTax));
+      } else {
+        $("#splitGstRows").prop("hidden", true);
+        $("#taxRow").prop("hidden", false);
+        $("#taxPercentLabel").text(taxRate);
+        $("#taxAmount").text(formatINR(taxAmount));
+      }
     } else {
       $("#taxRow").prop("hidden", true);
+      $("#splitGstRows").prop("hidden", true);
     }
 
     $("#grandTotal").text(formatINR(grandTotal));
+
+    if (upiId || paymentNotes) {
+      $("#paymentInfoBlock").prop("hidden", false);
+      if (upiId) {
+        $("#pUpiRow").prop("hidden", false);
+        $("#pUpiId").text(upiId);
+      } else {
+        $("#pUpiRow").prop("hidden", true);
+      }
+      if (paymentNotes) {
+        $("#pNotes").prop("hidden", false).text(paymentNotes);
+      } else {
+        $("#pNotes").prop("hidden", true);
+      }
+    } else {
+      $("#paymentInfoBlock").prop("hidden", true);
+    }
+
     saveState();
   }
 
@@ -454,6 +557,11 @@ $(function () {
   $("#addItem").on("click", function () {
     items.push({ desc: "", qty: 1, price: 0 });
     renderItemsEditor();
+    renderPreview();
+  });
+
+  $(".gst-pill").on("click", function () {
+    $("#taxRate").val($(this).data("tax"));
     renderPreview();
   });
 
@@ -490,7 +598,12 @@ $(function () {
     const invoiceNo = ($("#invoiceNo").val() || "").trim();
     const dateVal = ($("#invoiceDate").val() || "").trim();
     const clientName = ($("#clientName").val() || "").trim();
-    const rawPhone = ($("#clientPhone").val() || "").replace(/\D/g, "");
+    const upiId = ($("#upiId").val() || "").trim();
+    const rawPhone = normalizeWhatsAppPhone($("#clientPhone").val());
+    const subtotalText = $("#subtotalAmount").text();
+    const discountVisible = !$("#discountRow").prop("hidden");
+    const discountText = $("#discountAmount").text();
+    const taxRate = Math.max(0, parseFloat($("#taxRate").val()) || 0);
     const grandTotalText = $("#grandTotal").text();
 
     const lines = [
@@ -505,9 +618,13 @@ $(function () {
         return `• ${name} — ${qty} × ${formatINR(price)} = *${formatINR(qty * price)}*`;
       }),
       "",
+      `Subtotal: ${subtotalText}`,
+      discountVisible ? `Discount: ${discountText}` : null,
+      taxRate > 0 ? `Tax (${taxRate}%): ${$("#taxRow").prop("hidden") ? $("#cgstAmount").text() + " CGST + " + $("#sgstAmount").text() + " SGST" : $("#taxAmount").text()}` : null,
       `*Grand Total: ${grandTotalText}*`,
+      upiId ? `\nUPI ID: ${upiId}` : null,
       "Thank you for your business!"
-    ].filter(Boolean);
+    ].filter((l) => l !== null);
 
     const encodedText = encodeURIComponent(lines.join("\n"));
     const url = rawPhone
@@ -521,6 +638,7 @@ $(function () {
     items = defaultItems.map((d) => ({ ...d }));
     $("#discountAmt").val(0);
     $("#taxRate").val(0);
+    $("#splitGst").prop("checked", false);
     $("#clientName").val("");
     $("#clientPhone").val("");
     renderItemsEditor();
