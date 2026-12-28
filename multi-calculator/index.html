@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#4f46e5">
-  <title>Multi-Tool Calculator — Standard, Scientific, Age, Time &amp; Finance</title>
+  <title>Multi-Tool Calculator</title>
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
   <style>
@@ -51,6 +51,7 @@
       justify-content: center;
       gap: 0.45rem;
       margin-bottom: 1.5rem;
+      position: relative;
     }
 
     .tab-btn {
@@ -63,6 +64,9 @@
       padding: 0.5rem 0.9rem;
       cursor: pointer;
       transition: all 0.16s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
     }
 
     .tab-btn:hover {
@@ -76,6 +80,55 @@
       border-color: var(--primary);
       color: #ffffff;
       box-shadow: 0 6px 14px -4px rgba(79, 70, 229, 0.45);
+    }
+
+    .more-wrap {
+      position: relative;
+    }
+
+    .more-menu {
+      display: none;
+      position: absolute;
+      top: calc(100% + 0.45rem);
+      right: 0;
+      min-width: 215px;
+      background: #ffffff;
+      border: 1px solid var(--card-border);
+      border-radius: 0.95rem;
+      padding: 0.35rem;
+      box-shadow: 0 16px 32px -10px rgba(15, 23, 42, 0.18);
+      z-index: 30;
+    }
+
+    .more-menu.open {
+      display: block;
+      animation: fadeIn 0.14s ease;
+    }
+
+    .more-item {
+      width: 100%;
+      border: 0;
+      background: transparent;
+      color: #334155;
+      font-weight: 600;
+      font-size: 0.88rem;
+      padding: 0.55rem 0.75rem;
+      border-radius: 0.65rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      text-align: left;
+      cursor: pointer;
+    }
+
+    .more-item:hover {
+      background: #f1f5f9;
+      color: var(--primary);
+    }
+
+    .more-item.active {
+      background: var(--primary-soft);
+      color: var(--primary);
     }
 
     .calc-pane {
@@ -223,43 +276,61 @@
       <i class="bi bi-calculator"></i>
     </div>
     <h1 class="h3 fw-bold text-dark mb-1">Multi-Tool Calculator</h1>
-    <p class="text-secondary small mb-0">Standard &middot; Scientific &middot; Age &middot; Time &middot; Split Bill &middot; Mileage &middot; Discount &middot; GST &middot; EMI</p>
+    <p class="text-secondary small mb-0">Core tools up front &middot; More calculators inside the dropdown &middot; Keyboard supported</p>
   </header>
 
   <div class="row justify-content-center">
-    <div class="col-12 col-xl-9 col-lg-10">
-      <div class="tab-bar" role="tablist">
-        <button class="tab-btn active" data-target="#pane-std" type="button">
-          <i class="bi bi-plus-slash-minus me-1"></i>Standard
+    <div class="col-12 col-xl-10">
+      <div class="tab-bar" role="tablist" aria-label="Calculator tools">
+        <button class="tab-btn active" role="tab" aria-selected="true" aria-controls="pane-std" data-target="#pane-std" type="button">
+          <i class="bi bi-plus-slash-minus"></i>Standard
         </button>
-        <button class="tab-btn" data-target="#pane-sci" type="button">
-          <i class="bi bi-braces me-1"></i>Scientific
+        <button class="tab-btn" role="tab" aria-selected="false" aria-controls="pane-sci" data-target="#pane-sci" type="button">
+          <i class="bi bi-braces"></i>Scientific
         </button>
-        <button class="tab-btn" data-target="#pane-age" type="button">
-          <i class="bi bi-calendar-heart me-1"></i>Age
+        <button class="tab-btn" role="tab" aria-selected="false" aria-controls="pane-age" data-target="#pane-age" type="button">
+          <i class="bi bi-calendar-heart"></i>Age
         </button>
-        <button class="tab-btn" data-target="#pane-time" type="button">
-          <i class="bi bi-clock-history me-1"></i>Time
+        <button class="tab-btn" role="tab" aria-selected="false" aria-controls="pane-time" data-target="#pane-time" type="button">
+          <i class="bi bi-clock-history"></i>Time
         </button>
-        <button class="tab-btn" data-target="#pane-split" type="button">
-          <i class="bi bi-receipt me-1"></i>Split Bill
+        <button class="tab-btn" role="tab" aria-selected="false" aria-controls="pane-emi" data-target="#pane-emi" type="button">
+          <i class="bi bi-bank"></i>EMI
         </button>
-        <button class="tab-btn" data-target="#pane-mileage" type="button">
-          <i class="bi bi-fuel-pump me-1"></i>Mileage
-        </button>
-        <button class="tab-btn" data-target="#pane-discount" type="button">
-          <i class="bi bi-percent me-1"></i>Discount
-        </button>
-        <button class="tab-btn" data-target="#pane-gst" type="button">
-          <i class="bi bi-cash-coin me-1"></i>GST
-        </button>
-        <button class="tab-btn" data-target="#pane-emi" type="button">
-          <i class="bi bi-bank me-1"></i>EMI
-        </button>
+
+        <div class="more-wrap" id="moreWrap">
+          <button class="tab-btn" id="moreBtn" type="button" aria-expanded="false" aria-controls="moreMenu">
+            <span id="moreLabel">More tools</span>
+            <i class="bi bi-caret-down-fill" style="font-size:0.75rem"></i>
+          </button>
+          <div class="more-menu" id="moreMenu" role="menu">
+            <button class="more-item" role="menuitem" data-target="#pane-split" data-label="Split Bill" type="button">
+              <i class="bi bi-receipt"></i>Split Bill
+            </button>
+            <button class="more-item" role="menuitem" data-target="#pane-mileage" data-label="Mileage" type="button">
+              <i class="bi bi-fuel-pump"></i>Mileage
+            </button>
+            <button class="more-item" role="menuitem" data-target="#pane-discount" data-label="Discount" type="button">
+              <i class="bi bi-percent"></i>Discount
+            </button>
+            <button class="more-item" role="menuitem" data-target="#pane-gst" data-label="GST" type="button">
+              <i class="bi bi-cash-coin"></i>GST
+            </button>
+            <button class="more-item" role="menuitem" data-target="#pane-bmi" data-label="BMI" type="button">
+              <i class="bi bi-heart-pulse"></i>BMI
+            </button>
+            <button class="more-item" role="menuitem" data-target="#pane-convert" data-label="Converter" type="button">
+              <i class="bi bi-arrow-left-right"></i>Converter
+            </button>
+            <button class="more-item" role="menuitem" data-target="#pane-pct" data-label="Percent" type="button">
+              <i class="bi bi-graph-up-arrow"></i>Percent
+            </button>
+          </div>
+        </div>
       </div>
 
-      <!-- 1. STANDARD CALCULATOR -->
-      <div class="calc-pane active" id="pane-std">
+      <!-- 1. STANDARD -->
+      <div class="calc-pane active" id="pane-std" role="tabpanel">
         <div class="row g-4">
           <div class="col-md-7">
             <div class="calc-card p-3 p-sm-4">
@@ -267,28 +338,23 @@
                 <div class="expr-line" id="stdExpr"></div>
                 <div class="result-line" id="stdDisplay">0</div>
               </div>
-
               <div class="row g-2">
                 <div class="col-3"><button type="button" class="btn calc-btn btn-op w-100" data-action="clear">AC</button></div>
                 <div class="col-3"><button type="button" class="btn calc-btn btn-op w-100" data-action="backspace"><i class="bi bi-backspace"></i></button></div>
                 <div class="col-3"><button type="button" class="btn calc-btn btn-op w-100" data-val="%">%</button></div>
                 <div class="col-3"><button type="button" class="btn calc-btn btn-op w-100" data-val="/">&divide;</button></div>
-
                 <div class="col-3"><button type="button" class="btn calc-btn btn-num w-100" data-val="7">7</button></div>
                 <div class="col-3"><button type="button" class="btn calc-btn btn-num w-100" data-val="8">8</button></div>
                 <div class="col-3"><button type="button" class="btn calc-btn btn-num w-100" data-val="9">9</button></div>
                 <div class="col-3"><button type="button" class="btn calc-btn btn-op w-100" data-val="*">&times;</button></div>
-
                 <div class="col-3"><button type="button" class="btn calc-btn btn-num w-100" data-val="4">4</button></div>
                 <div class="col-3"><button type="button" class="btn calc-btn btn-num w-100" data-val="5">5</button></div>
                 <div class="col-3"><button type="button" class="btn calc-btn btn-num w-100" data-val="6">6</button></div>
                 <div class="col-3"><button type="button" class="btn calc-btn btn-op w-100" data-val="-">&minus;</button></div>
-
                 <div class="col-3"><button type="button" class="btn calc-btn btn-num w-100" data-val="1">1</button></div>
                 <div class="col-3"><button type="button" class="btn calc-btn btn-num w-100" data-val="2">2</button></div>
                 <div class="col-3"><button type="button" class="btn calc-btn btn-num w-100" data-val="3">3</button></div>
                 <div class="col-3"><button type="button" class="btn calc-btn btn-op w-100" data-val="+">+</button></div>
-
                 <div class="col-3"><button type="button" class="btn calc-btn btn-num w-100" data-action="sign">+/-</button></div>
                 <div class="col-3"><button type="button" class="btn calc-btn btn-num w-100" data-val="0">0</button></div>
                 <div class="col-3"><button type="button" class="btn calc-btn btn-num w-100" data-val=".">.</button></div>
@@ -296,7 +362,6 @@
               </div>
             </div>
           </div>
-
           <div class="col-md-5">
             <div class="calc-card p-3 p-sm-4 h-100 d-flex flex-column">
               <div class="d-flex justify-content-between align-items-center mb-2 pb-2 border-bottom">
@@ -311,8 +376,8 @@
         </div>
       </div>
 
-      <!-- 2. SCIENTIFIC CALCULATOR -->
-      <div class="calc-pane" id="pane-sci">
+      <!-- 2. SCIENTIFIC -->
+      <div class="calc-pane" id="pane-sci" role="tabpanel">
         <div class="calc-card p-3 p-sm-4">
           <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
             <div class="btn-group btn-group-sm" role="group">
@@ -323,12 +388,10 @@
             </div>
             <span class="badge rounded-pill text-bg-light border text-secondary" id="memBadge">Memory: 0</span>
           </div>
-
           <div class="display-screen mb-3 text-end">
             <div class="expr-line" id="sciExpr"></div>
             <div class="result-line" id="sciDisplay">0</div>
           </div>
-
           <div class="row g-2 mb-2">
             <div class="col-3 col-sm-2"><button type="button" class="btn btn-sci w-100" data-mem="mc">MC</button></div>
             <div class="col-3 col-sm-2"><button type="button" class="btn btn-sci w-100" data-mem="mr">MR</button></div>
@@ -337,7 +400,6 @@
             <div class="col-6 col-sm-2"><button type="button" class="btn btn-sci w-100" data-sci="sin">sin</button></div>
             <div class="col-6 col-sm-2"><button type="button" class="btn btn-sci w-100" data-sci="cos">cos</button></div>
           </div>
-
           <div class="row g-2 mb-2">
             <div class="col-3 col-sm-2"><button type="button" class="btn btn-sci w-100" data-sci="tan">tan</button></div>
             <div class="col-3 col-sm-2"><button type="button" class="btn btn-sci w-100" data-sci="sqrt">&radic;x</button></div>
@@ -346,33 +408,27 @@
             <div class="col-6 col-sm-2"><button type="button" class="btn btn-sci w-100" data-sci="log">log</button></div>
             <div class="col-6 col-sm-2"><button type="button" class="btn btn-sci w-100" data-sci="ln">ln</button></div>
           </div>
-
           <div class="row g-2">
             <div class="col-3"><button type="button" class="btn calc-btn btn-op w-100" data-sval="(">(</button></div>
             <div class="col-3"><button type="button" class="btn calc-btn btn-op w-100" data-sval=")">)</button></div>
             <div class="col-3"><button type="button" class="btn calc-btn btn-op w-100" data-sval="^">x&#7512;</button></div>
             <div class="col-3"><button type="button" class="btn calc-btn btn-op w-100" data-saction="clear">AC</button></div>
-
             <div class="col-3"><button type="button" class="btn calc-btn btn-num w-100" data-sval="7">7</button></div>
             <div class="col-3"><button type="button" class="btn calc-btn btn-num w-100" data-sval="8">8</button></div>
             <div class="col-3"><button type="button" class="btn calc-btn btn-num w-100" data-sval="9">9</button></div>
             <div class="col-3"><button type="button" class="btn calc-btn btn-op w-100" data-sval="/">&divide;</button></div>
-
             <div class="col-3"><button type="button" class="btn calc-btn btn-num w-100" data-sval="4">4</button></div>
             <div class="col-3"><button type="button" class="btn calc-btn btn-num w-100" data-sval="5">5</button></div>
             <div class="col-3"><button type="button" class="btn calc-btn btn-num w-100" data-sval="6">6</button></div>
             <div class="col-3"><button type="button" class="btn calc-btn btn-op w-100" data-sval="*">&times;</button></div>
-
             <div class="col-3"><button type="button" class="btn calc-btn btn-num w-100" data-sval="1">1</button></div>
             <div class="col-3"><button type="button" class="btn calc-btn btn-num w-100" data-sval="2">2</button></div>
             <div class="col-3"><button type="button" class="btn calc-btn btn-num w-100" data-sval="3">3</button></div>
             <div class="col-3"><button type="button" class="btn calc-btn btn-op w-100" data-sval="-">&minus;</button></div>
-
             <div class="col-3"><button type="button" class="btn calc-btn btn-sci w-100" data-sval="π">&pi;</button></div>
             <div class="col-3"><button type="button" class="btn calc-btn btn-num w-100" data-sval="0">0</button></div>
             <div class="col-3"><button type="button" class="btn calc-btn btn-num w-100" data-sval=".">.</button></div>
             <div class="col-3"><button type="button" class="btn calc-btn btn-op w-100" data-sval="+">+</button></div>
-
             <div class="col-6"><button type="button" class="btn calc-btn btn-sci w-100" data-sval="e">e</button></div>
             <div class="col-3"><button type="button" class="btn calc-btn btn-op w-100" data-saction="back"><i class="bi bi-backspace"></i></button></div>
             <div class="col-3"><button type="button" class="btn calc-btn btn-eq w-100" data-saction="eval">=</button></div>
@@ -380,89 +436,39 @@
         </div>
       </div>
 
-      <!-- 3. AGE CALCULATOR -->
-      <div class="calc-pane" id="pane-age">
+      <!-- 3. AGE -->
+      <div class="calc-pane" id="pane-age" role="tabpanel">
         <div class="calc-card p-3 p-sm-4">
           <h2 class="h6 fw-bold mb-3">Age &amp; Milestone Calculator</h2>
           <div class="row g-3 mb-4">
-            <div class="col-sm-6">
-              <label class="form-label small fw-semibold" for="birthDate">Date of Birth</label>
-              <input type="date" class="form-control" id="birthDate">
-            </div>
-            <div class="col-sm-6">
-              <label class="form-label small fw-semibold" for="targetDate">Age at Date</label>
-              <input type="date" class="form-control" id="targetDate">
-            </div>
+            <div class="col-sm-6"><label class="form-label small fw-semibold" for="birthDate">Date of Birth</label><input type="date" class="form-control" id="birthDate"></div>
+            <div class="col-sm-6"><label class="form-label small fw-semibold" for="targetDate">Age at Date</label><input type="date" class="form-control" id="targetDate"></div>
           </div>
-
           <div class="row g-3 mb-3">
-            <div class="col-4">
-              <div class="stat-box highlight">
-                <div class="stat-val" id="ageYears">0</div>
-                <div class="stat-lbl">Years</div>
-              </div>
-            </div>
-            <div class="col-4">
-              <div class="stat-box">
-                <div class="stat-val" id="ageMonths">0</div>
-                <div class="stat-lbl">Months</div>
-              </div>
-            </div>
-            <div class="col-4">
-              <div class="stat-box">
-                <div class="stat-val" id="ageDays">0</div>
-                <div class="stat-lbl">Days</div>
-              </div>
-            </div>
+            <div class="col-4"><div class="stat-box highlight"><div class="stat-val" id="ageYears">0</div><div class="stat-lbl">Years</div></div></div>
+            <div class="col-4"><div class="stat-box"><div class="stat-val" id="ageMonths">0</div><div class="stat-lbl">Months</div></div></div>
+            <div class="col-4"><div class="stat-box"><div class="stat-val" id="ageDays">0</div><div class="stat-lbl">Days</div></div></div>
           </div>
-
           <div class="row g-3">
-            <div class="col-sm-4">
-              <div class="stat-box">
-                <div class="stat-val fs-5" id="totalDaysLived">0</div>
-                <div class="stat-lbl">Total Days</div>
-              </div>
-            </div>
-            <div class="col-sm-4">
-              <div class="stat-box">
-                <div class="stat-val fs-5" id="nextBirthdayDays">&mdash;</div>
-                <div class="stat-lbl">Next Birthday</div>
-              </div>
-            </div>
-            <div class="col-sm-4">
-              <div class="stat-box">
-                <div class="stat-val fs-5" id="zodiacSign">&mdash;</div>
-                <div class="stat-lbl">Zodiac Sign</div>
-              </div>
-            </div>
+            <div class="col-sm-4"><div class="stat-box"><div class="stat-val fs-5" id="totalDaysLived">0</div><div class="stat-lbl">Total Days</div></div></div>
+            <div class="col-sm-4"><div class="stat-box"><div class="stat-val fs-5" id="nextBirthdayDays">&mdash;</div><div class="stat-lbl">Next Birthday</div></div></div>
+            <div class="col-sm-4"><div class="stat-box"><div class="stat-val fs-5" id="zodiacSign">&mdash;</div><div class="stat-lbl">Zodiac Sign</div></div></div>
           </div>
         </div>
       </div>
 
-      <!-- 4. TIME CALCULATOR -->
-      <div class="calc-pane" id="pane-time">
+      <!-- 4. TIME -->
+      <div class="calc-pane" id="pane-time" role="tabpanel">
         <div class="calc-card p-3 p-sm-4 mb-4">
           <h2 class="h6 fw-bold mb-3">Add / Subtract Duration</h2>
           <div class="row g-2 align-items-end mb-3">
-            <div class="col-sm-4">
-              <label class="form-label small fw-semibold" for="baseTime">Start Time</label>
-              <input type="time" class="form-control" id="baseTime" step="1" value="09:00:00">
-            </div>
-            <div class="col-4 col-sm-2">
-              <label class="form-label small fw-semibold" for="addHrs">Hours</label>
-              <input type="number" class="form-control" id="addHrs" value="1" min="0">
-            </div>
-            <div class="col-4 col-sm-2">
-              <label class="form-label small fw-semibold" for="addMins">Minutes</label>
-              <input type="number" class="form-control" id="addMins" value="30" min="0">
-            </div>
-            <div class="col-4 col-sm-2">
-              <label class="form-label small fw-semibold" for="addSecs">Seconds</label>
-              <input type="number" class="form-control" id="addSecs" value="0" min="0">
-            </div>
+            <div class="col-sm-4"><label class="form-label small fw-semibold" for="baseTime">Start Time</label><input type="time" class="form-control" id="baseTime" step="1" value="09:00:00"></div>
+            <div class="col-4 col-sm-2"><label class="form-label small fw-semibold" for="addHrs">Hours</label><input type="number" class="form-control" id="addHrs" value="1" min="0"></div>
+            <div class="col-4 col-sm-2"><label class="form-label small fw-semibold" for="addMins">Minutes</label><input type="number" class="form-control" id="addMins" value="30" min="0"></div>
+            <div class="col-4 col-sm-2"><label class="form-label small fw-semibold" for="addSecs">Seconds</label><input type="number" class="form-control" id="addSecs" value="0" min="0"></div>
             <div class="col-12 col-sm-2 d-flex gap-1">
-              <button type="button" class="btn btn-primary w-50 fw-bold" id="btnAddTime" title="Add">+</button>
-              <button type="button" class="btn btn-outline-primary w-50 fw-bold" id="btnSubTime" title="Subtract">&minus;</button>
+              <button type="button" class="btn btn-primary w-50 fw-bold" id="btnAddTime">+</button>
+              <button type="button" class="btn btn-outline-primary w-50 fw-bold" id="btnSubTime">&minus;</button>
             </div>
           </div>
           <div class="p-3 rounded-3 bg-light border d-flex justify-content-between align-items-center">
@@ -470,225 +476,145 @@
             <span class="fw-bold fs-5 text-dark" id="timeMathResult" style="font-family:ui-monospace,monospace">10:30:00</span>
           </div>
         </div>
-
         <div class="calc-card p-3 p-sm-4">
           <h2 class="h6 fw-bold mb-3">Time Difference Between Two Times</h2>
           <div class="row g-3 mb-3">
-            <div class="col-sm-6">
-              <label class="form-label small fw-semibold" for="diffStart">Start Time</label>
-              <input type="time" class="form-control" id="diffStart" value="09:00">
-            </div>
-            <div class="col-sm-6">
-              <label class="form-label small fw-semibold" for="diffEnd">End Time (next day if earlier)</label>
-              <input type="time" class="form-control" id="diffEnd" value="17:30">
-            </div>
+            <div class="col-sm-6"><label class="form-label small fw-semibold" for="diffStart">Start Time</label><input type="time" class="form-control" id="diffStart" value="09:00"></div>
+            <div class="col-sm-6"><label class="form-label small fw-semibold" for="diffEnd">End Time (next day if earlier)</label><input type="time" class="form-control" id="diffEnd" value="17:30"></div>
           </div>
           <div class="row g-3">
-            <div class="col-sm-6">
-              <div class="stat-box highlight">
-                <div class="stat-val fs-5" id="diffFormatted">8h 30m</div>
-                <div class="stat-lbl">Elapsed Duration</div>
-              </div>
-            </div>
-            <div class="col-sm-6">
-              <div class="stat-box">
-                <div class="stat-val fs-5" id="diffDecimal">8.50 hrs</div>
-                <div class="stat-lbl">Decimal Hours</div>
-              </div>
-            </div>
+            <div class="col-sm-6"><div class="stat-box highlight"><div class="stat-val fs-5" id="diffFormatted">8h 30m</div><div class="stat-lbl">Elapsed Duration</div></div></div>
+            <div class="col-sm-6"><div class="stat-box"><div class="stat-val fs-5" id="diffDecimal">8.50 hrs</div><div class="stat-lbl">Decimal Hours</div></div></div>
           </div>
         </div>
       </div>
 
-      <!-- 5. SPLIT BILL CALCULATOR -->
-      <div class="calc-pane" id="pane-split">
+      <!-- 5. EMI -->
+      <div class="calc-pane" id="pane-emi" role="tabpanel">
+        <div class="calc-card p-3 p-sm-4">
+          <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+            <h2 class="h6 fw-bold mb-0"><i class="bi bi-bank me-1 text-primary"></i>EMI Calculator</h2>
+            <div class="btn-group btn-group-sm" role="group">
+              <input type="radio" class="btn-check" name="emiType" id="emiReducing" value="reducing" checked>
+              <label class="btn btn-outline-primary" for="emiReducing">Reducing Balance</label>
+              <input type="radio" class="btn-check" name="emiType" id="emiFlat" value="flat">
+              <label class="btn btn-outline-primary" for="emiFlat">Flat Rate</label>
+            </div>
+          </div>
+          <div class="row g-3 mb-4">
+            <div class="col-sm-4"><label class="form-label small fw-semibold" for="loanPrincipal">Loan Amount (₹)</label><input type="number" class="form-control" id="loanPrincipal" value="500000" min="1" step="1000"></div>
+            <div class="col-sm-4"><label class="form-label small fw-semibold" for="loanRate">Interest Rate (% p.a.)</label><input type="number" class="form-control" id="loanRate" value="9.5" min="0" max="100" step="0.1"></div>
+            <div class="col-sm-4">
+              <label class="form-label small fw-semibold" for="loanTenure">Tenure</label>
+              <div class="input-group">
+                <input type="number" class="form-control" id="loanTenure" value="36" min="1" step="1">
+                <select class="form-select" id="loanTenureUnit" style="max-width:110px">
+                  <option value="months" selected>Months</option>
+                  <option value="years">Years</option>
+                </select>
+              </div>
+            </div>
+          </div>
+          <div class="row g-3">
+            <div class="col-sm-4"><div class="stat-box highlight"><div class="stat-val" id="emiMonthly">₹0.00</div><div class="stat-lbl">Monthly EMI</div></div></div>
+            <div class="col-sm-4"><div class="stat-box"><div class="stat-val fs-5" id="emiTotalInterest">₹0.00</div><div class="stat-lbl">Total Interest</div></div></div>
+            <div class="col-sm-4"><div class="stat-box"><div class="stat-val fs-5" id="emiTotalPayable">₹0.00</div><div class="stat-lbl">Total Payable</div></div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- MORE: SPLIT BILL -->
+      <div class="calc-pane" id="pane-split" role="tabpanel">
         <div class="calc-card p-3 p-sm-4">
           <h2 class="h6 fw-bold mb-3"><i class="bi bi-receipt me-1 text-primary"></i>Split Bill Calculator</h2>
           <div class="row g-3 mb-4">
-            <div class="col-sm-6">
-              <label class="form-label small fw-semibold" for="billAmount">Restaurant Bill Subtotal (₹)</label>
-              <input type="number" class="form-control" id="billAmount" value="1800" min="0" step="0.01">
-            </div>
-            <div class="col-sm-6">
-              <label class="form-label small fw-semibold" for="splitPeople">Number of Friends</label>
-              <input type="number" class="form-control" id="splitPeople" value="4" min="1" step="1">
-            </div>
-            <div class="col-sm-6">
-              <label class="form-label small fw-semibold" for="billTax">Tax (%)</label>
-              <input type="number" class="form-control" id="billTax" value="5" min="0" step="0.1">
-            </div>
-            <div class="col-sm-6">
-              <label class="form-label small fw-semibold" for="billTip">Tip (%)</label>
-              <input type="number" class="form-control" id="billTip" value="10" min="0" step="0.1">
-            </div>
+            <div class="col-sm-6"><label class="form-label small fw-semibold" for="billAmount">Bill Subtotal (₹)</label><input type="number" class="form-control" id="billAmount" value="1800" min="0" step="0.01"></div>
+            <div class="col-sm-6"><label class="form-label small fw-semibold" for="splitPeople">People</label><input type="number" class="form-control" id="splitPeople" value="4" min="1" step="1"></div>
+            <div class="col-sm-6"><label class="form-label small fw-semibold" for="billTax">Tax (%)</label><input type="number" class="form-control" id="billTax" value="5" min="0" max="100" step="0.1"></div>
+            <div class="col-sm-6"><label class="form-label small fw-semibold" for="billTip">Tip (%)</label><input type="number" class="form-control" id="billTip" value="10" min="0" max="100" step="0.1"></div>
           </div>
-
           <div class="row g-3">
-            <div class="col-sm-4">
-              <div class="stat-box highlight">
-                <div class="stat-val" id="splitPerPerson">₹0.00</div>
-                <div class="stat-lbl">Per Person</div>
-              </div>
-            </div>
-            <div class="col-sm-4">
-              <div class="stat-box">
-                <div class="stat-val fs-5" id="splitTaxTipTotal">₹0.00</div>
-                <div class="stat-lbl">Tax + Tip</div>
-              </div>
-            </div>
-            <div class="col-sm-4">
-              <div class="stat-box">
-                <div class="stat-val fs-5" id="splitGrandTotal">₹0.00</div>
-                <div class="stat-lbl">Total Bill</div>
-              </div>
-            </div>
+            <div class="col-sm-4"><div class="stat-box highlight"><div class="stat-val" id="splitPerPerson">₹0.00</div><div class="stat-lbl">Per Person</div></div></div>
+            <div class="col-sm-4"><div class="stat-box"><div class="stat-val fs-5" id="splitTaxTipTotal">₹0.00</div><div class="stat-lbl">Tax + Tip</div></div></div>
+            <div class="col-sm-4"><div class="stat-box"><div class="stat-val fs-5" id="splitGrandTotal">₹0.00</div><div class="stat-lbl">Total Bill</div></div></div>
           </div>
         </div>
       </div>
 
-      <!-- 6. MILEAGE CALCULATOR -->
-      <div class="calc-pane" id="pane-mileage">
-        <!-- Section 1: Existing Calculator -->
+      <!-- MORE: MILEAGE -->
+      <div class="calc-pane" id="pane-mileage" role="tabpanel">
         <div class="calc-card p-3 p-sm-4 mb-4">
-          <h2 class="h6 fw-bold mb-3"><i class="bi bi-fuel-pump me-1 text-primary"></i>1. Find Mileage &amp; Trip Cost (From Test Ride)</h2>
+          <h2 class="h6 fw-bold mb-3"><i class="bi bi-fuel-pump me-1 text-primary"></i>1. Test-Ride Mileage &amp; Trip Cost</h2>
           <div class="row g-3 mb-4">
-            <div class="col-sm-6">
-              <label class="form-label small fw-semibold" for="testDistance">Test Distance Driven (km)</label>
-              <input type="number" class="form-control" id="testDistance" value="150" min="0" step="0.1">
-            </div>
-            <div class="col-sm-6">
-              <label class="form-label small fw-semibold" for="fuelConsumed">Fuel Used for Test (Litres)</label>
-              <input type="number" class="form-control" id="fuelConsumed" value="3.5" min="0.01" step="0.01">
-            </div>
-            <div class="col-sm-6">
-              <label class="form-label small fw-semibold" for="tripDistance">Planned Trip Distance (km)</label>
-              <input type="number" class="form-control" id="tripDistance" value="120" min="0" step="0.1">
-            </div>
-            <div class="col-sm-6">
-              <label class="form-label small fw-semibold" for="petrolPrice">Petrol Price (₹ / Litre)</label>
-              <input type="number" class="form-control" id="petrolPrice" value="104.50" min="0" step="0.01">
-            </div>
+            <div class="col-sm-6"><label class="form-label small fw-semibold" for="testDistance">Test Distance (km)</label><input type="number" class="form-control" id="testDistance" value="150" min="0" step="0.1"></div>
+            <div class="col-sm-6"><label class="form-label small fw-semibold" for="fuelConsumed">Fuel Used (L)</label><input type="number" class="form-control" id="fuelConsumed" value="3.5" min="0.01" step="0.01"></div>
+            <div class="col-sm-6"><label class="form-label small fw-semibold" for="tripDistance">Planned Trip (km)</label><input type="number" class="form-control" id="tripDistance" value="120" min="0" step="0.1"></div>
+            <div class="col-sm-6"><label class="form-label small fw-semibold" for="petrolPrice">Fuel Price (₹/L)</label><input type="number" class="form-control" id="petrolPrice" value="104.50" min="0" step="0.01"></div>
           </div>
-
           <div class="row g-3">
-            <div class="col-sm-4">
-              <div class="stat-box highlight">
-                <div class="stat-val" id="mileageKmpl">0.00 km/L</div>
-                <div class="stat-lbl">Mileage</div>
-              </div>
-            </div>
-            <div class="col-sm-4">
-              <div class="stat-box">
-                <div class="stat-val fs-5" id="fuelRequired">0.00 L</div>
-                <div class="stat-lbl">Fuel Required</div>
-              </div>
-            </div>
-            <div class="col-sm-4">
-              <div class="stat-box">
-                <div class="stat-val fs-5" id="totalPetrolCost">₹0.00</div>
-                <div class="stat-lbl">Total Petrol Cost</div>
-              </div>
-            </div>
+            <div class="col-sm-4"><div class="stat-box highlight"><div class="stat-val" id="mileageKmpl">0.00 km/L</div><div class="stat-lbl">Mileage</div></div></div>
+            <div class="col-sm-4"><div class="stat-box"><div class="stat-val fs-5" id="fuelRequired">0.00 L</div><div class="stat-lbl">Fuel Required</div></div></div>
+            <div class="col-sm-4"><div class="stat-box"><div class="stat-val fs-5" id="totalPetrolCost">₹0.00</div><div class="stat-lbl">Trip Fuel Cost</div></div></div>
           </div>
         </div>
-
-        <!-- Section 2: Known Bike Average Calculator -->
-        <div class="calc-card p-3 p-sm-4">
-          <h2 class="h6 fw-bold mb-3"><i class="bi bi-bicycle me-1 text-primary"></i>2. Trip Fuel &amp; Cost (Using Known Bike Average)</h2>
+        <div class="calc-card p-3 p-sm-4 mb-4">
+          <h2 class="h6 fw-bold mb-3"><i class="bi bi-speedometer2 me-1 text-primary"></i>2. Known Bike Average</h2>
           <div class="row g-3 mb-4">
-            <div class="col-sm-4">
-              <label class="form-label small fw-semibold" for="knownAvg">My Bike Average (km/L)</label>
-              <input type="number" class="form-control" id="knownAvg" value="45" min="0.1" step="0.1">
-            </div>
-            <div class="col-sm-4">
-              <label class="form-label small fw-semibold" for="knownTripDist">Distance to Travel (km)</label>
-              <input type="number" class="form-control" id="knownTripDist" value="100" min="0" step="0.1">
-            </div>
-            <div class="col-sm-4">
-              <label class="form-label small fw-semibold" for="knownFuelPrice">Fuel Price (₹ / Litre)</label>
-              <input type="number" class="form-control" id="knownFuelPrice" value="104.50" min="0" step="0.01">
-            </div>
+            <div class="col-sm-4"><label class="form-label small fw-semibold" for="knownAvg">Average (km/L)</label><input type="number" class="form-control" id="knownAvg" value="45" min="0.1" step="0.1"></div>
+            <div class="col-sm-4"><label class="form-label small fw-semibold" for="knownTripDist">Distance (km)</label><input type="number" class="form-control" id="knownTripDist" value="100" min="0" step="0.1"></div>
+            <div class="col-sm-4"><label class="form-label small fw-semibold" for="knownFuelPrice">Fuel Price (₹/L)</label><input type="number" class="form-control" id="knownFuelPrice" value="104.50" min="0" step="0.01"></div>
           </div>
-
           <div class="row g-3">
-            <div class="col-sm-4">
-              <div class="stat-box">
-                <div class="stat-val fs-5" id="knownLitresNeeded">0.00 L</div>
-                <div class="stat-lbl">Petrol Needed (Litres)</div>
-              </div>
-            </div>
-            <div class="col-sm-4">
-              <div class="stat-box highlight">
-                <div class="stat-val" id="knownPetrolCost">₹0.00</div>
-                <div class="stat-lbl">Total Petrol Cost</div>
-              </div>
-            </div>
-            <div class="col-sm-4">
-              <div class="stat-box">
-                <div class="stat-val fs-5" id="knownCostPerKm">₹0.00 / km</div>
-                <div class="stat-lbl">Running Cost per km</div>
-              </div>
-            </div>
+            <div class="col-sm-4"><div class="stat-box"><div class="stat-val fs-5" id="knownLitresNeeded">0.00 L</div><div class="stat-lbl">Litres Needed</div></div></div>
+            <div class="col-sm-4"><div class="stat-box highlight"><div class="stat-val" id="knownPetrolCost">₹0.00</div><div class="stat-lbl">Total Cost</div></div></div>
+            <div class="col-sm-4"><div class="stat-box"><div class="stat-val fs-5" id="knownCostPerKm">₹0.00/km</div><div class="stat-lbl">Cost / km</div></div></div>
+          </div>
+        </div>
+        <div class="calc-card p-3 p-sm-4">
+          <h2 class="h6 fw-bold mb-3"><i class="bi bi-check2-circle me-1 text-primary"></i>3. Tank-to-Tank Refill Mileage</h2>
+          <div class="row g-3 mb-4">
+            <div class="col-sm-4"><label class="form-label small fw-semibold" for="tankOdoDiff">Distance Since Full Tank (km)</label><input type="number" class="form-control" id="tankOdoDiff" value="320" min="0" step="0.1"></div>
+            <div class="col-sm-4"><label class="form-label small fw-semibold" for="tankRefillL">Refill to Full (L)</label><input type="number" class="form-control" id="tankRefillL" value="7.2" min="0.01" step="0.01"></div>
+            <div class="col-sm-4"><label class="form-label small fw-semibold" for="tankFuelPrice">Fuel Price (₹/L)</label><input type="number" class="form-control" id="tankFuelPrice" value="104.50" min="0" step="0.01"></div>
+          </div>
+          <div class="row g-3">
+            <div class="col-sm-6"><div class="stat-box highlight"><div class="stat-val" id="tankMileage">0.00 km/L</div><div class="stat-lbl">Actual Mileage</div></div></div>
+            <div class="col-sm-6"><div class="stat-box"><div class="stat-val fs-5" id="tankCostPerKm">₹0.00/km</div><div class="stat-lbl">Running Cost / km</div></div></div>
           </div>
         </div>
       </div>
 
-      <!-- 7. DISCOUNT CALCULATOR -->
-      <div class="calc-pane" id="pane-discount">
+      <!-- MORE: DISCOUNT -->
+      <div class="calc-pane" id="pane-discount" role="tabpanel">
         <div class="calc-card p-3 p-sm-4">
           <h2 class="h6 fw-bold mb-3"><i class="bi bi-percent me-1 text-primary"></i>Discount Calculator</h2>
           <div class="row g-3 mb-4">
-            <div class="col-sm-6">
-              <label class="form-label small fw-semibold" for="origPrice">Original Price (₹)</label>
-              <input type="number" class="form-control" id="origPrice" value="2499" min="0" step="0.01">
-            </div>
-            <div class="col-sm-6">
-              <label class="form-label small fw-semibold" for="discountPct">Discount (%)</label>
-              <input type="number" class="form-control" id="discountPct" value="20" min="0" max="100" step="0.1">
-            </div>
+            <div class="col-sm-6"><label class="form-label small fw-semibold" for="origPrice">Original Price (₹)</label><input type="number" class="form-control" id="origPrice" value="2499" min="0" step="0.01"></div>
+            <div class="col-sm-6"><label class="form-label small fw-semibold" for="discountPct">Discount (%)</label><input type="number" class="form-control" id="discountPct" value="20" min="0" max="100" step="0.1"></div>
           </div>
-
           <div class="row g-3">
-            <div class="col-sm-6">
-              <div class="stat-box">
-                <div class="stat-val text-success" id="savedAmount">₹0.00</div>
-                <div class="stat-lbl">You Save</div>
-              </div>
-            </div>
-            <div class="col-sm-6">
-              <div class="stat-box highlight">
-                <div class="stat-val" id="finalPrice">₹0.00</div>
-                <div class="stat-lbl">Final Price</div>
-              </div>
-            </div>
+            <div class="col-sm-6"><div class="stat-box"><div class="stat-val text-success" id="savedAmount">₹0.00</div><div class="stat-lbl">You Save</div></div></div>
+            <div class="col-sm-6"><div class="stat-box highlight"><div class="stat-val" id="finalPrice">₹0.00</div><div class="stat-lbl">Final Price</div></div></div>
           </div>
         </div>
       </div>
 
-      <!-- 8. GST CALCULATOR -->
-      <div class="calc-pane" id="pane-gst">
+      <!-- MORE: GST -->
+      <div class="calc-pane" id="pane-gst" role="tabpanel">
         <div class="calc-card p-3 p-sm-4">
           <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
             <h2 class="h6 fw-bold mb-0"><i class="bi bi-cash-coin me-1 text-primary"></i>GST Calculator</h2>
             <div class="btn-group btn-group-sm" role="group">
               <input type="radio" class="btn-check" name="gstMode" id="gstExcl" value="exclusive" checked>
-              <label class="btn btn-outline-primary" for="gstExcl">GST Exclusive (+)</label>
+              <label class="btn btn-outline-primary" for="gstExcl">Exclusive (+)</label>
               <input type="radio" class="btn-check" name="gstMode" id="gstIncl" value="inclusive">
-              <label class="btn btn-outline-primary" for="gstIncl">GST Inclusive (&minus;)</label>
+              <label class="btn btn-outline-primary" for="gstIncl">Inclusive (&minus;)</label>
             </div>
           </div>
-
           <div class="row g-3 mb-3">
-            <div class="col-sm-6">
-              <label class="form-label small fw-semibold" for="gstAmount">Amount (₹)</label>
-              <input type="number" class="form-control" id="gstAmount" value="1000" min="0" step="0.01">
-            </div>
-            <div class="col-sm-6">
-              <label class="form-label small fw-semibold" for="gstRate">GST Rate (%)</label>
-              <input type="number" class="form-control" id="gstRate" value="18" min="0" max="100" step="0.1">
-            </div>
+            <div class="col-sm-6"><label class="form-label small fw-semibold" for="gstAmount">Amount (₹)</label><input type="number" class="form-control" id="gstAmount" value="1000" min="0" step="0.01"></div>
+            <div class="col-sm-6"><label class="form-label small fw-semibold" for="gstRate">GST Rate (%)</label><input type="number" class="form-control" id="gstRate" value="18" min="0" max="100" step="0.1"></div>
           </div>
-
           <div class="d-flex flex-wrap gap-2 mb-4">
             <span class="small text-secondary align-self-center me-1">Quick rates:</span>
             <button type="button" class="btn btn-sm btn-outline-secondary gst-preset" data-rate="5">5%</button>
@@ -696,74 +622,71 @@
             <button type="button" class="btn btn-sm btn-outline-secondary gst-preset" data-rate="18">18%</button>
             <button type="button" class="btn btn-sm btn-outline-secondary gst-preset" data-rate="28">28%</button>
           </div>
-
           <div class="row g-3">
-            <div class="col-sm-4">
-              <div class="stat-box">
-                <div class="stat-val fs-5" id="gstNetAmount">₹0.00</div>
-                <div class="stat-lbl">Net / Base Amount</div>
-              </div>
-            </div>
-            <div class="col-sm-4">
-              <div class="stat-box">
-                <div class="stat-val fs-5" id="gstTaxAmount">₹0.00</div>
-                <div class="stat-lbl" id="gstSplitLabel">GST (CGST + SGST)</div>
-              </div>
-            </div>
-            <div class="col-sm-4">
-              <div class="stat-box highlight">
-                <div class="stat-val fs-5" id="gstGrossAmount">₹0.00</div>
-                <div class="stat-lbl">Total Amount</div>
-              </div>
-            </div>
+            <div class="col-sm-4"><div class="stat-box"><div class="stat-val fs-5" id="gstNetAmount">₹0.00</div><div class="stat-lbl">Net / Base</div></div></div>
+            <div class="col-sm-4"><div class="stat-box"><div class="stat-val fs-5" id="gstTaxAmount">₹0.00</div><div class="stat-lbl">GST Total</div></div></div>
+            <div class="col-sm-4"><div class="stat-box highlight"><div class="stat-val fs-5" id="gstGrossAmount">₹0.00</div><div class="stat-lbl">Gross Total</div></div></div>
           </div>
         </div>
       </div>
 
-      <!-- 9. EMI CALCULATOR -->
-      <div class="calc-pane" id="pane-emi">
+      <!-- MORE: BMI -->
+      <div class="calc-pane" id="pane-bmi" role="tabpanel">
         <div class="calc-card p-3 p-sm-4">
-          <h2 class="h6 fw-bold mb-3"><i class="bi bi-bank me-1 text-primary"></i>Loan EMI Calculator</h2>
+          <h2 class="h6 fw-bold mb-3"><i class="bi bi-heart-pulse me-1 text-primary"></i>BMI Calculator</h2>
           <div class="row g-3 mb-4">
+            <div class="col-sm-6"><label class="form-label small fw-semibold" for="bmiWeight">Weight (kg)</label><input type="number" class="form-control" id="bmiWeight" value="70" min="1" step="0.1"></div>
+            <div class="col-sm-6"><label class="form-label small fw-semibold" for="bmiHeight">Height (cm)</label><input type="number" class="form-control" id="bmiHeight" value="172" min="30" step="0.5"></div>
+          </div>
+          <div class="row g-3">
+            <div class="col-sm-6"><div class="stat-box highlight"><div class="stat-val" id="bmiValue">0.0</div><div class="stat-lbl">BMI</div></div></div>
+            <div class="col-sm-6"><div class="stat-box"><div class="stat-val fs-5" id="bmiCategory">&mdash;</div><div class="stat-lbl">Category</div></div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- MORE: UNIT CONVERTER -->
+      <div class="calc-pane" id="pane-convert" role="tabpanel">
+        <div class="calc-card p-3 p-sm-4">
+          <h2 class="h6 fw-bold mb-3"><i class="bi bi-arrow-left-right me-1 text-primary"></i>Unit Converter</h2>
+          <div class="row g-3 mb-3">
             <div class="col-sm-4">
-              <label class="form-label small fw-semibold" for="emiPrincipal">Loan Amount (₹)</label>
-              <input type="number" class="form-control" id="emiPrincipal" value="500000" min="0" step="1000">
+              <label class="form-label small fw-semibold" for="convCategory">Category</label>
+              <select class="form-select" id="convCategory">
+                <option value="length">Length</option>
+                <option value="weight">Weight</option>
+                <option value="temp">Temperature</option>
+              </select>
             </div>
+            <div class="col-sm-4"><label class="form-label small fw-semibold" for="convValue">Value</label><input type="number" class="form-control" id="convValue" value="1" step="any"></div>
             <div class="col-sm-4">
-              <label class="form-label small fw-semibold" for="emiRate">Annual Interest Rate (%)</label>
-              <input type="number" class="form-control" id="emiRate" value="9.5" min="0" max="100" step="0.1">
-            </div>
-            <div class="col-sm-4">
-              <label class="form-label small fw-semibold" for="emiTenure">Tenure</label>
+              <label class="form-label small fw-semibold" for="convFrom">From &rarr; To</label>
               <div class="input-group">
-                <input type="number" class="form-control" id="emiTenure" value="36" min="1" step="1">
-                <select class="form-select" id="emiTenureUnit" style="max-width:105px">
-                  <option value="months" selected>Months</option>
-                  <option value="years">Years</option>
-                </select>
+                <select class="form-select" id="convFrom"></select>
+                <select class="form-select" id="convTo"></select>
               </div>
             </div>
           </div>
+          <div class="stat-box highlight">
+            <div class="stat-val" id="convResult">0</div>
+            <div class="stat-lbl">Converted Value</div>
+          </div>
+        </div>
+      </div>
 
+      <!-- MORE: PERCENT -->
+      <div class="calc-pane" id="pane-pct" role="tabpanel">
+        <div class="calc-card p-3 p-sm-4">
+          <h2 class="h6 fw-bold mb-3"><i class="bi bi-graph-up-arrow me-1 text-primary"></i>Percentage Change &amp; Share</h2>
+          <div class="row g-3 mb-4">
+            <div class="col-sm-4"><label class="form-label small fw-semibold" for="pctPart">Value A</label><input type="number" class="form-control" id="pctPart" value="250" step="any"></div>
+            <div class="col-sm-4"><label class="form-label small fw-semibold" for="pctWhole">Value B / Base</label><input type="number" class="form-control" id="pctWhole" value="1000" step="any"></div>
+            <div class="col-sm-4"><label class="form-label small fw-semibold" for="pctOf">X% of Y (X)</label><input type="number" class="form-control" id="pctOf" value="18" step="any"></div>
+          </div>
           <div class="row g-3">
-            <div class="col-sm-4">
-              <div class="stat-box highlight">
-                <div class="stat-val" id="emiMonthly">₹0.00</div>
-                <div class="stat-lbl">Monthly EMI</div>
-              </div>
-            </div>
-            <div class="col-sm-4">
-              <div class="stat-box">
-                <div class="stat-val fs-5" id="emiTotalInterest">₹0.00</div>
-                <div class="stat-lbl">Total Interest</div>
-              </div>
-            </div>
-            <div class="col-sm-4">
-              <div class="stat-box">
-                <div class="stat-val fs-5" id="emiTotalPayment">₹0.00</div>
-                <div class="stat-lbl">Total Payment</div>
-              </div>
-            </div>
+            <div class="col-sm-4"><div class="stat-box highlight"><div class="stat-val fs-5" id="pctShare">0%</div><div class="stat-lbl">A is % of B</div></div></div>
+            <div class="col-sm-4"><div class="stat-box"><div class="stat-val fs-5" id="pctChange">0%</div><div class="stat-lbl">Change (A &rarr; B)</div></div></div>
+            <div class="col-sm-4"><div class="stat-box"><div class="stat-val fs-5" id="pctResult">0.00</div><div class="stat-lbl">X% of B</div></div></div>
           </div>
         </div>
       </div>
@@ -772,593 +695,337 @@
 </div>
 
 <script>
-document.addEventListener("DOMContentLoaded", function () {
-  function fmtINR(num) {
-    if (!Number.isFinite(num)) return "₹0.00";
-    return "₹" + num.toLocaleString("en-IN", {
-      minimumFractionDigits: 2,
-      maximumFractionDigits: 2
+(() => {
+  const $ = (s) => document.querySelector(s);
+  const $$ = (s) => [...document.querySelectorAll(s)];
+  const clamp = (n, min, max) => Math.min(max, Math.max(min, n));
+  const num = (id, fallback = 0) => {
+    const v = parseFloat($(id)?.value);
+    return Number.isFinite(v) ? v : fallback;
+  };
+  const inr = (n) => "₹" + (Number.isFinite(n) ? n : 0).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+  // Dropdown + Tab switching
+  const moreBtn = $("#moreBtn");
+  const moreMenu = $("#moreMenu");
+  const moreLabel = $("#moreLabel");
+
+  function closeMoreMenu() {
+    moreMenu.classList.remove("open");
+    moreBtn.setAttribute("aria-expanded", "false");
+  }
+
+  function activatePane(targetSelector) {
+    $$(".tab-btn[data-target]").forEach((b) => {
+      const match = b.dataset.target === targetSelector;
+      b.classList.toggle("active", match);
+      b.setAttribute("aria-selected", String(match));
+    });
+    $$(".more-item").forEach((item) => {
+      item.classList.toggle("active", item.dataset.target === targetSelector);
+    });
+    $$(".calc-pane").forEach((p) => {
+      p.classList.toggle("active", "#" + p.id === targetSelector);
     });
   }
 
-  // Tab switching
-  document.querySelectorAll(".tab-btn").forEach(function (btn) {
-    btn.addEventListener("click", function () {
-      const targetSelector = btn.getAttribute("data-target");
-      document.querySelectorAll(".tab-btn").forEach(function (b) { b.classList.remove("active"); });
-      btn.classList.add("active");
-      document.querySelectorAll(".calc-pane").forEach(function (pane) { pane.classList.remove("active"); });
-      const targetPane = document.querySelector(targetSelector);
-      if (targetPane) targetPane.classList.add("active");
+  $$(".tab-btn[data-target]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      activatePane(btn.dataset.target);
+      moreBtn.classList.remove("active");
+      moreLabel.textContent = "More tools";
+      closeMoreMenu();
     });
   });
 
-  // Safe arithmetic parser for Standard & Scientific
-  function computeMath(inputStr) {
-    const normalized = String(inputStr || "")
-      .replace(/π/g, "(" + Math.PI + ")")
-      .replace(/\be\b/g, "(" + Math.E + ")")
-      .replace(/\s+/g, "");
+  moreBtn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    const isOpen = moreMenu.classList.toggle("open");
+    moreBtn.setAttribute("aria-expanded", String(isOpen));
+  });
 
-    if (!normalized) return 0;
-    if (!/^[0-9+\-*/().%^]+$/.test(normalized)) {
-      throw new Error("Invalid characters");
-    }
-
-    let pos = 0;
-
-    function parseExpression() {
-      let value = parseTerm();
-      while (pos < normalized.length) {
-        const op = normalized[pos];
-        if (op === "+" || op === "-") {
-          pos++;
-          const right = parseTerm();
-          value = op === "+" ? value + right : value - right;
-        } else {
-          break;
-        }
-      }
-      return value;
-    }
-
-    function parseTerm() {
-      let value = parsePower();
-      while (pos < normalized.length) {
-        const op = normalized[pos];
-        if (op === "*" || op === "/" || op === "%") {
-          pos++;
-          const right = parsePower();
-          if (op === "*") value = value * right;
-          else if (op === "/") {
-            if (right === 0) throw new Error("Div by zero");
-            value = value / right;
-          } else {
-            value = value % right;
-          }
-        } else {
-          break;
-        }
-      }
-      return value;
-    }
-
-    function parsePower() {
-      let base = parseUnary();
-      if (pos < normalized.length && normalized[pos] === "^") {
-        pos++;
-        const exp = parsePower();
-        base = Math.pow(base, exp);
-      }
-      return base;
-    }
-
-    function parseUnary() {
-      if (normalized[pos] === "+") {
-        pos++;
-        return parseUnary();
-      }
-      if (normalized[pos] === "-") {
-        pos++;
-        return -parseUnary();
-      }
-      return parsePrimary();
-    }
-
-    function parsePrimary() {
-      if (normalized[pos] === "(") {
-        pos++;
-        const val = parseExpression();
-        if (normalized[pos] !== ")") throw new Error("Missing )");
-        pos++;
-        return val;
-      }
-
-      const start = pos;
-      while (pos < normalized.length && /[0-9.]/.test(normalized[pos])) {
-        pos++;
-      }
-      if (start === pos) throw new Error("Unexpected token");
-      const numStr = normalized.slice(start, pos);
-      if ((numStr.match(/\./g) || []).length > 1) throw new Error("Bad decimal");
-      return Number(numStr);
-    }
-
-    const result = parseExpression();
-    if (pos !== normalized.length) throw new Error("Trailing input");
-    if (typeof result !== "number" || !Number.isFinite(result)) {
-      throw new Error("Invalid result");
-    }
-    return Math.round(result * 1e10) / 1e10;
-  }
-
-  // Standard Calculator
-  let stdExpr = "";
-  let stdResetNext = false;
-  let history = [];
-  const stdExprEl = document.getElementById("stdExpr");
-  const stdDisplayEl = document.getElementById("stdDisplay");
-  const historyListEl = document.getElementById("historyList");
-
-  function updateStdScreen(overrideVal) {
-    stdExprEl.textContent = stdExpr;
-    stdDisplayEl.textContent = overrideVal !== undefined ? overrideVal : (stdExpr || "0");
-  }
-
-  function renderHistory() {
-    historyListEl.innerHTML = "";
-    if (!history.length) {
-      historyListEl.innerHTML = '<p class="text-secondary small text-center my-4">No calculations yet.</p>';
-      return;
-    }
-    history.slice().reverse().forEach(function (entry) {
-      const row = document.createElement("div");
-      row.className = "history-item";
-      const exprDiv = document.createElement("div");
-      exprDiv.className = "text-secondary";
-      exprDiv.textContent = entry.expr;
-      const resDiv = document.createElement("div");
-      resDiv.className = "fw-bold text-dark";
-      resDiv.textContent = "= " + entry.res;
-      row.appendChild(exprDiv);
-      row.appendChild(resDiv);
-      row.addEventListener("click", function () {
-        stdExpr = String(entry.res);
-        stdResetNext = true;
-        updateStdScreen();
-      });
-      historyListEl.appendChild(row);
+  $$(".more-item").forEach((item) => {
+    item.addEventListener("click", () => {
+      activatePane(item.dataset.target);
+      moreBtn.classList.add("active");
+      moreLabel.textContent = item.dataset.label;
+      closeMoreMenu();
     });
+  });
+
+  document.addEventListener("click", (e) => {
+    if (!$("#moreWrap").contains(e.target)) closeMoreMenu();
+  });
+
+  // Safe math evaluator
+  function evalMath(expr, isSci = false) {
+    let s = expr.replace(/×/g, "*").replace(/÷/g, "/").replace(/−/g, "-").replace(/\^/g, "**");
+    const deg = $("#modeDeg")?.checked;
+    const toAngle = (x) => deg ? (x * Math.PI) / 180 : x;
+    const scope = {
+      π: Math.PI, e: Math.E,
+      sin: (x) => Math.sin(toAngle(x)),
+      cos: (x) => Math.cos(toAngle(x)),
+      tan: (x) => Math.tan(toAngle(x)),
+      sqrt: Math.sqrt,
+      log: (x) => Math.log10(x),
+      ln: Math.log
+    };
+    if (!isSci) s = s.replace(/(\d+(?:\.\d+)?)%/g, "($1/100)");
+    if (!/^[0-9+\-*/().%\s*πe sincoqrlg]+$/i.test(s)) throw new Error("Invalid");
+    const fn = new Function(...Object.keys(scope), `"use strict"; return (${s});`);
+    const out = fn(...Object.values(scope));
+    if (!Number.isFinite(out)) throw new Error("Error");
+    return Number(out.toPrecision(12));
   }
 
-  document.getElementById("pane-std").addEventListener("click", function (e) {
-    const valBtn = e.target.closest("[data-val]");
-    if (valBtn) {
-      const ch = valBtn.getAttribute("data-val");
-      if (stdResetNext && /[0-9.]/.test(ch)) stdExpr = "";
-      stdResetNext = false;
-      stdExpr += ch;
-      updateStdScreen();
-      return;
-    }
-
-    const actBtn = e.target.closest("[data-action]");
-    if (!actBtn) return;
-    const action = actBtn.getAttribute("data-action");
-    if (action === "clear") {
+  // Standard
+  let stdExpr = "", history = [];
+  const renderHistory = () => {
+    const el = $("#historyList");
+    if (!history.length) { el.innerHTML = '<p class="text-secondary small text-center my-4">No calculations yet.</p>'; return; }
+    el.innerHTML = history.slice(0, 20).map((h) => `<div class="history-item" data-v="${h.res}"><div class="text-secondary">${h.expr}</div><strong>= ${h.res}</strong></div>`).join("");
+  };
+  $("#historyList").addEventListener("click", (e) => {
+    const item = e.target.closest(".history-item");
+    if (!item) return;
+    stdExpr = item.dataset.v;
+    $("#stdDisplay").textContent = stdExpr;
+  });
+  $("#clearHistory").addEventListener("click", () => { history = []; renderHistory(); });
+  function evalStd() {
+    if (!stdExpr) return;
+    try {
+      const res = evalMath(stdExpr, false);
+      history.unshift({ expr: stdExpr, res });
+      $("#stdExpr").textContent = stdExpr + " =";
+      stdExpr = String(res);
+      $("#stdDisplay").textContent = stdExpr;
+      renderHistory();
+    } catch {
+      $("#stdDisplay").textContent = "Error";
       stdExpr = "";
-      stdResetNext = false;
-      updateStdScreen("0");
-    } else if (action === "backspace") {
-      stdExpr = stdExpr.slice(0, -1);
-      updateStdScreen();
-    } else if (action === "sign") {
-      if (!stdExpr) return;
-      try {
-        stdExpr = String(computeMath(stdExpr) * -1);
-        updateStdScreen();
-      } catch (err) {
-        updateStdScreen("Error");
-      }
-    } else if (action === "eval") {
-      if (!stdExpr) return;
-      const exprSnapshot = stdExpr;
-      try {
-        const res = computeMath(stdExpr);
-        history.push({ expr: exprSnapshot, res: res });
-        if (history.length > 25) history.shift();
-        renderHistory();
-        stdExpr = String(res);
-        stdResetNext = true;
-        updateStdScreen();
-      } catch (err) {
-        stdExpr = "";
-        updateStdScreen("Error");
-      }
+    }
+  }
+  $("#pane-std").addEventListener("click", (e) => {
+    const b = e.target.closest("button");
+    if (!b) return;
+    if (b.dataset.val) { stdExpr += b.dataset.val; $("#stdDisplay").textContent = stdExpr; }
+    if (b.dataset.action === "clear") { stdExpr = ""; $("#stdExpr").textContent = ""; $("#stdDisplay").textContent = "0"; }
+    if (b.dataset.action === "backspace") { stdExpr = stdExpr.slice(0, -1); $("#stdDisplay").textContent = stdExpr || "0"; }
+    if (b.dataset.action === "sign" && stdExpr) { stdExpr = stdExpr.startsWith("-") ? stdExpr.slice(1) : "-" + stdExpr; $("#stdDisplay").textContent = stdExpr; }
+    if (b.dataset.action === "eval") evalStd();
+  });
+
+  // Scientific
+  let sciExpr = "", memory = 0;
+  const updateMem = () => { $("#memBadge").textContent = "Memory: " + memory; };
+  function evalSci() {
+    if (!sciExpr) return;
+    try {
+      const res = evalMath(sciExpr, true);
+      $("#sciExpr").textContent = sciExpr + " =";
+      sciExpr = String(res);
+      $("#sciDisplay").textContent = sciExpr;
+    } catch {
+      $("#sciDisplay").textContent = "Error";
+      sciExpr = "";
+    }
+  }
+  $("#pane-sci").addEventListener("click", (e) => {
+    const b = e.target.closest("button");
+    if (!b) return;
+    if (b.dataset.sval) { sciExpr += b.dataset.sval; $("#sciDisplay").textContent = sciExpr; }
+    if (b.dataset.sci) {
+      const fn = b.dataset.sci;
+      const map = { sq: "**2", cube: "**3" };
+      sciExpr = map[fn] ? `(${sciExpr || "0"})${map[fn]}` : `${fn}(${sciExpr || "0"})`;
+      $("#sciDisplay").textContent = sciExpr;
+    }
+    if (b.dataset.saction === "clear") { sciExpr = ""; $("#sciExpr").textContent = ""; $("#sciDisplay").textContent = "0"; }
+    if (b.dataset.saction === "back") { sciExpr = sciExpr.slice(0, -1); $("#sciDisplay").textContent = sciExpr || "0"; }
+    if (b.dataset.saction === "eval") evalSci();
+    if (b.dataset.mem) {
+      const cur = parseFloat($("#sciDisplay").textContent) || 0;
+      if (b.dataset.mem === "mc") memory = 0;
+      if (b.dataset.mem === "mr") { sciExpr = String(memory); $("#sciDisplay").textContent = sciExpr; }
+      if (b.dataset.mem === "mplus") memory += cur;
+      if (b.dataset.mem === "mminus") memory -= cur;
+      updateMem();
     }
   });
 
-  document.getElementById("clearHistory").addEventListener("click", function () {
-    history = [];
-    renderHistory();
-  });
+  // PC keyboard / numpad support
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") { closeMoreMenu(); return; }
+    const tag = document.activeElement?.tagName;
+    if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
 
-  // Scientific Calculator
-  let sciExpr = "";
-  let memoryVal = 0;
-  const sciExprEl = document.getElementById("sciExpr");
-  const sciDisplayEl = document.getElementById("sciDisplay");
-  const memBadgeEl = document.getElementById("memBadge");
+    const stdActive = $("#pane-std").classList.contains("active");
+    const sciActive = $("#pane-sci").classList.contains("active");
+    if (!stdActive && !sciActive) return;
 
-  function toRad(deg) {
-    return (deg * Math.PI) / 180;
-  }
-
-  function updateSciScreen(overrideVal) {
-    sciExprEl.textContent = sciExpr;
-    sciDisplayEl.textContent = overrideVal !== undefined ? overrideVal : (sciExpr || "0");
-  }
-
-  function updateMemBadge() {
-    memBadgeEl.textContent = "Memory: " + memoryVal;
-  }
-
-  document.getElementById("pane-sci").addEventListener("click", function (e) {
-    const svalBtn = e.target.closest("[data-sval]");
-    if (svalBtn) {
-      sciExpr += svalBtn.getAttribute("data-sval");
-      updateSciScreen();
-      return;
-    }
-
-    const sactBtn = e.target.closest("[data-saction]");
-    if (sactBtn) {
-      const act = sactBtn.getAttribute("data-saction");
-      if (act === "clear") {
-        sciExpr = "";
-        updateSciScreen("0");
-      } else if (act === "back") {
-        sciExpr = sciExpr.slice(0, -1);
-        updateSciScreen();
-      } else if (act === "eval") {
-        if (!sciExpr) return;
-        try {
-          sciExpr = String(computeMath(sciExpr));
-          updateSciScreen();
-        } catch (err) {
-          sciExpr = "";
-          updateSciScreen("Error");
-        }
+    const key = e.key;
+    if (/^[0-9+\-*/.%^()]$/.test(key)) {
+      e.preventDefault();
+      if (stdActive) {
+        if (key === "^" || key === "(" || key === ")") return;
+        stdExpr += key;
+        $("#stdDisplay").textContent = stdExpr;
+      } else {
+        sciExpr += key;
+        $("#sciDisplay").textContent = sciExpr;
       }
       return;
     }
-
-    const sciBtn = e.target.closest("[data-sci]");
-    if (sciBtn) {
-      const fnName = sciBtn.getAttribute("data-sci");
-      const modeRadio = document.querySelector("input[name='angleMode']:checked");
-      const isDeg = modeRadio ? modeRadio.value === "DEG" : true;
-      try {
-        const current = sciExpr ? computeMath(sciExpr) : 0;
-        let out = 0;
-        if (fnName === "sin") out = Math.sin(isDeg ? toRad(current) : current);
-        else if (fnName === "cos") out = Math.cos(isDeg ? toRad(current) : current);
-        else if (fnName === "tan") out = Math.tan(isDeg ? toRad(current) : current);
-        else if (fnName === "sqrt") out = Math.sqrt(current);
-        else if (fnName === "sq") out = current * current;
-        else if (fnName === "cube") out = current * current * current;
-        else if (fnName === "log") out = Math.log10(current);
-        else if (fnName === "ln") out = Math.log(current);
-
-        const rounded = Math.round(out * 1e10) / 1e10;
-        if (!Number.isFinite(rounded)) throw new Error("NaN");
-        sciExpr = String(rounded);
-        updateSciScreen();
-      } catch (err) {
-        sciExpr = "";
-        updateSciScreen("Error");
-      }
+    if (key === "Enter" || key === "=") {
+      e.preventDefault();
+      if (stdActive) evalStd(); else evalSci();
       return;
     }
-
-    const memBtn = e.target.closest("[data-mem]");
-    if (memBtn) {
-      const op = memBtn.getAttribute("data-mem");
-      try {
-        const curr = sciExpr ? computeMath(sciExpr) : 0;
-        if (op === "mc") memoryVal = 0;
-        else if (op === "mr") {
-          sciExpr += String(memoryVal);
-          updateSciScreen();
-        } else if (op === "mplus") memoryVal += curr;
-        else if (op === "mminus") memoryVal -= curr;
-        updateMemBadge();
-      } catch (err) {
-        updateSciScreen("Error");
-      }
+    if (key === "Backspace") {
+      e.preventDefault();
+      if (stdActive) { stdExpr = stdExpr.slice(0, -1); $("#stdDisplay").textContent = stdExpr || "0"; }
+      else { sciExpr = sciExpr.slice(0, -1); $("#sciDisplay").textContent = sciExpr || "0"; }
+      return;
+    }
+    if (key === "Delete" || key.toLowerCase() === "c") {
+      e.preventDefault();
+      if (stdActive) { stdExpr = ""; $("#stdExpr").textContent = ""; $("#stdDisplay").textContent = "0"; }
+      else { sciExpr = ""; $("#sciExpr").textContent = ""; $("#sciDisplay").textContent = "0"; }
     }
   });
 
-  // Age Calculator
-  function getZodiac(month, day) {
-    const signs = [
-      ["Capricorn", 19], ["Aquarius", 18], ["Pisces", 20], ["Aries", 19],
-      ["Taurus", 20], ["Gemini", 20], ["Cancer", 22], ["Leo", 22],
-      ["Virgo", 22], ["Libra", 22], ["Scorpio", 21], ["Sagittarius", 21], ["Capricorn", 31]
-    ];
-    return day <= signs[month - 1][1] ? signs[month - 1][0] : signs[month][0];
-  }
-
-  const birthDateEl = document.getElementById("birthDate");
-  const targetDateEl = document.getElementById("targetDate");
-
+  // Age
+  const todayStr = new Date().toISOString().split("T")[0];
+  $("#targetDate").value = todayStr;
+  $("#birthDate").value = "1998-01-01";
+  const zodiac = (m, d) => {
+    if ((m === 1 && d >= 20) || (m === 2 && d <= 18)) return "Aquarius";
+    if ((m === 2 && d >= 19) || (m === 3 && d <= 20)) return "Pisces";
+    if ((m === 3 && d >= 21) || (m === 4 && d <= 19)) return "Aries";
+    if ((m === 4 && d >= 20) || (m === 5 && d <= 20)) return "Taurus";
+    if ((m === 5 && d >= 21) || (m === 6 && d <= 20)) return "Gemini";
+    if ((m === 6 && d >= 21) || (m === 7 && d <= 22)) return "Cancer";
+    if ((m === 7 && d >= 23) || (m === 8 && d <= 22)) return "Leo";
+    if ((m === 8 && d >= 23) || (m === 9 && d <= 22)) return "Virgo";
+    if ((m === 9 && d >= 23) || (m === 10 && d <= 22)) return "Libra";
+    if ((m === 10 && d >= 23) || (m === 11 && d <= 21)) return "Scorpio";
+    if ((m === 11 && d >= 22) || (m === 12 && d <= 21)) return "Sagittarius";
+    return "Capricorn";
+  };
   function calcAge() {
-    const bVal = birthDateEl.value;
-    const tVal = targetDateEl.value;
-    if (!bVal || !tVal) return;
-
-    const dob = new Date(bVal + "T00:00:00");
-    const target = new Date(tVal + "T00:00:00");
-    if (isNaN(dob.getTime()) || isNaN(target.getTime()) || dob > target) {
-      ["ageYears", "ageMonths", "ageDays", "totalDaysLived", "nextBirthdayDays", "zodiacSign"].forEach(function (id) {
-        document.getElementById(id).textContent = "—";
-      });
-      return;
-    }
-
-    let years = target.getFullYear() - dob.getFullYear();
-    let months = target.getMonth() - dob.getMonth();
-    let days = target.getDate() - dob.getDate();
-
-    if (days < 0) {
-      months -= 1;
-      days += new Date(target.getFullYear(), target.getMonth(), 0).getDate();
-    }
-    if (months < 0) {
-      years -= 1;
-      months += 12;
-    }
-
-    const diffDays = Math.floor((target - dob) / 86400000);
-    let nextBday = new Date(target.getFullYear(), dob.getMonth(), dob.getDate());
-    if (nextBday < target) {
-      nextBday = new Date(target.getFullYear() + 1, dob.getMonth(), dob.getDate());
-    }
-    const daysUntilBday = Math.round((nextBday - target) / 86400000);
-
-    document.getElementById("ageYears").textContent = years;
-    document.getElementById("ageMonths").textContent = months;
-    document.getElementById("ageDays").textContent = days;
-    document.getElementById("totalDaysLived").textContent = diffDays.toLocaleString();
-    document.getElementById("nextBirthdayDays").textContent = daysUntilBday === 0 ? "Today!" : daysUntilBday + " days";
-    document.getElementById("zodiacSign").textContent = getZodiac(dob.getMonth() + 1, dob.getDate());
+    const b = new Date($("#birthDate").value), t = new Date($("#targetDate").value);
+    if (Number.isNaN(b.getTime()) || Number.isNaN(t.getTime()) || t < b) return;
+    let y = t.getFullYear() - b.getFullYear(), m = t.getMonth() - b.getMonth(), d = t.getDate() - b.getDate();
+    if (d < 0) { m--; d += new Date(t.getFullYear(), t.getMonth(), 0).getDate(); }
+    if (m < 0) { y--; m += 12; }
+    $("#ageYears").textContent = y; $("#ageMonths").textContent = m; $("#ageDays").textContent = d;
+    $("#totalDaysLived").textContent = Math.floor((t - b) / 86400000).toLocaleString();
+    let nextB = new Date(t.getFullYear(), b.getMonth(), b.getDate());
+    if (nextB < t) nextB = new Date(t.getFullYear() + 1, b.getMonth(), b.getDate());
+    $("#nextBirthdayDays").textContent = Math.ceil((nextB - t) / 86400000) + " days";
+    $("#zodiacSign").textContent = zodiac(b.getMonth() + 1, b.getDate());
   }
 
-  targetDateEl.value = new Date().toISOString().split("T")[0];
-  birthDateEl.value = "1998-01-01";
-  birthDateEl.addEventListener("input", calcAge);
-  birthDateEl.addEventListener("change", calcAge);
-  targetDateEl.addEventListener("input", calcAge);
-  targetDateEl.addEventListener("change", calcAge);
-  calcAge();
-
-  // Time Calculator
-  function parseTimeSec(val) {
-    if (!val) return 0;
-    const parts = val.split(":").map(Number);
-    return (parts[0] || 0) * 3600 + (parts[1] || 0) * 60 + (parts[2] || 0);
+  // Time
+  const parseSec = (v) => { const p = (v || "0:0:0").split(":").map(Number); return (p[0] || 0) * 3600 + (p[1] || 0) * 60 + (p[2] || 0); };
+  const fmtSec = (s) => { const x = ((s % 86400) + 86400) % 86400; return [Math.floor(x / 3600), Math.floor((x % 3600) / 60), x % 60].map((n) => String(n).padStart(2, "0")).join(":"); };
+  const runTimeMath = (sign) => {
+    const delta = (num("#addHrs") * 3600 + num("#addMins") * 60 + num("#addSecs")) * sign;
+    $("#timeMathResult").textContent = fmtSec(parseSec($("#baseTime").value) + delta);
+  };
+  $("#btnAddTime").addEventListener("click", () => runTimeMath(1));
+  $("#btnSubTime").addEventListener("click", () => runTimeMath(-1));
+  function calcTimeDiff() {
+    let diff = parseSec($("#diffEnd").value) - parseSec($("#diffStart").value);
+    if (diff < 0) diff += 86400;
+    $("#diffFormatted").textContent = `${Math.floor(diff / 3600)}h ${Math.floor((diff % 3600) / 60)}m`;
+    $("#diffDecimal").textContent = (diff / 3600).toFixed(2) + " hrs";
   }
 
-  function fmtSec(totalSec) {
-    const daySec = 86400;
-    const norm = ((totalSec % daySec) + daySec) % daySec;
-    const h = String(Math.floor(norm / 3600)).padStart(2, "0");
-    const m = String(Math.floor((norm % 3600) / 60)).padStart(2, "0");
-    const s = String(Math.floor(norm % 60)).padStart(2, "0");
-    return h + ":" + m + ":" + s;
-  }
+  function calcAll() {
+    calcAge(); calcTimeDiff();
+    const bill = Math.max(0, num("#billAmount")), ppl = Math.max(1, Math.floor(num("#splitPeople", 1)));
+    const taxTip = bill * ((clamp(num("#billTax"), 0, 100) + clamp(num("#billTip"), 0, 100)) / 100);
+    const totalBill = bill + taxTip;
+    $("#splitPerPerson").textContent = inr(totalBill / ppl); $("#splitTaxTipTotal").textContent = inr(taxTip); $("#splitGrandTotal").textContent = inr(totalBill);
 
-  function updateTimeMath(sign) {
-    const base = parseTimeSec(document.getElementById("baseTime").value);
-    const h = Number(document.getElementById("addHrs").value) || 0;
-    const m = Number(document.getElementById("addMins").value) || 0;
-    const s = Number(document.getElementById("addSecs").value) || 0;
-    const delta = h * 3600 + m * 60 + s;
-    document.getElementById("timeMathResult").textContent = fmtSec(base + sign * delta);
-  }
+    const td = Math.max(0, num("#testDistance")), fc = Math.max(0.01, num("#fuelConsumed", 0.01)), tripD = Math.max(0, num("#tripDistance")), pp = Math.max(0, num("#petrolPrice"));
+    const kmpl = td / fc, reqL = tripD / kmpl;
+    $("#mileageKmpl").textContent = kmpl.toFixed(2) + " km/L"; $("#fuelRequired").textContent = reqL.toFixed(2) + " L"; $("#totalPetrolCost").textContent = inr(reqL * pp);
+    const kAvg = Math.max(0.1, num("#knownAvg", 45)), kDist = Math.max(0, num("#knownTripDist")), kPrice = Math.max(0, num("#knownFuelPrice")), kL = kDist / kAvg;
+    $("#knownLitresNeeded").textContent = kL.toFixed(2) + " L"; $("#knownPetrolCost").textContent = inr(kL * kPrice); $("#knownCostPerKm").textContent = inr(kPrice / kAvg) + "/km";
+    const tDiff = Math.max(0, num("#tankOdoDiff")), tRef = Math.max(0.01, num("#tankRefillL", 0.01)), tPrice = Math.max(0, num("#tankFuelPrice")), tAvg = tDiff / tRef;
+    $("#tankMileage").textContent = tAvg.toFixed(2) + " km/L"; $("#tankCostPerKm").textContent = inr(tPrice / tAvg) + "/km";
 
-  let lastTimeSign = 1;
-  document.getElementById("btnAddTime").addEventListener("click", function () {
-    lastTimeSign = 1;
-    updateTimeMath(1);
-  });
-  document.getElementById("btnSubTime").addEventListener("click", function () {
-    lastTimeSign = -1;
-    updateTimeMath(-1);
-  });
-  ["baseTime", "addHrs", "addMins", "addSecs"].forEach(function (id) {
-    document.getElementById(id).addEventListener("input", function () {
-      updateTimeMath(lastTimeSign);
-    });
-  });
+    const orig = Math.max(0, num("#origPrice")), disc = clamp(num("#discountPct"), 0, 100), saved = orig * (disc / 100);
+    $("#savedAmount").textContent = inr(saved); $("#finalPrice").textContent = inr(orig - saved);
 
-  function updateTimeDiff() {
-    const sSec = parseTimeSec(document.getElementById("diffStart").value);
-    let eSec = parseTimeSec(document.getElementById("diffEnd").value);
-    if (eSec < sSec) eSec += 86400;
-    const diff = eSec - sSec;
-    const hrs = Math.floor(diff / 3600);
-    const mins = Math.floor((diff % 3600) / 60);
-    document.getElementById("diffFormatted").textContent = hrs + "h " + mins + "m";
-    document.getElementById("diffDecimal").textContent = (diff / 3600).toFixed(2) + " hrs";
-  }
+    const gAmt = Math.max(0, num("#gstAmount")), gRate = clamp(num("#gstRate"), 0, 100);
+    let net, tax, gross;
+    if ($("#gstIncl").checked) { gross = gAmt; net = gAmt / (1 + gRate / 100); tax = gross - net; }
+    else { net = gAmt; tax = gAmt * (gRate / 100); gross = net + tax; }
+    $("#gstNetAmount").textContent = inr(net); $("#gstTaxAmount").textContent = inr(tax); $("#gstGrossAmount").textContent = inr(gross);
 
-  ["diffStart", "diffEnd"].forEach(function (id) {
-    document.getElementById(id).addEventListener("input", updateTimeDiff);
-  });
-  updateTimeMath(1);
-  updateTimeDiff();
-
-  // 1. Split Bill Calculator
-  function calcSplitBill() {
-    const bill = Math.max(0, Number(document.getElementById("billAmount").value) || 0);
-    const people = Math.max(1, Math.floor(Number(document.getElementById("splitPeople").value) || 1));
-    const taxPct = Math.max(0, Number(document.getElementById("billTax").value) || 0);
-    const tipPct = Math.max(0, Number(document.getElementById("billTip").value) || 0);
-
-    const taxTip = bill * ((taxPct + tipPct) / 100);
-    const grandTotal = bill + taxTip;
-    const perPerson = grandTotal / people;
-
-    document.getElementById("splitPerPerson").textContent = fmtINR(perPerson);
-    document.getElementById("splitTaxTipTotal").textContent = fmtINR(taxTip);
-    document.getElementById("splitGrandTotal").textContent = fmtINR(grandTotal);
-  }
-
-  ["billAmount", "splitPeople", "billTax", "billTip"].forEach(function (id) {
-    document.getElementById(id).addEventListener("input", calcSplitBill);
-  });
-  calcSplitBill();
-
-  // 2. Mileage Calculator (Section 1: From Test Ride)
-  function calcMileage() {
-    const dist = Math.max(0, Number(document.getElementById("testDistance").value) || 0);
-    const fuel = Math.max(0, Number(document.getElementById("fuelConsumed").value) || 0);
-    const trip = Math.max(0, Number(document.getElementById("tripDistance").value) || 0);
-    const price = Math.max(0, Number(document.getElementById("petrolPrice").value) || 0);
-
-    const kmpl = fuel > 0 ? dist / fuel : 0;
-    const fuelReq = kmpl > 0 ? trip / kmpl : 0;
-    const totalCost = fuelReq * price;
-
-    document.getElementById("mileageKmpl").textContent = kmpl.toFixed(2) + " km/L";
-    document.getElementById("fuelRequired").textContent = fuelReq.toFixed(2) + " L";
-    document.getElementById("totalPetrolCost").textContent = fmtINR(totalCost);
-  }
-
-  ["testDistance", "fuelConsumed", "tripDistance", "petrolPrice"].forEach(function (id) {
-    document.getElementById(id).addEventListener("input", calcMileage);
-  });
-  calcMileage();
-
-  // 2B. Mileage Calculator (Section 2: Known Bike Average)
-  function calcKnownBikeMileage() {
-    const avg = Math.max(0, Number(document.getElementById("knownAvg").value) || 0);
-    const dist = Math.max(0, Number(document.getElementById("knownTripDist").value) || 0);
-    const price = Math.max(0, Number(document.getElementById("knownFuelPrice").value) || 0);
-
-    const litresNeeded = avg > 0 ? dist / avg : 0;
-    const totalCost = litresNeeded * price;
-    const costPerKm = avg > 0 ? price / avg : 0;
-
-    document.getElementById("knownLitresNeeded").textContent = litresNeeded.toFixed(2) + " L";
-    document.getElementById("knownPetrolCost").textContent = fmtINR(totalCost);
-    document.getElementById("knownCostPerKm").textContent = fmtINR(costPerKm) + " / km";
-  }
-
-  ["knownAvg", "knownTripDist", "knownFuelPrice"].forEach(function (id) {
-    document.getElementById(id).addEventListener("input", calcKnownBikeMileage);
-  });
-  calcKnownBikeMileage();
-
-  // 3. Discount Calculator
-  function calcDiscount() {
-    const orig = Math.max(0, Number(document.getElementById("origPrice").value) || 0);
-    const discPct = Math.min(100, Math.max(0, Number(document.getElementById("discountPct").value) || 0));
-
-    const saved = orig * (discPct / 100);
-    const finalAmt = orig - saved;
-
-    document.getElementById("savedAmount").textContent = fmtINR(saved);
-    document.getElementById("finalPrice").textContent = fmtINR(finalAmt);
-  }
-
-  ["origPrice", "discountPct"].forEach(function (id) {
-    document.getElementById(id).addEventListener("input", calcDiscount);
-  });
-  calcDiscount();
-
-  // 4. GST Calculator
-  function calcGST() {
-    const amt = Math.max(0, Number(document.getElementById("gstAmount").value) || 0);
-    const rate = Math.max(0, Number(document.getElementById("gstRate").value) || 0);
-    const modeRadio = document.querySelector("input[name='gstMode']:checked");
-    const isInclusive = modeRadio ? modeRadio.value === "inclusive" : false;
-
-    let net = 0;
-    let gst = 0;
-    let gross = 0;
-
-    if (isInclusive) {
-      gross = amt;
-      net = rate > -100 ? amt / (1 + rate / 100) : amt;
-      gst = gross - net;
+    const P = Math.max(0, num("#loanPrincipal")), rAnnual = clamp(num("#loanRate"), 0, 100);
+    const n = Math.max(1, Math.floor(num("#loanTenure", 1))) * ($("#loanTenureUnit").value === "years" ? 12 : 1);
+    let emi, totalPayable, totalInterest;
+    if ($("#emiFlat").checked) {
+      totalInterest = (P * rAnnual * (n / 12)) / 100;
+      totalPayable = P + totalInterest;
+      emi = totalPayable / n;
     } else {
-      net = amt;
-      gst = net * (rate / 100);
-      gross = net + gst;
+      const r = rAnnual / 12 / 100;
+      emi = r === 0 ? P / n : (P * r * Math.pow(1 + r, n)) / (Math.pow(1 + r, n) - 1);
+      totalPayable = emi * n;
+      totalInterest = totalPayable - P;
     }
+    $("#emiMonthly").textContent = inr(emi); $("#emiTotalInterest").textContent = inr(totalInterest); $("#emiTotalPayable").textContent = inr(totalPayable);
 
-    const half = (gst / 2).toFixed(2);
-    document.getElementById("gstNetAmount").textContent = fmtINR(net);
-    document.getElementById("gstTaxAmount").textContent = fmtINR(gst);
-    document.getElementById("gstGrossAmount").textContent = fmtINR(gross);
-    document.getElementById("gstSplitLabel").textContent =
-      "GST (CGST ₹" + half + " + SGST ₹" + half + ")";
+    const w = Math.max(0, num("#bmiWeight")), h = Math.max(0, num("#bmiHeight")) / 100;
+    const bmi = h > 0 ? w / (h * h) : 0;
+    $("#bmiValue").textContent = bmi.toFixed(1);
+    $("#bmiCategory").textContent = bmi < 18.5 ? "Underweight" : bmi < 25 ? "Normal" : bmi < 30 ? "Overweight" : "Obese";
+
+    const a = num("#pctPart"), b = num("#pctWhole"), x = num("#pctOf");
+    $("#pctShare").textContent = b !== 0 ? ((a / b) * 100).toFixed(2) + "%" : "—";
+    $("#pctChange").textContent = a !== 0 ? (((b - a) / Math.abs(a)) * 100).toFixed(2) + "%" : "—";
+    $("#pctResult").textContent = ((x / 100) * b).toFixed(2);
   }
 
-  ["gstAmount", "gstRate"].forEach(function (id) {
-    document.getElementById(id).addEventListener("input", calcGST);
-  });
-  document.querySelectorAll("input[name='gstMode']").forEach(function (r) {
-    r.addEventListener("change", calcGST);
-  });
-  document.querySelectorAll(".gst-preset").forEach(function (btn) {
-    btn.addEventListener("click", function () {
-      document.getElementById("gstRate").value = btn.getAttribute("data-rate");
-      calcGST();
-    });
-  });
-  calcGST();
-
-  // 5. EMI Calculator
-  function calcEMI() {
-    const p = Math.max(0, Number(document.getElementById("emiPrincipal").value) || 0);
-    const annualRate = Math.max(0, Number(document.getElementById("emiRate").value) || 0);
-    const rawTenure = Math.max(1, Math.floor(Number(document.getElementById("emiTenure").value) || 1));
-    const unit = document.getElementById("emiTenureUnit").value;
-    const months = unit === "years" ? rawTenure * 12 : rawTenure;
-
-    if (p <= 0 || months <= 0) {
-      document.getElementById("emiMonthly").textContent = fmtINR(0);
-      document.getElementById("emiTotalInterest").textContent = fmtINR(0);
-      document.getElementById("emiTotalPayment").textContent = fmtINR(0);
-      return;
-    }
-
-    const r = annualRate / 12 / 100;
-    let emi = 0;
-    if (r === 0) {
-      emi = p / months;
+  const units = {
+    length: { m: 1, km: 1000, cm: 0.01, mm: 0.001, mi: 1609.344, ft: 0.3048, in: 0.0254 },
+    weight: { kg: 1, g: 0.001, lb: 0.45359237, oz: 0.0283495231 },
+    temp: { C: "C", F: "F", K: "K" }
+  };
+  function populateUnits() {
+    const cat = $("#convCategory").value, keys = Object.keys(units[cat]);
+    $("#convFrom").innerHTML = keys.map((k) => `<option value="${k}">${k}</option>`).join("");
+    $("#convTo").innerHTML = keys.map((k, i) => `<option value="${k}" ${i === 1 ? "selected" : ""}>${k}</option>`).join("");
+    calcConvert();
+  }
+  function calcConvert() {
+    const cat = $("#convCategory").value, v = num("#convValue"), from = $("#convFrom").value, to = $("#convTo").value;
+    let out = v;
+    if (cat === "temp") {
+      const c = from === "F" ? ((v - 32) * 5) / 9 : from === "K" ? v - 273.15 : v;
+      out = to === "F" ? (c * 9) / 5 + 32 : to === "K" ? c + 273.15 : c;
     } else {
-      const factor = Math.pow(1 + r, months);
-      emi = (p * r * factor) / (factor - 1);
+      out = (v * units[cat][from]) / units[cat][to];
     }
-
-    const totalPayment = emi * months;
-    const totalInterest = totalPayment - p;
-
-    document.getElementById("emiMonthly").textContent = fmtINR(emi);
-    document.getElementById("emiTotalInterest").textContent = fmtINR(totalInterest);
-    document.getElementById("emiTotalPayment").textContent = fmtINR(totalPayment);
+    $("#convResult").textContent = `${Number.isFinite(out) ? out.toFixed(4) : "—"} ${to}`;
   }
 
-  ["emiPrincipal", "emiRate", "emiTenure", "emiTenureUnit"].forEach(function (id) {
-    document.getElementById(id).addEventListener("input", calcEMI);
-    document.getElementById(id).addEventListener("change", calcEMI);
-  });
-  calcEMI();
-});
+  $$(".gst-preset").forEach((b) => b.addEventListener("click", () => { $("#gstRate").value = b.dataset.rate; calcAll(); }));
+  $("#convCategory").addEventListener("change", populateUnits);
+  ["#convValue", "#convFrom", "#convTo"].forEach((id) => $(id).addEventListener("input", calcConvert));
+  document.addEventListener("input", calcAll);
+  document.addEventListener("change", calcAll);
+
+  populateUnits();
+  calcAll();
+})();
 </script>
 </body>
 </html>
