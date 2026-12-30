@@ -7,6 +7,7 @@
   <title>Multi-Tool Calculator</title>
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
   <style>
     :root {
       --primary: #4f46e5;
@@ -267,6 +268,35 @@
     .history-item:last-child {
       border-bottom: none;
     }
+
+    /* EV Charge Styles */
+    .ev-result-box {
+      background: linear-gradient(135deg, var(--primary) 0%, #6366f1 100%);
+      color: #fff;
+      border-radius: 0.95rem;
+      padding: 1.2rem;
+    }
+    .ev-progress-zone {
+      height: 14px;
+      border-radius: 7px;
+      overflow: hidden;
+      background-color: #e2e8f0;
+    }
+    .ev-observed-panel {
+      background-color: #f8fafc;
+      border: 1px dashed #cbd5e1;
+      border-radius: 0.85rem;
+      padding: 0.9rem;
+    }
+    .ev-chart-wrapper {
+      position: relative;
+      height: 210px;
+      width: 100%;
+    }
+    .ev-saved-toast {
+      font-size: 0.76rem;
+      transition: opacity 0.3s ease;
+    }
   </style>
 </head>
 <body>
@@ -276,7 +306,7 @@
       <i class="bi bi-calculator"></i>
     </div>
     <h1 class="h3 fw-bold text-dark mb-1">Multi-Tool Calculator</h1>
-    <p class="text-secondary small mb-0">Core tools up front &middot; More calculators inside the dropdown &middot; Keyboard supported</p>
+    <p class="text-secondary small mb-0">Core tools up front · More calculators inside the dropdown · Keyboard supported</p>
   </header>
 
   <div class="row justify-content-center">
@@ -304,6 +334,9 @@
             <i class="bi bi-caret-down-fill" style="font-size:0.75rem"></i>
           </button>
           <div class="more-menu" id="moreMenu" role="menu">
+            <button class="more-item" role="menuitem" data-target="#pane-ev" data-label="EV Charge" type="button">
+              <i class="bi bi-ev-front"></i>EV Charge (20–80%)
+            </button>
             <button class="more-item" role="menuitem" data-target="#pane-split" data-label="Split Bill" type="button">
               <i class="bi bi-receipt"></i>Split Bill
             </button>
@@ -342,15 +375,15 @@
                 <div class="col-3"><button type="button" class="btn calc-btn btn-op w-100" data-action="clear">AC</button></div>
                 <div class="col-3"><button type="button" class="btn calc-btn btn-op w-100" data-action="backspace"><i class="bi bi-backspace"></i></button></div>
                 <div class="col-3"><button type="button" class="btn calc-btn btn-op w-100" data-val="%">%</button></div>
-                <div class="col-3"><button type="button" class="btn calc-btn btn-op w-100" data-val="/">&divide;</button></div>
+                <div class="col-3"><button type="button" class="btn calc-btn btn-op w-100" data-val="/">÷</button></div>
                 <div class="col-3"><button type="button" class="btn calc-btn btn-num w-100" data-val="7">7</button></div>
                 <div class="col-3"><button type="button" class="btn calc-btn btn-num w-100" data-val="8">8</button></div>
                 <div class="col-3"><button type="button" class="btn calc-btn btn-num w-100" data-val="9">9</button></div>
-                <div class="col-3"><button type="button" class="btn calc-btn btn-op w-100" data-val="*">&times;</button></div>
+                <div class="col-3"><button type="button" class="btn calc-btn btn-op w-100" data-val="*">×</button></div>
                 <div class="col-3"><button type="button" class="btn calc-btn btn-num w-100" data-val="4">4</button></div>
                 <div class="col-3"><button type="button" class="btn calc-btn btn-num w-100" data-val="5">5</button></div>
                 <div class="col-3"><button type="button" class="btn calc-btn btn-num w-100" data-val="6">6</button></div>
-                <div class="col-3"><button type="button" class="btn calc-btn btn-op w-100" data-val="-">&minus;</button></div>
+                <div class="col-3"><button type="button" class="btn calc-btn btn-op w-100" data-val="-">−</button></div>
                 <div class="col-3"><button type="button" class="btn calc-btn btn-num w-100" data-val="1">1</button></div>
                 <div class="col-3"><button type="button" class="btn calc-btn btn-num w-100" data-val="2">2</button></div>
                 <div class="col-3"><button type="button" class="btn calc-btn btn-num w-100" data-val="3">3</button></div>
@@ -402,30 +435,30 @@
           </div>
           <div class="row g-2 mb-2">
             <div class="col-3 col-sm-2"><button type="button" class="btn btn-sci w-100" data-sci="tan">tan</button></div>
-            <div class="col-3 col-sm-2"><button type="button" class="btn btn-sci w-100" data-sci="sqrt">&radic;x</button></div>
-            <div class="col-3 col-sm-2"><button type="button" class="btn btn-sci w-100" data-sci="sq">x&sup2;</button></div>
-            <div class="col-3 col-sm-2"><button type="button" class="btn btn-sci w-100" data-sci="cube">x&sup3;</button></div>
+            <div class="col-3 col-sm-2"><button type="button" class="btn btn-sci w-100" data-sci="sqrt">√x</button></div>
+            <div class="col-3 col-sm-2"><button type="button" class="btn btn-sci w-100" data-sci="sq">x²</button></div>
+            <div class="col-3 col-sm-2"><button type="button" class="btn btn-sci w-100" data-sci="cube">x³</button></div>
             <div class="col-6 col-sm-2"><button type="button" class="btn btn-sci w-100" data-sci="log">log</button></div>
             <div class="col-6 col-sm-2"><button type="button" class="btn btn-sci w-100" data-sci="ln">ln</button></div>
           </div>
           <div class="row g-2">
             <div class="col-3"><button type="button" class="btn calc-btn btn-op w-100" data-sval="(">(</button></div>
             <div class="col-3"><button type="button" class="btn calc-btn btn-op w-100" data-sval=")">)</button></div>
-            <div class="col-3"><button type="button" class="btn calc-btn btn-op w-100" data-sval="^">x&#7512;</button></div>
+            <div class="col-3"><button type="button" class="btn calc-btn btn-op w-100" data-sval="^">xᵘ</button></div>
             <div class="col-3"><button type="button" class="btn calc-btn btn-op w-100" data-saction="clear">AC</button></div>
             <div class="col-3"><button type="button" class="btn calc-btn btn-num w-100" data-sval="7">7</button></div>
             <div class="col-3"><button type="button" class="btn calc-btn btn-num w-100" data-sval="8">8</button></div>
             <div class="col-3"><button type="button" class="btn calc-btn btn-num w-100" data-sval="9">9</button></div>
-            <div class="col-3"><button type="button" class="btn calc-btn btn-op w-100" data-sval="/">&divide;</button></div>
+            <div class="col-3"><button type="button" class="btn calc-btn btn-op w-100" data-sval="/">÷</button></div>
             <div class="col-3"><button type="button" class="btn calc-btn btn-num w-100" data-sval="4">4</button></div>
             <div class="col-3"><button type="button" class="btn calc-btn btn-num w-100" data-sval="5">5</button></div>
             <div class="col-3"><button type="button" class="btn calc-btn btn-num w-100" data-sval="6">6</button></div>
-            <div class="col-3"><button type="button" class="btn calc-btn btn-op w-100" data-sval="*">&times;</button></div>
+            <div class="col-3"><button type="button" class="btn calc-btn btn-op w-100" data-sval="*">×</button></div>
             <div class="col-3"><button type="button" class="btn calc-btn btn-num w-100" data-sval="1">1</button></div>
             <div class="col-3"><button type="button" class="btn calc-btn btn-num w-100" data-sval="2">2</button></div>
             <div class="col-3"><button type="button" class="btn calc-btn btn-num w-100" data-sval="3">3</button></div>
-            <div class="col-3"><button type="button" class="btn calc-btn btn-op w-100" data-sval="-">&minus;</button></div>
-            <div class="col-3"><button type="button" class="btn calc-btn btn-sci w-100" data-sval="π">&pi;</button></div>
+            <div class="col-3"><button type="button" class="btn calc-btn btn-op w-100" data-sval="-">−</button></div>
+            <div class="col-3"><button type="button" class="btn calc-btn btn-sci w-100" data-sval="π">π</button></div>
             <div class="col-3"><button type="button" class="btn calc-btn btn-num w-100" data-sval="0">0</button></div>
             <div class="col-3"><button type="button" class="btn calc-btn btn-num w-100" data-sval=".">.</button></div>
             <div class="col-3"><button type="button" class="btn calc-btn btn-op w-100" data-sval="+">+</button></div>
@@ -439,7 +472,7 @@
       <!-- 3. AGE -->
       <div class="calc-pane" id="pane-age" role="tabpanel">
         <div class="calc-card p-3 p-sm-4">
-          <h2 class="h6 fw-bold mb-3">Age &amp; Milestone Calculator</h2>
+          <h2 class="h6 fw-bold mb-3">Age & Milestone Calculator</h2>
           <div class="row g-3 mb-4">
             <div class="col-sm-6"><label class="form-label small fw-semibold" for="birthDate">Date of Birth</label><input type="date" class="form-control" id="birthDate"></div>
             <div class="col-sm-6"><label class="form-label small fw-semibold" for="targetDate">Age at Date</label><input type="date" class="form-control" id="targetDate"></div>
@@ -451,8 +484,8 @@
           </div>
           <div class="row g-3">
             <div class="col-sm-4"><div class="stat-box"><div class="stat-val fs-5" id="totalDaysLived">0</div><div class="stat-lbl">Total Days</div></div></div>
-            <div class="col-sm-4"><div class="stat-box"><div class="stat-val fs-5" id="nextBirthdayDays">&mdash;</div><div class="stat-lbl">Next Birthday</div></div></div>
-            <div class="col-sm-4"><div class="stat-box"><div class="stat-val fs-5" id="zodiacSign">&mdash;</div><div class="stat-lbl">Zodiac Sign</div></div></div>
+            <div class="col-sm-4"><div class="stat-box"><div class="stat-val fs-5" id="nextBirthdayDays">—</div><div class="stat-lbl">Next Birthday</div></div></div>
+            <div class="col-sm-4"><div class="stat-box"><div class="stat-val fs-5" id="zodiacSign">—</div><div class="stat-lbl">Zodiac Sign</div></div></div>
           </div>
         </div>
       </div>
@@ -468,7 +501,7 @@
             <div class="col-4 col-sm-2"><label class="form-label small fw-semibold" for="addSecs">Seconds</label><input type="number" class="form-control" id="addSecs" value="0" min="0"></div>
             <div class="col-12 col-sm-2 d-flex gap-1">
               <button type="button" class="btn btn-primary w-50 fw-bold" id="btnAddTime">+</button>
-              <button type="button" class="btn btn-outline-primary w-50 fw-bold" id="btnSubTime">&minus;</button>
+              <button type="button" class="btn btn-outline-primary w-50 fw-bold" id="btnSubTime">−</button>
             </div>
           </div>
           <div class="p-3 rounded-3 bg-light border d-flex justify-content-between align-items-center">
@@ -523,6 +556,154 @@
         </div>
       </div>
 
+      <!-- MORE: EV CHARGE (20-80%) -->
+      <div class="calc-pane" id="pane-ev" role="tabpanel">
+        <div class="calc-card p-3 p-sm-4">
+          <div class="d-flex justify-content-between align-items-start mb-3">
+            <div>
+              <h2 class="h6 fw-bold mb-1"><i class="bi bi-ev-front me-1 text-primary"></i>EV 20–80% Charge Calculator</h2>
+              <p class="text-muted small mb-0">Enter your current battery % to estimate time, cost & curve.</p>
+            </div>
+            <span id="evSavedBadge" class="badge bg-success-subtle text-success border border-success-subtle ev-saved-toast opacity-0">Saved</span>
+          </div>
+
+          <div class="mb-2">
+            <label for="evPreset" class="form-label fw-semibold small">Select Vehicle Preset</label>
+            <select id="evPreset" class="form-select">
+              <option value="2.9,0.35" selected>Ather Rizta S / Z (2.9 kWh) — 350W Standard Charger</option>
+              <option value="2.9,0.45">Ather Rizta S / Z (2.9 kWh) — 450W Charger</option>
+              <option value="2.9,0.70">Ather Rizta (2.9 kWh) — 700W Duo Charger</option>
+              <option value="3.5,0.90">Ather Rizta (3.5 kWh) — 900W Charger</option>
+              <option value="3.7,0.70">Ather Rizta Z (3.7 kWh) — 700W Duo Charger</option>
+              <option value="3.0,0.75">Ola S1 Air / X (3.0 kWh) — 750W Charger</option>
+              <option value="4.0,0.75">Ola S1 Pro (4.0 kWh) — 750W Charger</option>
+              <option value="3.04,0.65">TVS iQube (3.04 kWh) — 650W Charger</option>
+              <option value="2.9,0.80">Bajaj Chetak (2.9 kWh) — 800W Charger</option>
+              <option value="30.2,3.3">Tata Nexon EV MR (30.2 kWh) — 3.3 kW Home AC</option>
+              <option value="40.5,7.2">Tata Nexon EV LR (40.5 kWh) — 7.2 kW Fast AC</option>
+              <option value="24,3.3">Tata Tiago EV (24 kWh) — 3.3 kW Home AC</option>
+              <option value="custom">Custom Battery & Charger</option>
+            </select>
+          </div>
+
+          <div class="row g-2 mb-3">
+            <div class="col-6">
+              <label for="evBatteryKwh" class="form-label small fw-semibold text-muted mb-1">Battery Capacity (kWh)</label>
+              <input type="number" id="evBatteryKwh" class="form-control form-control-sm" step="0.1" min="0.5" value="2.9" placeholder="e.g. 2.9">
+            </div>
+            <div class="col-6">
+              <label for="evChargerKw" class="form-label small fw-semibold text-muted mb-1">Charger Speed (kW)</label>
+              <input type="number" id="evChargerKw" class="form-control form-control-sm" step="0.05" min="0.1" value="0.35" placeholder="e.g. 0.35">
+              <div class="form-text mt-0" style="font-size: 0.7rem;">350W = 0.35 kW, 700W = 0.70 kW</div>
+            </div>
+          </div>
+
+          <div class="row g-2 mb-3">
+            <div class="col-6">
+              <label for="evCurrentPct" class="form-label fw-semibold small">Current Charge (%)</label>
+              <input type="number" id="evCurrentPct" class="form-control form-control-lg border-primary" min="0" max="100" value="45" placeholder="e.g. 45">
+            </div>
+            <div class="col-6">
+              <label for="evTargetPct" class="form-label fw-semibold small">Target Charge (%)</label>
+              <input type="number" id="evTargetPct" class="form-control form-control-lg" min="1" max="100" value="80">
+            </div>
+          </div>
+
+          <div class="row g-2 mb-3">
+            <div class="col-4">
+              <div class="d-flex justify-content-between align-items-center mb-1">
+                <label for="evStartTime" class="form-label fw-semibold small mb-0">Start Time</label>
+                <button type="button" class="btn btn-link p-0 text-decoration-none" style="font-size:0.72rem" id="evNowBtn">Now</button>
+              </div>
+              <input type="time" id="evStartTime" class="form-control form-control-sm">
+            </div>
+            <div class="col-4">
+              <label class="form-label fw-semibold small d-block">Mode</label>
+              <div class="btn-group btn-group-sm w-100" role="group">
+                <input type="radio" class="btn-check" name="evTimeOfDay" id="evModeDay" value="day" autocomplete="off">
+                <label class="btn btn-outline-warning text-dark" for="evModeDay">Day</label>
+                <input type="radio" class="btn-check" name="evTimeOfDay" id="evModeNight" value="night" autocomplete="off" checked>
+                <label class="btn btn-outline-primary" for="evModeNight">Night</label>
+              </div>
+            </div>
+            <div class="col-4">
+              <label for="evUnitRate" class="form-label fw-semibold small">Rate (₹/unit)</label>
+              <input type="number" id="evUnitRate" class="form-control form-control-sm" step="0.1" min="0" value="10.0">
+            </div>
+          </div>
+
+          <div class="mb-3">
+            <div class="d-flex justify-content-between align-items-center">
+              <button class="btn btn-link p-0 fw-semibold text-decoration-none" style="font-size:0.85rem" type="button" id="evToggleObserved">
+                ▸ Use Observed Rate (% / min)
+              </button>
+              <button class="btn btn-link btn-sm text-secondary p-0 text-decoration-none" type="button" id="evResetDefaultBtn">
+                Reset Default
+              </button>
+            </div>
+
+            <div id="evObservedSection" class="ev-observed-panel mt-2 d-none">
+              <div class="form-check form-switch mb-2">
+                <input class="form-check-input" type="checkbox" role="switch" id="evUseRealRate">
+                <label class="form-check-label small fw-semibold" for="evUseRealRate">
+                  Calculate using my observed charging rate
+                </label>
+              </div>
+              <div class="row g-2">
+                <div class="col-6">
+                  <label for="evObsPct" class="form-label small fw-semibold text-muted mb-1">Observed % Gained</label>
+                  <input type="number" id="evObsPct" class="form-control form-control-sm" min="1" max="100" value="10">
+                </div>
+                <div class="col-6">
+                  <label for="evObsMin" class="form-label small fw-semibold text-muted mb-1">In Time (minutes)</label>
+                  <input type="number" id="evObsMin" class="form-control form-control-sm" min="1" value="30">
+                </div>
+                <div class="col-12">
+                  <div class="small text-primary" id="evObsRatePreview">Rate: 3.0 min per 1% (~20.0% per hr)</div>
+                </div>
+              </div>
+              <div class="d-flex justify-content-end mt-2">
+                <button type="button" class="btn btn-sm btn-primary" id="evSaveSpeedBtn">Save My Settings</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="mb-3">
+            <div class="d-flex justify-content-between small text-muted mb-1">
+              <span id="evBarCurrentLabel">Current: 45%</span>
+              <span id="evBarNeededLabel">Need: +35%</span>
+              <span id="evBarTargetLabel">Target: 80%</span>
+            </div>
+            <div class="progress ev-progress-zone">
+              <div id="evBarCurrent" class="progress-bar bg-success" role="progressbar" style="width: 45%"></div>
+              <div id="evBarNeeded" class="progress-bar bg-warning progress-bar-striped progress-bar-animated" role="progressbar" style="width: 35%"></div>
+            </div>
+          </div>
+
+          <div class="ev-result-box text-center mb-3">
+            <div class="small opacity-75 mb-1" id="evCalcFormula">80% − 45% = 35% to charge</div>
+            <div class="display-6 fw-bold mb-1" id="evTimeResult">3h 11m</div>
+            <div class="small" id="evFinishTimeResult">Unplug at ~01:41 PM</div>
+            <hr class="border-light opacity-25 my-2">
+            <div class="row g-1 small text-center">
+              <div class="col-4" id="evEnergyNeeded">~1.12 kWh</div>
+              <div class="col-4 fw-semibold" id="evCostResult">Cost: ~₹11.17</div>
+              <div class="col-4" id="evLossNote">Loss: ~10%</div>
+            </div>
+          </div>
+
+          <div>
+            <div class="d-flex justify-content-between align-items-center mb-1">
+              <span class="fw-semibold small text-secondary">Battery % vs Time</span>
+              <span class="small text-muted">Projected curve</span>
+            </div>
+            <div class="ev-chart-wrapper">
+              <canvas id="evChargeChart"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+
       <!-- MORE: SPLIT BILL -->
       <div class="calc-pane" id="pane-split" role="tabpanel">
         <div class="calc-card p-3 p-sm-4">
@@ -544,7 +725,7 @@
       <!-- MORE: MILEAGE -->
       <div class="calc-pane" id="pane-mileage" role="tabpanel">
         <div class="calc-card p-3 p-sm-4 mb-4">
-          <h2 class="h6 fw-bold mb-3"><i class="bi bi-fuel-pump me-1 text-primary"></i>1. Test-Ride Mileage &amp; Trip Cost</h2>
+          <h2 class="h6 fw-bold mb-3"><i class="bi bi-fuel-pump me-1 text-primary"></i>1. Test-Ride Mileage & Trip Cost</h2>
           <div class="row g-3 mb-4">
             <div class="col-sm-6"><label class="form-label small fw-semibold" for="testDistance">Test Distance (km)</label><input type="number" class="form-control" id="testDistance" value="150" min="0" step="0.1"></div>
             <div class="col-sm-6"><label class="form-label small fw-semibold" for="fuelConsumed">Fuel Used (L)</label><input type="number" class="form-control" id="fuelConsumed" value="3.5" min="0.01" step="0.01"></div>
@@ -608,7 +789,7 @@
               <input type="radio" class="btn-check" name="gstMode" id="gstExcl" value="exclusive" checked>
               <label class="btn btn-outline-primary" for="gstExcl">Exclusive (+)</label>
               <input type="radio" class="btn-check" name="gstMode" id="gstIncl" value="inclusive">
-              <label class="btn btn-outline-primary" for="gstIncl">Inclusive (&minus;)</label>
+              <label class="btn btn-outline-primary" for="gstIncl">Inclusive (−)</label>
             </div>
           </div>
           <div class="row g-3 mb-3">
@@ -640,7 +821,7 @@
           </div>
           <div class="row g-3">
             <div class="col-sm-6"><div class="stat-box highlight"><div class="stat-val" id="bmiValue">0.0</div><div class="stat-lbl">BMI</div></div></div>
-            <div class="col-sm-6"><div class="stat-box"><div class="stat-val fs-5" id="bmiCategory">&mdash;</div><div class="stat-lbl">Category</div></div></div>
+            <div class="col-sm-6"><div class="stat-box"><div class="stat-val fs-5" id="bmiCategory">—</div><div class="stat-lbl">Category</div></div></div>
           </div>
         </div>
       </div>
@@ -660,7 +841,7 @@
             </div>
             <div class="col-sm-4"><label class="form-label small fw-semibold" for="convValue">Value</label><input type="number" class="form-control" id="convValue" value="1" step="any"></div>
             <div class="col-sm-4">
-              <label class="form-label small fw-semibold" for="convFrom">From &rarr; To</label>
+              <label class="form-label small fw-semibold" for="convFrom">From → To</label>
               <div class="input-group">
                 <select class="form-select" id="convFrom"></select>
                 <select class="form-select" id="convTo"></select>
@@ -677,7 +858,7 @@
       <!-- MORE: PERCENT -->
       <div class="calc-pane" id="pane-pct" role="tabpanel">
         <div class="calc-card p-3 p-sm-4">
-          <h2 class="h6 fw-bold mb-3"><i class="bi bi-graph-up-arrow me-1 text-primary"></i>Percentage Change &amp; Share</h2>
+          <h2 class="h6 fw-bold mb-3"><i class="bi bi-graph-up-arrow me-1 text-primary"></i>Percentage Change & Share</h2>
           <div class="row g-3 mb-4">
             <div class="col-sm-4"><label class="form-label small fw-semibold" for="pctPart">Value A</label><input type="number" class="form-control" id="pctPart" value="250" step="any"></div>
             <div class="col-sm-4"><label class="form-label small fw-semibold" for="pctWhole">Value B / Base</label><input type="number" class="form-control" id="pctWhole" value="1000" step="any"></div>
@@ -685,7 +866,7 @@
           </div>
           <div class="row g-3">
             <div class="col-sm-4"><div class="stat-box highlight"><div class="stat-val fs-5" id="pctShare">0%</div><div class="stat-lbl">A is % of B</div></div></div>
-            <div class="col-sm-4"><div class="stat-box"><div class="stat-val fs-5" id="pctChange">0%</div><div class="stat-lbl">Change (A &rarr; B)</div></div></div>
+            <div class="col-sm-4"><div class="stat-box"><div class="stat-val fs-5" id="pctChange">0%</div><div class="stat-lbl">Change (A → B)</div></div></div>
             <div class="col-sm-4"><div class="stat-box"><div class="stat-val fs-5" id="pctResult">0.00</div><div class="stat-lbl">X% of B</div></div></div>
           </div>
         </div>
@@ -709,6 +890,7 @@
   const moreBtn = $("#moreBtn");
   const moreMenu = $("#moreMenu");
   const moreLabel = $("#moreLabel");
+  let evCustomTimeSet = false;
 
   function closeMoreMenu() {
     moreMenu.classList.remove("open");
@@ -727,6 +909,10 @@
     $$(".calc-pane").forEach((p) => {
       p.classList.toggle("active", "#" + p.id === targetSelector);
     });
+    if (targetSelector === "#pane-ev" && typeof evCalculate === "function") {
+      if (!evCustomTimeSet) setEvDefaultStartTime();
+      setTimeout(evCalculate, 30);
+    }
   }
 
   $$(".tab-btn[data-target]").forEach((btn) => {
@@ -944,6 +1130,316 @@
     $("#diffDecimal").textContent = (diff / 3600).toFixed(2) + " hrs";
   }
 
+  // EV Charge Calculator
+  const EV_SETTINGS_KEY = "ev_calc_settings_v3";
+  const evPreset = $("#evPreset");
+  const evBatteryKwh = $("#evBatteryKwh");
+  const evChargerKw = $("#evChargerKw");
+  const evCurrentPct = $("#evCurrentPct");
+  const evTargetPct = $("#evTargetPct");
+  const evStartTimeInput = $("#evStartTime");
+  const evNowBtn = $("#evNowBtn");
+  const evUnitRate = $("#evUnitRate");
+  const evModeDay = $("#evModeDay");
+  const evModeNight = $("#evModeNight");
+  const evToggleObserved = $("#evToggleObserved");
+  const evObservedSection = $("#evObservedSection");
+  const evUseRealRate = $("#evUseRealRate");
+  const evObsPct = $("#evObsPct");
+  const evObsMin = $("#evObsMin");
+  const evObsRatePreview = $("#evObsRatePreview");
+  const evSaveSpeedBtn = $("#evSaveSpeedBtn");
+  const evResetDefaultBtn = $("#evResetDefaultBtn");
+  const evSavedBadge = $("#evSavedBadge");
+
+  let evChart = null;
+  let evBadgeTimeout = null;
+
+  function showEvSavedBadge(text = "Saved") {
+    evSavedBadge.textContent = text;
+    evSavedBadge.classList.remove("opacity-0");
+    clearTimeout(evBadgeTimeout);
+    evBadgeTimeout = setTimeout(() => evSavedBadge.classList.add("opacity-0"), 1600);
+  }
+
+  function setEvObservedOpen(open) {
+    evObservedSection.classList.toggle("d-none", !open);
+    evToggleObserved.textContent = open
+      ? "▾ Hide Observed Rate (% / min)"
+      : "▸ Use Observed Rate (% / min)";
+  }
+
+  function setEvDefaultStartTime() {
+    const now = new Date();
+    evStartTimeInput.value = `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
+  }
+
+  function saveEvSettings(showToast = false) {
+    const data = {
+      preset: evPreset.value,
+      batteryKwh: evBatteryKwh.value,
+      chargerKw: evChargerKw.value,
+      targetPct: evTargetPct.value,
+      unitRate: evUnitRate.value,
+      useRealRate: evUseRealRate.checked,
+      obsPct: evObsPct.value,
+      obsMin: evObsMin.value,
+      mode: evModeDay.checked ? "day" : "night"
+    };
+    try { localStorage.setItem(EV_SETTINGS_KEY, JSON.stringify(data)); } catch (e) {}
+    if (showToast) showEvSavedBadge("Settings saved");
+  }
+
+  function applyEvDefaults() {
+    evPreset.value = "2.9,0.35";
+    evBatteryKwh.value = "2.9";
+    evChargerKw.value = "0.35";
+    evTargetPct.value = "80";
+    evUnitRate.value = "10.0";
+    evUseRealRate.checked = false;
+    evObsPct.value = "10";
+    evObsMin.value = "30";
+    evModeNight.checked = true;
+    evCustomTimeSet = false;
+    setEvDefaultStartTime();
+  }
+
+  function loadEvSettings() {
+    applyEvDefaults();
+    try {
+      const saved = JSON.parse(localStorage.getItem(EV_SETTINGS_KEY));
+      if (saved) {
+        if (saved.preset) evPreset.value = saved.preset;
+        if (saved.batteryKwh) evBatteryKwh.value = saved.batteryKwh;
+        if (saved.chargerKw) evChargerKw.value = saved.chargerKw;
+        if (saved.targetPct) evTargetPct.value = saved.targetPct;
+        if (saved.unitRate !== undefined) evUnitRate.value = saved.unitRate;
+        if (typeof saved.useRealRate === "boolean") evUseRealRate.checked = saved.useRealRate;
+        if (saved.obsPct) evObsPct.value = saved.obsPct;
+        if (saved.obsMin) evObsMin.value = saved.obsMin;
+        if (saved.mode === "day") evModeDay.checked = true;
+        else evModeNight.checked = true;
+      }
+    } catch (e) {}
+    if (evUseRealRate.checked) setEvObservedOpen(true);
+  }
+
+  function formatEvTimeLabel(dateObj) {
+    return dateObj.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+  }
+
+  function renderEvChart(current, target, totalMinutes) {
+    const canvas = $("#evChargeChart");
+    if (!canvas || typeof Chart === "undefined") return;
+    const ctx = canvas.getContext("2d");
+    const labels = [];
+    const dataPoints = [];
+
+    const startDate = new Date();
+    if (evStartTimeInput.value) {
+      const [sh, sm] = evStartTimeInput.value.split(":").map(Number);
+      startDate.setHours(sh, sm, 0, 0);
+    }
+
+    const steps = 6;
+    if (totalMinutes <= 0 || target <= current) {
+      labels.push(formatEvTimeLabel(startDate));
+      dataPoints.push(current);
+    } else {
+      for (let i = 0; i <= steps; i++) {
+        const frac = i / steps;
+        const pointDate = new Date(startDate.getTime() + totalMinutes * frac * 60000);
+        labels.push(formatEvTimeLabel(pointDate));
+        dataPoints.push(Number((current + (target - current) * frac).toFixed(1)));
+      }
+    }
+
+    if (evChart) {
+      evChart.data.labels = labels;
+      evChart.data.datasets[0].data = dataPoints;
+      evChart.update();
+      return;
+    }
+
+    evChart = new Chart(ctx, {
+      type: "line",
+      data: {
+        labels,
+        datasets: [{
+          label: "Battery %",
+          data: dataPoints,
+          borderColor: "#4f46e5",
+          backgroundColor: "rgba(79, 70, 229, 0.14)",
+          borderWidth: 2.5,
+          fill: true,
+          tension: 0.25,
+          pointRadius: 3.5,
+          pointBackgroundColor: "#4f46e5"
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            callbacks: { label: (c) => ` ${c.parsed.y}%` }
+          }
+        },
+        scales: {
+          y: {
+            min: 0,
+            max: 100,
+            ticks: { stepSize: 20, callback: (v) => v + "%" }
+          },
+          x: {
+            ticks: { maxRotation: 0, autoSkip: true, maxTicksLimit: 7 }
+          }
+        }
+      }
+    });
+  }
+
+  function evCalculate() {
+    const capacity = parseFloat(evBatteryKwh.value) || 0;
+    const charger = parseFloat(evChargerKw.value) || 0;
+    const ratePerUnit = Math.max(0, parseFloat(evUnitRate.value) || 0);
+    const current = Math.min(100, Math.max(0, parseFloat(evCurrentPct.value) || 0));
+    const target = Math.min(100, Math.max(1, parseFloat(evTargetPct.value) || 80));
+
+    const pctNeeded = Math.max(0, target - current);
+    const isDay = evModeDay.checked;
+    const lossFactor = isDay ? 1.15 : 1.10;
+    const lossLabel = isDay ? "Loss: ~15% (Day)" : "Loss: ~10% (Night)";
+
+    $("#evBarCurrent").style.width = `${current}%`;
+    $("#evBarNeeded").style.width = `${pctNeeded}%`;
+    $("#evBarCurrentLabel").textContent = `Current: ${current}%`;
+    $("#evBarTargetLabel").textContent = `Target: ${target}%`;
+    $("#evBarNeededLabel").textContent = `Need: +${pctNeeded}%`;
+
+    const formulaEl = $("#evCalcFormula");
+    const timeEl = $("#evTimeResult");
+    const finishEl = $("#evFinishTimeResult");
+    const energyEl = $("#evEnergyNeeded");
+    const costEl = $("#evCostResult");
+    const lossEl = $("#evLossNote");
+
+    if (pctNeeded <= 0) {
+      formulaEl.textContent = `Already at or above ${target}%`;
+      timeEl.textContent = "0 min";
+      finishEl.textContent = "No charging needed";
+      energyEl.textContent = "0.00 kWh";
+      costEl.textContent = "Cost: ₹0.00";
+      lossEl.textContent = lossLabel;
+      renderEvChart(current, target, 0);
+      return;
+    }
+
+    let totalMinutes = 0;
+    const totalEnergy = (pctNeeded / 100) * capacity * lossFactor;
+    const totalCost = totalEnergy * ratePerUnit;
+
+    if (evUseRealRate.checked) {
+      const p = parseFloat(evObsPct.value) || 0;
+      const m = parseFloat(evObsMin.value) || 0;
+      if (p <= 0 || m <= 0) {
+        formulaEl.textContent = "Enter valid observed % and minutes";
+        timeEl.textContent = "--";
+        finishEl.textContent = "--";
+        return;
+      }
+      const minPerPct = m / p;
+      const pctPerHr = (60 / minPerPct).toFixed(1);
+      evObsRatePreview.textContent = `Rate: ${minPerPct.toFixed(1)} min per 1% (~${pctPerHr}% per hr)`;
+
+      const timeMultiplier = isDay ? 1.05 : 1.0;
+      totalMinutes = Math.round(pctNeeded * minPerPct * timeMultiplier);
+      formulaEl.textContent = `${target}% − ${current}% = ${pctNeeded}% (saved observed rate)`;
+    } else {
+      if (capacity <= 0 || charger <= 0) {
+        formulaEl.textContent = "Enter valid battery & charger values";
+        timeEl.textContent = "--";
+        finishEl.textContent = "--";
+        return;
+      }
+      totalMinutes = Math.round((totalEnergy / charger) * 60);
+      formulaEl.textContent = `${target}% − ${current}% = ${pctNeeded}% to charge`;
+    }
+
+    const h = Math.floor(totalMinutes / 60);
+    const m = totalMinutes % 60;
+
+    timeEl.textContent = h > 0 ? `${h}h ${m}m` : `${m} min`;
+    energyEl.textContent = `~${totalEnergy.toFixed(2)} kWh`;
+    costEl.textContent = `Cost: ~₹${totalCost.toFixed(2)}`;
+    lossEl.textContent = lossLabel;
+
+    if (evStartTimeInput.value) {
+      const [sh, sm] = evStartTimeInput.value.split(":").map(Number);
+      const endDate = new Date();
+      endDate.setHours(sh, sm + totalMinutes, 0, 0);
+      finishEl.textContent = `Unplug at ~${formatEvTimeLabel(endDate)}`;
+    } else {
+      finishEl.textContent = "";
+    }
+
+    renderEvChart(current, target, totalMinutes);
+  }
+
+  evNowBtn.addEventListener("click", () => {
+    evCustomTimeSet = false;
+    setEvDefaultStartTime();
+    evCalculate();
+  });
+
+  evStartTimeInput.addEventListener("input", () => {
+    evCustomTimeSet = true;
+  });
+
+  evToggleObserved.addEventListener("click", () => {
+    setEvObservedOpen(evObservedSection.classList.contains("d-none"));
+  });
+
+  evResetDefaultBtn.addEventListener("click", () => {
+    try { localStorage.removeItem(EV_SETTINGS_KEY); } catch (e) {}
+    applyEvDefaults();
+    setEvObservedOpen(false);
+    evCalculate();
+    showEvSavedBadge("Reset to Ather 2.9");
+  });
+
+  evUseRealRate.addEventListener("change", () => { saveEvSettings(false); evCalculate(); });
+
+  evPreset.addEventListener("change", () => {
+    if (evPreset.value === "custom") {
+      evBatteryKwh.focus();
+    } else {
+      const [kwh, kw] = evPreset.value.split(",");
+      evBatteryKwh.value = kwh;
+      evChargerKw.value = kw;
+      evUseRealRate.checked = false;
+    }
+    saveEvSettings(false);
+    evCalculate();
+  });
+
+  [evBatteryKwh, evChargerKw].forEach((el) => {
+    el.addEventListener("input", () => {
+      evPreset.value = "custom";
+      evUseRealRate.checked = false;
+      saveEvSettings(false);
+      evCalculate();
+    });
+  });
+
+  evSaveSpeedBtn.addEventListener("click", () => saveEvSettings(true));
+
+  [evCurrentPct, evTargetPct, evStartTimeInput, evUnitRate, evModeDay, evModeNight, evObsPct, evObsMin].forEach((el) => {
+    el.addEventListener("input", () => { saveEvSettings(false); evCalculate(); });
+    el.addEventListener("change", () => { saveEvSettings(false); evCalculate(); });
+  });
+
   function calcAll() {
     calcAge(); calcTimeDiff();
     const bill = Math.max(0, num("#billAmount")), ppl = Math.max(1, Math.floor(num("#splitPeople", 1)));
@@ -1023,6 +1519,8 @@
   document.addEventListener("input", calcAll);
   document.addEventListener("change", calcAll);
 
+  loadEvSettings();
+  evCalculate();
   populateUnits();
   calcAll();
 })();
