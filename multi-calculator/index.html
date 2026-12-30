@@ -1224,9 +1224,13 @@
     if (evUseRealRate.checked) setEvObservedOpen(true);
   }
 
-  function formatEvTimeLabel(dateObj) {
-    return dateObj.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
-  }
+ function formatEvTimeLabel(dateObj) {
+  return dateObj.toLocaleTimeString("en-US", {
+    hour: "numeric",
+    minute: "2-digit",
+    hour12: true
+  });
+}
 
   function renderEvChart(current, target, totalMinutes) {
     const canvas = $("#evChargeChart");
