@@ -216,7 +216,7 @@
             text-align: center;
         }
 
-        .hidden { display: none; }
+        .hidden { display: none !important; }
 
         .section-title {
             font-size: 16px;
@@ -352,10 +352,88 @@
             padding: 20px 0;
         }
 
+        /* TV PAIRING */
+
+        .tv-pair-box {
+            background: #0f172a;
+            border: 1px solid var(--card-border);
+            border-radius: 12px;
+            padding: 18px;
+            margin: 12px 0;
+            text-align: center;
+        }
+
+        .tv-pair-box h3 {
+            margin: 0 0 8px;
+            font-size: 18px;
+        }
+
+        .tv-pair-box p {
+            color: var(--text-muted);
+            font-size: 13px;
+            line-height: 1.5;
+            margin: 5px 0 12px;
+        }
+
+        .tv-pair-content {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 22px;
+            flex-wrap: wrap;
+            margin: 16px 0;
+        }
+
+        #qrCode {
+            width: 170px;
+            height: 170px;
+            background: white;
+            padding: 8px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        #qrCode img,
+        #qrCode canvas {
+            max-width: 100%;
+            max-height: 100%;
+        }
+
+        .pair-code {
+            font-size: 34px;
+            font-weight: 800;
+            letter-spacing: 5px;
+            color: #f8fafc;
+            margin: 8px 0;
+        }
+
+        .pair-expiry {
+            font-size: 12px;
+            color: var(--accent-amber);
+        }
+
+        .pair-status {
+            font-size: 13px;
+            color: #60a5fa;
+            margin-top: 12px;
+            line-height: 1.5;
+        }
+
+        .pair-success {
+            color: #4ade80;
+        }
+
         @media(max-width:480px) {
             body { padding: 20px 12px; }
             .container { padding: 20px 16px; }
             .row { gap: 8px; }
+
+            .tv-pair-content {
+                flex-direction: column;
+                gap: 12px;
+            }
         }
     </style>
 </head>
@@ -365,11 +443,50 @@
 <div class="container">
 
     <div id="loginView" class="login-box">
+
         <div>
             <h2>Cloud Temp Link Saver</h2>
             <p class="subtitle" style="margin-bottom:0;">
                 Send links between your phone, laptop, and TV in seconds—no signup or password setup required.
             </p>
+        </div>
+
+        <!-- TV PAIRING SECTION -->
+
+        <div class="tv-pair-box">
+
+            <h3>📺 Connect TV with Phone</h3>
+
+            <p>
+                Scan this QR code using your phone,
+                or enter the code manually on your phone.
+            </p>
+
+            <div class="tv-pair-content">
+
+                <div>
+                    <div id="qrCode">
+                        <span style="color:#111;font-size:12px;">Generating QR...</span>
+                    </div>
+                    <p>Scan QR code</p>
+                </div>
+
+                <div>
+                    <div class="pair-code" id="pairCodeDisplay">------</div>
+                    <p>Manual pairing code</p>
+                    <div class="pair-expiry" id="pairExpiry">Preparing...</div>
+                </div>
+
+            </div>
+
+            <div class="pair-status" id="pairStatus">
+                Preparing your TV connection...
+            </div>
+
+        </div>
+
+        <div style="text-align:center;color:var(--text-muted);font-size:12px;">
+            OR LOGIN MANUALLY
         </div>
 
         <input type="tel" id="loginNumberInput"
@@ -379,9 +496,11 @@
             onkeydown="if(event.key==='Enter') handleLogin()">
 
         <button class="primary-btn" onclick="handleLogin()">Open My Links</button>
+
         <p id="loginError" class="error-msg"></p>
 
         <div class="feature-summary">
+
             <p class="feature-summary-title">How It Works</p>
 
             <div class="feature-item">
@@ -398,18 +517,21 @@
                 <strong>3-Digit PIN Lock & No Session Timeout</strong>
                 Optionally lock individual links behind a 3-digit PIN, and stay signed in until you click Logout.
             </div>
+
         </div>
     </div>
 
     <div id="appView" class="hidden">
 
         <div class="top-bar">
+
             <div class="top-bar-left">
                 <h2>Link Saver</h2>
                 <span class="user-pill">#<span id="activeNumberDisplay"></span></span>
             </div>
 
             <button class="logout-btn" onclick="handleLogout()">Logout</button>
+
         </div>
 
         <div class="form-group">
@@ -419,6 +541,7 @@
         </div>
 
         <div class="row">
+
             <input type="password" id="pinInput"
                 maxlength="3"
                 inputmode="numeric"
@@ -427,6 +550,7 @@
             <label class="checkbox-label">
                 <input type="checkbox" id="pinCheck"> Pin to top
             </label>
+
         </div>
 
         <button class="primary-btn" id="saveBtn" onclick="saveLink()">Save Link</button>
@@ -434,23 +558,40 @@
         <div class="section-title">Active Links</div>
 
         <div id="linkContainer" class="empty-state">Loading links from cloud...</div>
+
     </div>
 
 </div>
 
+<!-- QR CODE LIBRARY -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
 <script>
+
     // ==========================================
     // CONFIGURATION
     // ==========================================
 
-    const API_URL = "https://small-credit-6581.kingpubg389.workers.dev/api/links";
+    const API_BASE =
+        "https://small-credit-6581.kingpubg389.workers.dev";
+
+    const API_URL = API_BASE + "/api/links";
 
     const STORAGE_KEY = "cloudLinkSaver_userNumber_v1";
+
     const SYNC_INTERVAL = 15000;
+
+    const PAIR_CHECK_INTERVAL = 3000;
 
     let syncIntervalId = null;
     let savedLinks = [];
     let isSaving = false;
+
+    let pairPollToken = null;
+    let pairPollInterval = null;
+    let pairCountdownInterval = null;
+    let pairExpiryTime = null;
+    let pairSessionStarting = false;
 
     // ==========================================
     // PWA SETUP
@@ -497,6 +638,7 @@
     }
 
     async function apiRequest(url, options = {}) {
+
         const response = await fetch(url, {
             cache: "no-store",
             ...options
@@ -511,14 +653,19 @@
         }
 
         if (!response.ok || data.status === "error") {
-            throw new Error(data.message || "Server error: " + response.status);
+            throw new Error(
+                data.message || "Server error: " + response.status
+            );
         }
 
         return data;
     }
 
     function showError(message) {
-        const container = document.getElementById("linkContainer");
+
+        const container =
+            document.getElementById("linkContainer");
+
         container.innerHTML =
             `<span style="color:var(--danger);">${escapeHTML(message)}</span>`;
     }
@@ -528,12 +675,254 @@
     }
 
     // ==========================================
+    // TV PAIRING - GENERATE QR AND CODE
+    // ==========================================
+
+    async function startTVPairing() {
+
+        if (pairSessionStarting || getCurrentNumber()) return;
+
+        pairSessionStarting = true;
+
+        stopPairTimers();
+
+        const status =
+            document.getElementById("pairStatus");
+
+        const codeDisplay =
+            document.getElementById("pairCodeDisplay");
+
+        const expiryDisplay =
+            document.getElementById("pairExpiry");
+
+        const qrContainer =
+            document.getElementById("qrCode");
+
+        status.className = "pair-status";
+        status.textContent = "Generating a new pairing code...";
+
+        codeDisplay.textContent = "------";
+        expiryDisplay.textContent = "Preparing...";
+
+        qrContainer.innerHTML =
+            '<span style="color:#111;font-size:12px;">Generating QR...</span>';
+
+        try {
+
+            const data = await apiRequest(
+                API_BASE + "/api/pair/create",
+                {
+                    method: "POST"
+                }
+            );
+
+            if (!data.pairCode || !data.pollToken) {
+                throw new Error("Invalid pairing response.");
+            }
+
+            pairPollToken = data.pollToken;
+
+            pairExpiryTime =
+                Date.now() + (data.expiresIn * 1000);
+
+            codeDisplay.textContent = data.pairCode;
+
+            // QR URL for the phone
+            const pairURL = new URL(
+                "./pair.html",
+                window.location.href
+            );
+
+            pairURL.searchParams.set("code", data.pairCode);
+
+            qrContainer.innerHTML = "";
+
+            if (typeof QRCode !== "undefined") {
+
+                new QRCode(qrContainer, {
+                    text: pairURL.href,
+                    width: 154,
+                    height: 154,
+                    colorDark: "#000000",
+                    colorLight: "#ffffff",
+                    correctLevel: QRCode.CorrectLevel.M
+                });
+
+            } else {
+
+                qrContainer.innerHTML =
+                    '<span style="color:#111;font-size:12px;">QR unavailable. Use the code.</span>';
+
+            }
+
+            status.textContent =
+                "Waiting for your phone to connect...";
+
+            startPairCountdown();
+
+            pairPollInterval = setInterval(
+                checkPairingStatus,
+                PAIR_CHECK_INTERVAL
+            );
+
+        } catch (error) {
+
+            console.error("Pairing creation error:", error);
+
+            status.className = "pair-status";
+            status.textContent =
+                "Could not create pairing code. Retrying shortly...";
+
+            expiryDisplay.textContent = "Connection error";
+
+            setTimeout(() => {
+                if (!getCurrentNumber()) {
+                    startTVPairing();
+                }
+            }, 5000);
+
+        } finally {
+
+            pairSessionStarting = false;
+
+        }
+    }
+
+    // ==========================================
+    // TV PAIRING - COUNTDOWN
+    // ==========================================
+
+    function startPairCountdown() {
+
+        if (pairCountdownInterval) {
+            clearInterval(pairCountdownInterval);
+        }
+
+        function updateCountdown() {
+
+            const remaining = Math.max(
+                0,
+                Math.ceil((pairExpiryTime - Date.now()) / 1000)
+            );
+
+            const minutes = Math.floor(remaining / 60);
+            const seconds = remaining % 60;
+
+            document.getElementById("pairExpiry").textContent =
+                `Expires in ${minutes}:${String(seconds).padStart(2, "0")}`;
+
+            if (remaining <= 0) {
+
+                stopPairTimers();
+
+                document.getElementById("pairStatus").textContent =
+                    "Code expired. Generating a new code...";
+
+                startTVPairing();
+            }
+        }
+
+        updateCountdown();
+
+        pairCountdownInterval = setInterval(
+            updateCountdown,
+            1000
+        );
+    }
+
+    // ==========================================
+    // TV PAIRING - CHECK APPROVAL
+    // ==========================================
+
+    async function checkPairingStatus() {
+
+        if (!pairPollToken || getCurrentNumber()) return;
+
+        try {
+
+            const data = await apiRequest(
+                API_BASE +
+                "/api/pair/status?pollToken=" +
+                encodeURIComponent(pairPollToken)
+            );
+
+            if (data.status === "approved") {
+
+                if (!/^\d{4,15}$/.test(String(data.userNumber || ""))) {
+                    throw new Error("Invalid account received.");
+                }
+
+                stopPairTimers();
+
+                pairPollToken = null;
+
+                document.getElementById("pairStatus").className =
+                    "pair-status pair-success";
+
+                document.getElementById("pairStatus").textContent =
+                    "✓ TV connected! Loading your links...";
+
+                // Remember account on this TV
+                localStorage.setItem(
+                    STORAGE_KEY,
+                    data.userNumber
+                );
+
+                // Load the Link Saver workspace
+                updateAuthUI();
+
+                return;
+            }
+
+            if (data.status === "expired") {
+
+                stopPairTimers();
+
+                pairPollToken = null;
+
+                document.getElementById("pairStatus").textContent =
+                    "Code expired. Generating a new code...";
+
+                startTVPairing();
+            }
+
+        } catch (error) {
+
+            console.error("Pairing status error:", error);
+
+            // Keep trying until the session expires.
+            // Temporary network errors should not end pairing.
+
+        }
+    }
+
+    // ==========================================
+    // STOP PAIRING TIMERS
+    // ==========================================
+
+    function stopPairTimers() {
+
+        if (pairPollInterval) {
+            clearInterval(pairPollInterval);
+            pairPollInterval = null;
+        }
+
+        if (pairCountdownInterval) {
+            clearInterval(pairCountdownInterval);
+            pairCountdownInterval = null;
+        }
+    }
+
+    // ==========================================
     // LOGIN / LOGOUT
     // ==========================================
 
     function updateAuthUI() {
+
         const userNumber = getCurrentNumber();
-        const loggedIn = userNumber.length > 0;
+
+        const loggedIn =
+            /^\d{4,15}$/.test(userNumber);
 
         document.getElementById("loginView")
             .classList.toggle("hidden", loggedIn);
@@ -542,31 +931,51 @@
             .classList.toggle("hidden", !loggedIn);
 
         if (loggedIn) {
-            document.getElementById("activeNumberDisplay").textContent = userNumber;
+
+            stopPairTimers();
+            pairPollToken = null;
+
+            document.getElementById("activeNumberDisplay")
+                .textContent = userNumber;
 
             fetchLinks();
 
             if (!syncIntervalId) {
-                syncIntervalId = setInterval(fetchLinks, SYNC_INTERVAL);
+                syncIntervalId = setInterval(
+                    fetchLinks,
+                    SYNC_INTERVAL
+                );
             }
+
         } else {
+
             savedLinks = [];
 
             if (syncIntervalId) {
                 clearInterval(syncIntervalId);
                 syncIntervalId = null;
             }
+
+            startTVPairing();
         }
     }
 
     function handleLogin() {
-        const input = document.getElementById("loginNumberInput");
-        const errorEl = document.getElementById("loginError");
 
-        const cleaned = input.value.replace(/\D/g, "");
+        const input =
+            document.getElementById("loginNumberInput");
+
+        const errorEl =
+            document.getElementById("loginError");
+
+        const cleaned =
+            input.value.replace(/\D/g, "");
 
         if (cleaned.length < 4 || cleaned.length > 15) {
-            errorEl.textContent = "Please enter a number containing 4–15 digits.";
+
+            errorEl.textContent =
+                "Please enter a number containing 4–15 digits.";
+
             return;
         }
 
@@ -579,8 +988,13 @@
     }
 
     function handleLogout() {
+
+        if (!confirm("Logout from this device?")) return;
+
         localStorage.removeItem(STORAGE_KEY);
+
         savedLinks = [];
+
         updateAuthUI();
     }
 
@@ -589,24 +1003,30 @@
     // ==========================================
 
     async function fetchLinks() {
+
         const userNumber = getCurrentNumber();
 
         if (!userNumber) return;
 
-        const container = document.getElementById("linkContainer");
-
         try {
+
             const data = await apiRequest(
                 `${API_URL}?userNumber=${encodeURIComponent(userNumber)}`
             );
 
-            savedLinks = Array.isArray(data.links) ? data.links : [];
+            savedLinks = Array.isArray(data.links)
+                ? data.links
+                : [];
 
             renderLinks();
 
         } catch (error) {
+
             console.error("Fetch links error:", error);
-            showError("Error syncing with cloud. " + error.message);
+
+            showError(
+                "Error syncing with cloud. " + error.message
+            );
         }
     }
 
@@ -625,11 +1045,17 @@
         </svg>`;
 
     function renderLinks() {
-        const container = document.getElementById("linkContainer");
+
+        const container =
+            document.getElementById("linkContainer");
 
         if (!savedLinks.length) {
+
             container.className = "empty-state";
-            container.textContent = "No active links found for this number.";
+
+            container.textContent =
+                "No active links found for this number.";
+
             return;
         }
 
@@ -638,26 +1064,39 @@
         const now = Date.now();
 
         container.innerHTML = savedLinks.map(item => {
+
             const id = getLinkId(item.id);
-            const isPinned = Number(item.is_pinned) === 1;
+
+            const isPinned =
+                Number(item.is_pinned) === 1;
+
             const hasPin = Boolean(item.pin);
 
             const expiry = Number(item.expires_at);
-            const remaining = Math.max(0, expiry - now);
-            const timeLeft = Math.ceil(remaining / 60000);
+
+            const remaining = Math.max(
+                0,
+                expiry - now
+            );
+
+            const timeLeft =
+                Math.ceil(remaining / 60000);
 
             const safeURL = escapeHTML(item.url);
 
             let linkDisplay;
 
             if (hasPin) {
+
                 linkDisplay = `
                     <a class="link-url locked-url"
                        href="#"
                        onclick="accessLockedLink(${id}); return false;">
                        🔒 [Protected Link]
                     </a>`;
+
             } else {
+
                 linkDisplay = `
                     <a class="link-url"
                        href="${safeURL}"
@@ -669,16 +1108,20 @@
 
             return `
                 <div class="link-card ${isPinned ? "pinned" : ""}">
+
                     <div class="link-info">
+
                         ${linkDisplay}
 
                         <div class="badges">
                             ${hasPin ? '<span class="badge locked">PIN Protected</span>' : ""}
                             ${isPinned ? '<span class="badge pinned">Pinned</span>' : ""}
                         </div>
+
                     </div>
 
                     <div class="meta">
+
                         <div class="action-btns">
 
                             <button class="icon-btn pin-btn ${isPinned ? "active" : ""}"
@@ -698,9 +1141,12 @@
                         <span class="timer">
                             ${isPinned ? "Sticky" : "~" + timeLeft + "m"}
                         </span>
+
                     </div>
+
                 </div>
             `;
+
         }).join("");
     }
 
@@ -709,24 +1155,38 @@
     // ==========================================
 
     async function accessLockedLink(id) {
+
         const userNumber = getCurrentNumber();
 
         if (!userNumber) return;
 
-        const target = savedLinks.find(item => Number(item.id) === Number(id));
+        const target = savedLinks.find(
+            item => Number(item.id) === Number(id)
+        );
 
         if (!target) {
+
             alert("Link not found. Please refresh.");
+
             return;
         }
 
-        const enteredPin = prompt("Enter the 3-digit PIN to open this link:");
+        const enteredPin = prompt(
+            "Enter the 3-digit PIN to open this link:"
+        );
 
         if (enteredPin === null) return;
 
         if (enteredPin === target.pin) {
-            window.open(target.url, "_blank", "noopener,noreferrer");
+
+            window.open(
+                target.url,
+                "_blank",
+                "noopener,noreferrer"
+            );
+
         } else {
+
             alert("Incorrect PIN!");
         }
     }
@@ -736,64 +1196,94 @@
     // ==========================================
 
     async function saveLink() {
+
         const userNumber = getCurrentNumber();
 
         if (!userNumber || isSaving) return;
 
-        const input = document.getElementById("urlInput");
-        const pinInput = document.getElementById("pinInput");
-        const pinCheck = document.getElementById("pinCheck");
-        const saveBtn = document.getElementById("saveBtn");
+        const input =
+            document.getElementById("urlInput");
+
+        const pinInput =
+            document.getElementById("pinInput");
+
+        const pinCheck =
+            document.getElementById("pinCheck");
+
+        const saveBtn =
+            document.getElementById("saveBtn");
 
         let url = input.value.trim();
+
         const pin = pinInput.value.trim();
+
         const isPinned = pinCheck.checked;
 
         if (!url) {
+
             alert("Please enter a URL.");
+
             return;
         }
 
-        if (!url.startsWith("http://") && !url.startsWith("https://")) {
+        if (
+            !url.startsWith("http://") &&
+            !url.startsWith("https://")
+        ) {
+
             url = "https://" + url;
         }
 
         try {
+
             const parsedURL = new URL(url);
 
             if (!["http:", "https:"].includes(parsedURL.protocol)) {
+
                 alert("Only HTTP and HTTPS links are allowed.");
+
                 return;
             }
 
             url = parsedURL.href;
 
         } catch {
+
             alert("Please enter a valid URL.");
+
             return;
         }
 
         if (pin && !/^\d{3}$/.test(pin)) {
+
             alert("PIN must be exactly 3 digits.");
+
             return;
         }
 
         isSaving = true;
+
         saveBtn.disabled = true;
+
         saveBtn.textContent = "Saving...";
 
         try {
+
             await apiRequest(API_URL, {
+
                 method: "POST",
+
                 headers: {
                     "Content-Type": "application/json"
                 },
+
                 body: JSON.stringify({
                     userNumber,
                     url,
                     pin: pin || null,
                     isPinned
                 })
+
             });
 
             input.value = "";
@@ -803,12 +1293,17 @@
             await fetchLinks();
 
         } catch (error) {
+
             console.error("Save error:", error);
+
             alert("Failed to save link: " + error.message);
 
         } finally {
+
             isSaving = false;
+
             saveBtn.disabled = false;
+
             saveBtn.textContent = "Save Link";
         }
     }
@@ -818,34 +1313,47 @@
     // ==========================================
 
     async function togglePin(id) {
+
         const userNumber = getCurrentNumber();
 
         if (!userNumber) return;
 
-        const item = savedLinks.find(link => Number(link.id) === Number(id));
+        const item = savedLinks.find(
+            link => Number(link.id) === Number(id)
+        );
 
         if (!item) return;
 
-        const currentPinStatus = Number(item.is_pinned) === 1;
+        const currentPinStatus =
+            Number(item.is_pinned) === 1;
 
         try {
+
             await apiRequest(`${API_URL}/pin`, {
+
                 method: "PATCH",
+
                 headers: {
                     "Content-Type": "application/json"
                 },
+
                 body: JSON.stringify({
                     userNumber,
                     id: Number(id),
                     isPinned: !currentPinStatus
                 })
+
             });
 
             await fetchLinks();
 
         } catch (error) {
+
             console.error("Pin error:", error);
-            alert("Could not update pin status: " + error.message);
+
+            alert(
+                "Could not update pin status: " + error.message
+            );
         }
     }
 
@@ -854,6 +1362,7 @@
     // ==========================================
 
     async function deleteLink(id) {
+
         const userNumber = getCurrentNumber();
 
         if (!userNumber) return;
@@ -863,6 +1372,7 @@
         }
 
         try {
+
             await apiRequest(
                 `${API_URL}?userNumber=${encodeURIComponent(userNumber)}&id=${encodeURIComponent(id)}`,
                 {
@@ -873,8 +1383,12 @@
             await fetchLinks();
 
         } catch (error) {
+
             console.error("Delete error:", error);
-            alert("Could not delete link: " + error.message);
+
+            alert(
+                "Could not delete link: " + error.message
+            );
         }
     }
 
