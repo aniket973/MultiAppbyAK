@@ -2,418 +2,305 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#111827">
-  <title>Connect TV - Link Saver</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0f172a">
+<title>Connect TV - Link Saver</title>
 
-  <style>
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
+<style>
+* { box-sizing:border-box; margin:0; padding:0; }
 
-    body {
-      min-height: 100vh;
-      background: #0b1120;
-      color: #f8fafc;
-      font-family: Arial, sans-serif;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
-    }
-
-    .container {
-      width: 100%;
-      max-width: 420px;
-      background: #151e30;
-      border: 1px solid #273449;
-      border-radius: 18px;
-      padding: 28px 22px;
-      text-align: center;
-    }
-
-    .logo {
-      font-size: 38px;
-      margin-bottom: 12px;
-    }
-
-    h1 {
-      font-size: 25px;
-      margin-bottom: 10px;
-    }
-
-    .subtitle {
-      color: #94a3b8;
-      font-size: 14px;
-      line-height: 1.6;
-      margin-bottom: 25px;
-    }
-
-    .account-box {
-      background: #0d1728;
-      border: 1px solid #29384f;
-      border-radius: 12px;
-      padding: 18px;
-      margin-bottom: 20px;
-    }
-
-    .account-label {
-      color: #94a3b8;
-      font-size: 12px;
-      margin-bottom: 8px;
-    }
-
-    .account-number {
-      font-size: 22px;
-      font-weight: bold;
-      letter-spacing: 1px;
-    }
-
-    input {
-      width: 100%;
-      padding: 15px;
-      border-radius: 10px;
-      border: 1px solid #34445e;
-      background: #0d1728;
-      color: white;
-      font-size: 19px;
-      text-align: center;
-      outline: none;
-      margin-bottom: 15px;
-    }
-
-    input:focus {
-      border-color: #38bdf8;
-    }
-
-    .code-input {
-      letter-spacing: 8px;
-      font-weight: bold;
-    }
-
-    button {
-      width: 100%;
-      padding: 15px;
-      border: none;
-      border-radius: 10px;
-      background: #2563eb;
-      color: white;
-      font-size: 16px;
-      font-weight: bold;
-      cursor: pointer;
-      margin-top: 5px;
-    }
-
-    button:disabled {
-      opacity: 0.5;
-      cursor: not-allowed;
-    }
-
-    .secondary {
-      background: #263449;
-      margin-top: 12px;
-    }
-
-    .status {
-      margin-top: 18px;
-      font-size: 14px;
-      line-height: 1.6;
-      color: #94a3b8;
-      overflow-wrap: anywhere;
-    }
-
-    .success {
-      color: #4ade80;
-    }
-
-    .error {
-      color: #f87171;
-    }
-
-    .hidden {
-      display: none;
-    }
-
-    .divider {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      color: #64748b;
-      font-size: 12px;
-      margin: 22px 0;
-    }
-
-    .divider::before,
-    .divider::after {
-      content: "";
-      flex: 1;
-      height: 1px;
-      background: #34445e;
-    }
-
-    a {
-      color: #60a5fa;
-      text-decoration: none;
-    }
-
-    .footer {
-      margin-top: 25px;
-      font-size: 12px;
-      color: #64748b;
-    }
-  </style>
+body {
+    min-height:100vh;
+    background:#0b1120;
+    color:#f8fafc;
+    font-family:Arial,sans-serif;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:20px;
+}
+.container {
+    width:100%;
+    max-width:420px;
+    background:#151e30;
+    border:1px solid #273449;
+    border-radius:18px;
+    padding:28px 22px;
+    text-align:center;
+}
+.logo { font-size:38px; margin-bottom:12px; }
+h1 { font-size:25px; margin-bottom:10px; }
+.subtitle {
+    color:#94a3b8;
+    font-size:14px;
+    line-height:1.6;
+    margin-bottom:20px;
+}
+.account-box {
+    background:#0d1728;
+    border:1px solid #29384f;
+    border-radius:12px;
+    padding:18px;
+    margin-bottom:16px;
+}
+.account-label { color:#94a3b8; font-size:12px; margin-bottom:8px; }
+.account-number { font-size:22px; font-weight:bold; letter-spacing:1px; }
+input {
+    width:100%;
+    padding:15px;
+    border-radius:10px;
+    border:1px solid #34445e;
+    background:#0d1728;
+    color:white;
+    font-size:18px;
+    text-align:center;
+    outline:none;
+    margin-bottom:12px;
+}
+input:focus { border-color:#38bdf8; }
+.code-input { letter-spacing:8px; font-weight:bold; }
+button {
+    width:100%;
+    padding:15px;
+    border:none;
+    border-radius:10px;
+    background:#2563eb;
+    color:white;
+    font-size:16px;
+    font-weight:bold;
+    cursor:pointer;
+    margin-top:5px;
+}
+button:disabled { opacity:.5; cursor:not-allowed; }
+.secondary { background:#263449; margin-top:12px; }
+.status {
+    margin-top:16px;
+    font-size:14px;
+    line-height:1.6;
+    color:#94a3b8;
+    overflow-wrap:anywhere;
+}
+.success { color:#4ade80; }
+.error { color:#f87171; }
+.hidden { display:none !important; }
+.divider {
+    display:flex;
+    align-items:center;
+    gap:12px;
+    color:#64748b;
+    font-size:12px;
+    margin:22px 0;
+}
+.divider::before,.divider::after {
+    content:"";
+    flex:1;
+    height:1px;
+    background:#34445e;
+}
+.footer { margin-top:25px; font-size:12px; color:#64748b; }
+</style>
 </head>
 
 <body>
-
-  <div class="container">
+<div class="container">
 
     <div class="logo">📺</div>
-
     <h1>Connect your TV</h1>
-
     <p class="subtitle">
-      Connect your Link Saver account to your TV
-      using a simple pairing code.
+        Connect your phone and TV to the same Link Saver account.
     </p>
 
-    <!-- Account detected -->
     <div id="accountSection">
-
-      <div class="account-box">
-        <div class="account-label">YOUR LINK SAVER ACCOUNT</div>
-        <div class="account-number" id="accountNumber">
-          Checking...
+        <div class="account-box">
+            <div class="account-label">LINK SAVER ACCOUNT</div>
+            <div class="account-number" id="accountNumber">Checking...</div>
         </div>
-      </div>
-
-      <button id="connectBtn" onclick="connectTV()">
-        Connect TV
-      </button>
-
-      <p class="status" id="accountStatus"></p>
-
     </div>
 
-    <!-- Login required -->
     <div id="loginSection" class="hidden">
+        <div class="account-box">
+            <p style="margin-bottom:10px;">Enter your Link Saver mobile number.</p>
+            <p class="subtitle" style="margin:0;">
+                You only need to do this once on this phone.
+            </p>
+        </div>
 
-      <div class="account-box">
-        <p style="margin-bottom: 10px;">No account detected on this phone.</p>
-        <p class="subtitle" style="margin: 0;">
-          First log in to Link Saver, then return to this page.
-        </p>
-      </div>
+        <input type="tel"
+            id="mobileNumber"
+            inputmode="numeric"
+            maxlength="15"
+            placeholder="Enter mobile number">
 
-      <button onclick="openLogin()">
-        Open Link Saver Login
-      </button>
-
-      <button class="secondary" onclick="checkAccount()">
-        I've logged in - Check again
-      </button>
-
+        <button class="secondary" onclick="saveMobileNumber()">
+            Continue
+        </button>
     </div>
 
-    <div class="divider">OR ENTER CODE MANUALLY</div>
+    <div class="divider">PAIRING CODE</div>
 
     <input
-      type="text"
-      id="pairCode"
-      class="code-input"
-      maxlength="6"
-      inputmode="numeric"
-      pattern="[0-9]*"
-      placeholder="000000"
-      autocomplete="one-time-code"
-    >
+        type="tel"
+        id="pairCode"
+        class="code-input"
+        maxlength="6"
+        inputmode="numeric"
+        pattern="[0-9]*"
+        placeholder="000000"
+        autocomplete="one-time-code">
 
-    <p class="subtitle" style="margin-bottom: 12px;">
-      Enter the six-digit code displayed on your TV.
+    <p class="subtitle" style="margin-bottom:12px;">
+        The code is automatically filled when you scan the TV QR.
+        Otherwise, enter it manually.
     </p>
 
-    <button class="secondary" id="manualBtn" onclick="connectTV()">
-      Connect using code
+    <button id="connectBtn" onclick="connectTV()">
+        Connect TV
+    </button>
+
+    <button class="secondary" onclick="openLinkSaver()">
+        Open Link Saver
     </button>
 
     <p class="status" id="mainStatus"></p>
 
-    <div class="footer">
-      Link Saver · MultiApp
-    </div>
+    <div class="footer">Link Saver · MultiApp</div>
+</div>
 
-  </div>
+<script>
+const API_URL = "https://small-credit-6581.kingpubg389.workers.dev";
+const STORAGE_KEY = "cloudLinkSaver_userNumber_v1";
 
-  <script>
-    const API_URL =
-      "https://small-credit-6581.kingpubg389.workers.dev";
+const accountNumber = document.getElementById("accountNumber");
+const accountSection = document.getElementById("accountSection");
+const loginSection = document.getElementById("loginSection");
+const mobileInput = document.getElementById("mobileNumber");
+const pairCodeInput = document.getElementById("pairCode");
+const connectBtn = document.getElementById("connectBtn");
+const mainStatus = document.getElementById("mainStatus");
 
-    const STORAGE_KEY =
-      "cloudLinkSaver_userNumber_v1";
+let isConnecting = false;
 
-    const accountSection =
-      document.getElementById("accountSection");
+// Read pairing code from TV QR URL.
+const params = new URLSearchParams(window.location.search);
+const urlCode = params.get("code");
 
-    const loginSection =
-      document.getElementById("loginSection");
+if (urlCode && /^\d{6}$/.test(urlCode)) {
+    pairCodeInput.value = urlCode;
+}
 
-    const accountNumber =
-      document.getElementById("accountNumber");
+function getSavedAccount() {
+    return localStorage.getItem(STORAGE_KEY) || "";
+}
 
-    const accountStatus =
-      document.getElementById("accountStatus");
+function checkAccount() {
+    const number = getSavedAccount();
 
-    const mainStatus =
-      document.getElementById("mainStatus");
-
-    const pairCodeInput =
-      document.getElementById("pairCode");
-
-    const connectBtn =
-      document.getElementById("connectBtn");
-
-    const manualBtn =
-      document.getElementById("manualBtn");
-
-    // Read code from QR URL
-    const params = new URLSearchParams(
-      window.location.search
-    );
-
-    const urlCode = params.get("code");
-
-    if (urlCode && /^\d{6}$/.test(urlCode)) {
-      pairCodeInput.value = urlCode;
-    }
-
-    // Detect existing Link Saver account
-    function getSavedAccount() {
-      return localStorage.getItem(STORAGE_KEY) || "";
-    }
-
-    function checkAccount() {
-      const number = getSavedAccount();
-
-      if (/^\d{4,15}$/.test(number)) {
+    if (/^\d{4,15}$/.test(number)) {
         accountNumber.textContent = number;
-
         accountSection.classList.remove("hidden");
         loginSection.classList.add("hidden");
-
-        accountStatus.textContent =
-          "Your account is ready to connect.";
-
-      } else {
-        accountSection.classList.add("hidden");
+    } else {
+        accountNumber.textContent = "Not connected";
+        accountSection.classList.remove("hidden");
         loginSection.classList.remove("hidden");
-      }
+    }
+}
+
+function saveMobileNumber() {
+    const number = mobileInput.value.replace(/\D/g,"");
+
+    if (!/^\d{4,15}$/.test(number)) {
+        showStatus("Enter a valid number containing 4–15 digits.","error");
+        return;
     }
 
-    // Open existing Link Saver
-    function openLogin() {
-      window.open(
-        "./index.html",
-        "_blank"
-      );
+    localStorage.setItem(STORAGE_KEY,number);
+    mobileInput.value = "";
+    checkAccount();
+    showStatus("Account ready. Connecting to TV...","success");
+
+    // If QR already supplied the code, connect immediately.
+    if (/^\d{6}$/.test(pairCodeInput.value.trim())) {
+        connectTV();
     }
+}
 
-    // Connect phone to TV
-    async function connectTV() {
+function openLinkSaver() {
+    window.location.href = "./index.html";
+}
 
-      const userNumber = getSavedAccount();
+function showStatus(message,type="") {
+    mainStatus.className = "status " + type;
+    mainStatus.textContent = message;
+}
 
-      const pairCode =
-        pairCodeInput.value.trim();
+async function connectTV() {
+    if (isConnecting) return;
 
-      if (!/^\d{6}$/.test(pairCode)) {
-        mainStatus.className = "status error";
-        mainStatus.textContent =
-          "Please enter a valid six-digit pairing code.";
+    const userNumber = getSavedAccount();
+    const pairCode = pairCodeInput.value.trim();
 
+    if (!/^\d{6}$/.test(pairCode)) {
+        showStatus("Please enter a valid six-digit pairing code.","error");
         pairCodeInput.focus();
         return;
-      }
+    }
 
-      if (!/^\d{4,15}$/.test(userNumber)) {
-        mainStatus.className = "status error";
-        mainStatus.textContent =
-          "Please log in to Link Saver on this phone first.";
-
-        checkAccount();
+    if (!/^\d{4,15}$/.test(userNumber)) {
+        loginSection.classList.remove("hidden");
+        showStatus("Enter your mobile number to continue.","error");
+        mobileInput.focus();
         return;
-      }
+    }
 
-      connectBtn.disabled = true;
-      manualBtn.disabled = true;
+    isConnecting = true;
+    connectBtn.disabled = true;
+    connectBtn.textContent = "Connecting...";
+    showStatus("Connecting your phone to the TV...");
 
-      mainStatus.className = "status";
-      mainStatus.textContent = "Connecting your TV...";
-
-      accountStatus.textContent =
-        "Please wait while we connect your TV.";
-
-      try {
-
-        const response = await fetch(
-          `${API_URL}/api/pair/approve`,
-          {
-            method: "POST",
-
-            headers: {
-              "Content-Type": "application/json"
-            },
-
-            body: JSON.stringify({
-              pairCode: pairCode,
-              userNumber: userNumber
+    try {
+        const response = await fetch(API_URL + "/api/pair/approve",{
+            method:"POST",
+            headers:{"Content-Type":"application/json"},
+            body:JSON.stringify({
+                pairCode:pairCode,
+                userNumber:userNumber
             })
-          }
-        );
+        });
 
         const result = await response.json();
 
         if (!response.ok || result.status !== "success") {
-          throw new Error(
-            result.message || "Could not connect TV."
-          );
+            throw new Error(result.message || "Could not connect TV.");
         }
 
-        mainStatus.className = "status success";
-        mainStatus.textContent =
-          "✓ TV connected successfully! You can now return to your TV.";
-
-        accountStatus.className = "status success";
-        accountStatus.textContent =
-          "Your Link Saver account has been connected.";
+        showStatus(
+            "✓ TV connected successfully! Your TV will now load your saved links.",
+            "success"
+        );
 
         connectBtn.textContent = "Connected";
-        manualBtn.textContent = "Connected";
 
-      } catch (error) {
-
-        mainStatus.className = "status error";
-        mainStatus.textContent = error.message;
-
+    } catch(error) {
+        showStatus(error.message || "Connection failed. Please try again.","error");
         connectBtn.disabled = false;
-        manualBtn.disabled = false;
+        connectBtn.textContent = "Connect TV";
 
-      }
+    } finally {
+        isConnecting = false;
     }
+}
 
-    // Only allow digits in pairing code
-    pairCodeInput.addEventListener("input", function() {
-      this.value = this.value
-        .replace(/\D/g, "")
-        .slice(0, 6);
-    });
+pairCodeInput.addEventListener("input",function() {
+    this.value = this.value.replace(/\D/g,"").slice(0,6);
+});
 
-    // Initial account check
-    checkAccount();
+mobileInput.addEventListener("input",function() {
+    this.value = this.value.replace(/\D/g,"").slice(0,15);
+});
 
-  </script>
-
+checkAccount();
+</script>
 </body>
 </html>
