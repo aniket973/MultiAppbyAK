@@ -2,444 +2,370 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Cloud Temp Link Saver</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cloud Temp Link Saver</title>
+<link rel="manifest" id="pwaManifest">
+<meta name="theme-color" content="#0f172a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Link Saver">
 
-    <link rel="manifest" id="pwaManifest">
-    <meta name="theme-color" content="#0f172a">
-    <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <meta name="apple-mobile-web-app-title" content="Link Saver">
+<style>
+:root {
+    --bg-color:#0f172a;
+    --card-bg:#1e293b;
+    --card-border:#334155;
+    --accent-blue:#3b82f6;
+    --accent-blue-hover:#2563eb;
+    --accent-amber:#f59e0b;
+    --text-main:#f8fafc;
+    --text-muted:#94a3b8;
+    --danger:#ef4444;
+}
+* { box-sizing:border-box; }
+body {
+    font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+    background:var(--bg-color);
+    color:var(--text-main);
+    text-align:center;
+    padding:40px 20px;
+    margin:0;
+}
+.container {
+    max-width:520px;
+    margin:0 auto;
+    background:var(--card-bg);
+    padding:30px;
+    border-radius:16px;
+    border:1px solid var(--card-border);
+    box-shadow:0 10px 25px -5px rgba(0,0,0,.4);
+    text-align:left;
+}
+h2 {
+    margin-top:0;
+    font-size:24px;
+    color:#fff;
+    text-align:center;
+}
+.subtitle {
+    font-size:14px;
+    color:var(--text-muted);
+    text-align:center;
+    margin-bottom:20px;
+    line-height:1.5;
+}
+.form-group { margin-bottom:15px; }
+input[type="text"],input[type="password"],input[type="tel"] {
+    width:100%;
+    padding:14px 16px;
+    background:#0f172a;
+    border:1px solid var(--card-border);
+    border-radius:8px;
+    color:white;
+    font-size:15px;
+    outline:none;
+}
+input:focus { border-color:var(--accent-blue); }
+.row {
+    display:flex;
+    gap:12px;
+    margin-bottom:15px;
+    align-items:center;
+}
+.row input { margin-bottom:0; }
+.checkbox-label {
+    display:flex;
+    align-items:center;
+    gap:8px;
+    font-size:14px;
+    color:var(--text-muted);
+    cursor:pointer;
+    white-space:nowrap;
+}
+.checkbox-label input {
+    width:16px;
+    height:16px;
+    accent-color:var(--accent-amber);
+}
+button.primary-btn {
+    width:100%;
+    padding:14px;
+    background:var(--accent-blue);
+    color:white;
+    border:none;
+    border-radius:8px;
+    font-size:16px;
+    font-weight:600;
+    cursor:pointer;
+}
+button.primary-btn:hover { background:var(--accent-blue-hover); }
+button:disabled { opacity:.6; cursor:not-allowed; }
+.secondary-btn {
+    width:100%;
+    padding:12px;
+    background:#334155;
+    color:white;
+    border:1px solid #475569;
+    border-radius:8px;
+    font-size:14px;
+    font-weight:600;
+    cursor:pointer;
+}
+.secondary-btn:hover { background:#475569; }
+.login-box { display:flex; flex-direction:column; gap:14px; }
+.feature-summary {
+    margin-top:8px;
+    padding-top:18px;
+    border-top:1px solid var(--card-border);
+    display:flex;
+    flex-direction:column;
+    gap:10px;
+}
+.feature-summary-title {
+    font-size:12px;
+    font-weight:600;
+    text-transform:uppercase;
+    letter-spacing:.06em;
+    color:var(--text-muted);
+    margin:0 0 2px;
+}
+.feature-item {
+    background:#0f172a;
+    border:1px solid var(--card-border);
+    border-radius:10px;
+    padding:11px 14px;
+    font-size:13px;
+    color:var(--text-muted);
+    line-height:1.45;
+}
+.feature-item strong {
+    color:var(--text-main);
+    display:block;
+    margin-bottom:2px;
+    font-size:14px;
+}
+.top-bar {
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:16px;
+    gap:10px;
+}
+.top-bar-left {
+    display:flex;
+    align-items:center;
+    gap:10px;
+    flex-wrap:wrap;
+}
+.top-bar h2 {
+    margin:0;
+    text-align:left;
+    font-size:20px;
+}
+.user-pill {
+    font-size:12px;
+    color:#60a5fa;
+    background:rgba(59,130,246,.12);
+    border:1px solid rgba(59,130,246,.3);
+    padding:3px 10px;
+    border-radius:999px;
+}
+.logout-btn {
+    background:transparent;
+    color:var(--text-muted);
+    border:1px solid var(--card-border);
+    padding:6px 12px;
+    border-radius:6px;
+    cursor:pointer;
+    font-size:13px;
+}
+.logout-btn:hover { color:#fff; border-color:var(--danger); }
+.error-msg {
+    color:var(--danger);
+    font-size:13px;
+    margin:0;
+    min-height:18px;
+    text-align:center;
+}
+.hidden { display:none !important; }
+.section-title {
+    font-size:16px;
+    font-weight:600;
+    margin:26px 0 15px;
+    color:var(--text-muted);
+    border-bottom:1px solid var(--card-border);
+    padding-bottom:8px;
+}
+.link-card {
+    background:#0f172a;
+    padding:14px 16px;
+    margin-bottom:12px;
+    border-radius:10px;
+    border:1px solid var(--card-border);
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:12px;
+}
+.link-card.pinned {
+    border-color:rgba(245,158,11,.4);
+    background:linear-gradient(to right,rgba(245,158,11,.05),#0f172a);
+}
+.link-info { overflow:hidden; flex-grow:1; }
+a.link-url {
+    color:#60a5fa;
+    font-size:14px;
+    text-decoration:none;
+    word-break:break-all;
+    display:block;
+    margin-bottom:4px;
+}
+a.link-url:hover { text-decoration:underline; }
+a.locked-url { color:#f87171 !important; font-weight:500; cursor:pointer; }
+.badges { display:flex; gap:6px; align-items:center; flex-wrap:wrap; }
+.badge {
+    font-size:11px;
+    padding:2px 8px;
+    border-radius:4px;
+    font-weight:500;
+}
+.badge.locked {
+    background:rgba(239,68,68,.15);
+    color:#f87171;
+    border:1px solid rgba(239,68,68,.3);
+}
+.badge.pinned {
+    background:rgba(245,158,11,.15);
+    color:var(--accent-amber);
+    border:1px solid rgba(245,158,11,.3);
+}
+.meta {
+    display:flex;
+    flex-direction:column;
+    align-items:flex-end;
+    gap:8px;
+    flex-shrink:0;
+}
+.timer { font-size:12px; color:var(--text-muted); white-space:nowrap; }
+.action-btns { display:flex; gap:6px; }
+.icon-btn {
+    background:#1e293b;
+    border:1px solid var(--card-border);
+    border-radius:6px;
+    padding:6px;
+    cursor:pointer;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+}
+.icon-btn svg { width:14px; height:14px; fill:var(--text-muted); }
+.icon-btn.pin-btn:hover,.icon-btn.pin-btn.active {
+    background:rgba(245,158,11,.15);
+    border-color:var(--accent-amber);
+}
+.icon-btn.pin-btn:hover svg,.icon-btn.pin-btn.active svg { fill:var(--accent-amber); }
+.icon-btn.delete-btn:hover { background:rgba(239,68,68,.15); border-color:var(--danger); }
+.icon-btn.delete-btn:hover svg { fill:var(--danger); }
+.empty-state {
+    text-align:center;
+    color:var(--text-muted);
+    font-size:14px;
+    padding:20px 0;
+}
 
-    <style>
-        :root {
-            --bg-color: #0f172a;
-            --card-bg: #1e293b;
-            --card-border: #334155;
-            --accent-blue: #3b82f6;
-            --accent-blue-hover: #2563eb;
-            --accent-amber: #f59e0b;
-            --text-main: #f8fafc;
-            --text-muted: #94a3b8;
-            --danger: #ef4444;
-            --danger-hover: #dc2626;
-        }
+/* TV PAIRING */
+.tv-pair-box {
+    background:#0f172a;
+    border:1px solid var(--card-border);
+    border-radius:12px;
+    padding:18px;
+    margin:12px 0;
+    text-align:center;
+}
+.tv-pair-box h3 { margin:0 0 8px; font-size:18px; }
+.tv-pair-box p {
+    color:var(--text-muted);
+    font-size:13px;
+    line-height:1.5;
+    margin:5px 0 12px;
+}
+.tv-pair-content {
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:22px;
+    flex-wrap:wrap;
+    margin:16px 0;
+}
+#qrCode {
+    width:170px;
+    height:170px;
+    background:white;
+    padding:8px;
+    border-radius:8px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    margin:auto;
+}
+#qrCode img,#qrCode canvas { max-width:100%; max-height:100%; }
+.pair-code {
+    font-size:34px;
+    font-weight:800;
+    letter-spacing:5px;
+    color:#f8fafc;
+    margin:8px 0;
+}
+.pair-expiry { font-size:12px; color:var(--accent-amber); }
+.pair-status { font-size:13px; color:#60a5fa; margin-top:12px; line-height:1.5; }
+.pair-success { color:#4ade80; }
 
-        body {
-            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-            background: var(--bg-color);
-            color: var(--text-main);
-            text-align: center;
-            padding: 40px 20px;
-            margin: 0;
-        }
-
-        .container {
-            max-width: 520px;
-            margin: 0 auto;
-            background: var(--card-bg);
-            padding: 30px;
-            border-radius: 16px;
-            border: 1px solid var(--card-border);
-            box-shadow: 0 10px 25px -5px rgba(0,0,0,.4), 0 8px 10px -6px rgba(0,0,0,.4);
-            text-align: left;
-        }
-
-        h2 {
-            margin-top: 0;
-            font-size: 24px;
-            font-weight: 700;
-            color: #fff;
-            text-align: center;
-        }
-
-        .subtitle {
-            font-size: 14px;
-            color: var(--text-muted);
-            text-align: center;
-            margin-bottom: 20px;
-            line-height: 1.5;
-        }
-
-        .form-group { margin-bottom: 15px; }
-
-        input[type="text"],
-        input[type="password"],
-        input[type="tel"] {
-            width: 100%;
-            padding: 14px 16px;
-            background: #0f172a;
-            border: 1px solid var(--card-border);
-            border-radius: 8px;
-            color: white;
-            font-size: 15px;
-            box-sizing: border-box;
-            outline: none;
-            transition: border-color .2s;
-        }
-
-        input:focus { border-color: var(--accent-blue); }
-
-        .row {
-            display: flex;
-            gap: 12px;
-            margin-bottom: 15px;
-            align-items: center;
-        }
-
-        .row input { margin-bottom: 0; }
-
-        .checkbox-label {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            font-size: 14px;
-            color: var(--text-muted);
-            cursor: pointer;
-            white-space: nowrap;
-            user-select: none;
-        }
-
-        .checkbox-label input {
-            width: 16px;
-            height: 16px;
-            accent-color: var(--accent-amber);
-            cursor: pointer;
-        }
-
-        button.primary-btn {
-            width: 100%;
-            padding: 14px;
-            background: var(--accent-blue);
-            color: white;
-            border: none;
-            border-radius: 8px;
-            font-size: 16px;
-            font-weight: 600;
-            cursor: pointer;
-            transition: background .2s, transform .1s;
-        }
-
-        button.primary-btn:hover { background: var(--accent-blue-hover); }
-        button.primary-btn:active { transform: scale(.99); }
-
-        .login-box {
-            display: flex;
-            flex-direction: column;
-            gap: 14px;
-        }
-
-        .feature-summary {
-            margin-top: 8px;
-            padding-top: 18px;
-            border-top: 1px solid var(--card-border);
-            display: flex;
-            flex-direction: column;
-            gap: 10px;
-        }
-
-        .feature-summary-title {
-            font-size: 12px;
-            font-weight: 600;
-            text-transform: uppercase;
-            letter-spacing: .06em;
-            color: var(--text-muted);
-            margin: 0 0 2px;
-        }
-
-        .feature-item {
-            background: #0f172a;
-            border: 1px solid var(--card-border);
-            border-radius: 10px;
-            padding: 11px 14px;
-            font-size: 13px;
-            color: var(--text-muted);
-            line-height: 1.45;
-        }
-
-        .feature-item strong {
-            color: var(--text-main);
-            display: block;
-            margin-bottom: 2px;
-            font-size: 14px;
-        }
-
-        .top-bar {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 16px;
-            gap: 10px;
-        }
-
-        .top-bar-left {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            flex-wrap: wrap;
-        }
-
-        .top-bar h2 {
-            margin: 0;
-            text-align: left;
-            font-size: 20px;
-        }
-
-        .user-pill {
-            font-size: 12px;
-            color: #60a5fa;
-            background: rgba(59,130,246,.12);
-            border: 1px solid rgba(59,130,246,.3);
-            padding: 3px 10px;
-            border-radius: 999px;
-        }
-
-        .logout-btn {
-            background: transparent;
-            color: var(--text-muted);
-            border: 1px solid var(--card-border);
-            padding: 6px 12px;
-            border-radius: 6px;
-            cursor: pointer;
-            font-size: 13px;
-            flex-shrink: 0;
-        }
-
-        .logout-btn:hover { color: #fff; border-color: var(--danger); }
-
-        .error-msg {
-            color: var(--danger);
-            font-size: 13px;
-            margin: 0;
-            min-height: 18px;
-            text-align: center;
-        }
-
-        .hidden { display: none !important; }
-
-        .section-title {
-            font-size: 16px;
-            font-weight: 600;
-            margin: 26px 0 15px;
-            color: var(--text-muted);
-            border-bottom: 1px solid var(--card-border);
-            padding-bottom: 8px;
-        }
-
-        .link-card {
-            background: #0f172a;
-            padding: 14px 16px;
-            margin-bottom: 12px;
-            border-radius: 10px;
-            border: 1px solid var(--card-border);
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 12px;
-            transition: border-color .2s;
-        }
-
-        .link-card.pinned {
-            border-color: rgba(245,158,11,.4);
-            background: linear-gradient(to right, rgba(245,158,11,.05), #0f172a);
-        }
-
-        .link-info { overflow: hidden; flex-grow: 1; }
-
-        a.link-url {
-            color: #60a5fa;
-            font-size: 14px;
-            text-decoration: none;
-            word-break: break-all;
-            display: block;
-            margin-bottom: 4px;
-        }
-
-        a.link-url:hover { text-decoration: underline; }
-
-        a.locked-url {
-            color: #f87171 !important;
-            font-weight: 500;
-            cursor: pointer;
-        }
-
-        .badges {
-            display: flex;
-            gap: 6px;
-            align-items: center;
-            flex-wrap: wrap;
-        }
-
-        .badge {
-            font-size: 11px;
-            padding: 2px 8px;
-            border-radius: 4px;
-            font-weight: 500;
-        }
-
-        .badge.locked {
-            background: rgba(239,68,68,.15);
-            color: #f87171;
-            border: 1px solid rgba(239,68,68,.3);
-        }
-
-        .badge.pinned {
-            background: rgba(245,158,11,.15);
-            color: var(--accent-amber);
-            border: 1px solid rgba(245,158,11,.3);
-        }
-
-        .meta {
-            display: flex;
-            flex-direction: column;
-            align-items: flex-end;
-            gap: 8px;
-            flex-shrink: 0;
-        }
-
-        .timer {
-            font-size: 12px;
-            color: var(--text-muted);
-            white-space: nowrap;
-        }
-
-        .action-btns { display: flex; gap: 6px; }
-
-        .icon-btn {
-            background: #1e293b;
-            border: 1px solid var(--card-border);
-            border-radius: 6px;
-            padding: 6px;
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            transition: background .2s, border-color .2s;
-        }
-
-        .icon-btn svg {
-            width: 14px;
-            height: 14px;
-            fill: var(--text-muted);
-            transition: fill .2s;
-        }
-
-        .icon-btn.pin-btn:hover {
-            background: rgba(245,158,11,.15);
-            border-color: var(--accent-amber);
-        }
-
-        .icon-btn.pin-btn:hover svg,
-        .icon-btn.pin-btn.active svg { fill: var(--accent-amber); }
-
-        .icon-btn.pin-btn.active {
-            background: rgba(245,158,11,.15);
-            border-color: var(--accent-amber);
-        }
-
-        .icon-btn.delete-btn:hover {
-            background: rgba(239,68,68,.15);
-            border-color: var(--danger);
-        }
-
-        .icon-btn.delete-btn:hover svg { fill: var(--danger); }
-
-        .empty-state {
-            text-align: center;
-            color: var(--text-muted);
-            font-size: 14px;
-            padding: 20px 0;
-        }
-
-        /* TV PAIRING */
-
-        .tv-pair-box {
-            background: #0f172a;
-            border: 1px solid var(--card-border);
-            border-radius: 12px;
-            padding: 18px;
-            margin: 12px 0;
-            text-align: center;
-        }
-
-        .tv-pair-box h3 {
-            margin: 0 0 8px;
-            font-size: 18px;
-        }
-
-        .tv-pair-box p {
-            color: var(--text-muted);
-            font-size: 13px;
-            line-height: 1.5;
-            margin: 5px 0 12px;
-        }
-
-        .tv-pair-content {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 22px;
-            flex-wrap: wrap;
-            margin: 16px 0;
-        }
-
-        #qrCode {
-            width: 170px;
-            height: 170px;
-            background: white;
-            padding: 8px;
-            border-radius: 8px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-
-        #qrCode img,
-        #qrCode canvas {
-            max-width: 100%;
-            max-height: 100%;
-        }
-
-        .pair-code {
-            font-size: 34px;
-            font-weight: 800;
-            letter-spacing: 5px;
-            color: #f8fafc;
-            margin: 8px 0;
-        }
-
-        .pair-expiry {
-            font-size: 12px;
-            color: var(--accent-amber);
-        }
-
-        .pair-status {
-            font-size: 13px;
-            color: #60a5fa;
-            margin-top: 12px;
-            line-height: 1.5;
-        }
-
-        .pair-success {
-            color: #4ade80;
-        }
-
-        @media(max-width:480px) {
-            body { padding: 20px 12px; }
-            .container { padding: 20px 16px; }
-            .row { gap: 8px; }
-
-            .tv-pair-content {
-                flex-direction: column;
-                gap: 12px;
-            }
-        }
-    </style>
+/* PHONE QR SCANNER */
+.scan-box {
+    background:#0f172a;
+    border:1px solid var(--card-border);
+    border-radius:12px;
+    padding:16px;
+    margin:12px 0;
+}
+.scan-box h3 { margin:0 0 8px; text-align:center; }
+.scan-box p {
+    color:var(--text-muted);
+    font-size:13px;
+    line-height:1.5;
+    text-align:center;
+}
+#scannerVideo {
+    width:100%;
+    max-height:280px;
+    background:#000;
+    border-radius:10px;
+    object-fit:cover;
+}
+.scanner-status {
+    color:#60a5fa;
+    font-size:13px;
+    text-align:center;
+    margin:10px 0;
+    min-height:18px;
+}
+.scanner-divider {
+    text-align:center;
+    color:var(--text-muted);
+    font-size:12px;
+    margin:14px 0;
+}
+@media(max-width:480px) {
+    body { padding:20px 12px; }
+    .container { padding:20px 16px; }
+    .row { gap:8px; }
+    .tv-pair-content { flex-direction:column; gap:12px; }
+}
+</style>
 </head>
 
 <body>
-
 <div class="container">
 
     <div id="loginView" class="login-box">
@@ -447,28 +373,27 @@
         <div>
             <h2>Cloud Temp Link Saver</h2>
             <p class="subtitle" style="margin-bottom:0;">
-                Send links between your phone, laptop, and TV in seconds—no signup or password setup required.
+                Send links between your phone, laptop, and TV in seconds.
             </p>
         </div>
 
-        <!-- TV PAIRING SECTION -->
+        <button class="primary-btn" onclick="openScanner()">
+            📷 Scan QR Code
+        </button>
 
         <div class="tv-pair-box">
-
             <h3>📺 Connect TV with Phone</h3>
-
             <p>
-                Scan this QR code using your phone,
-                or enter the code manually on your phone.
+                On your TV, this QR code connects your Link Saver account.
+                Scan it using your phone.
             </p>
 
             <div class="tv-pair-content">
-
                 <div>
                     <div id="qrCode">
                         <span style="color:#111;font-size:12px;">Generating QR...</span>
                     </div>
-                    <p>Scan QR code</p>
+                    <p>TV pairing QR</p>
                 </div>
 
                 <div>
@@ -476,63 +401,55 @@
                     <p>Manual pairing code</p>
                     <div class="pair-expiry" id="pairExpiry">Preparing...</div>
                 </div>
-
             </div>
 
             <div class="pair-status" id="pairStatus">
                 Preparing your TV connection...
             </div>
-
         </div>
 
         <div style="text-align:center;color:var(--text-muted);font-size:12px;">
-            OR LOGIN MANUALLY
+            OR ENTER YOUR MOBILE NUMBER
         </div>
 
         <input type="tel" id="loginNumberInput"
-            inputmode="numeric"
-            maxlength="15"
-            placeholder="Enter your number (e.g. 9876543210)"
+            inputmode="numeric" maxlength="15"
+            placeholder="Enter your number"
             onkeydown="if(event.key==='Enter') handleLogin()">
 
         <button class="primary-btn" onclick="handleLogin()">Open My Links</button>
-
         <p id="loginError" class="error-msg"></p>
 
         <div class="feature-summary">
-
             <p class="feature-summary-title">How It Works</p>
-
             <div class="feature-item">
                 <strong>Instant Cross-Device Sync</strong>
-                Enter the same number on two or more devices to access and share the exact same live link board.
+                Use the same number on your devices to access the same live link board.
             </div>
-
             <div class="feature-item">
                 <strong>2-Hour Auto-Cleanup & Sticky Pins</strong>
                 Temporary links clear automatically after 2 hours, or pin important links to keep them at the top.
             </div>
-
             <div class="feature-item">
                 <strong>3-Digit PIN Lock & No Session Timeout</strong>
                 Optionally lock individual links behind a 3-digit PIN, and stay signed in until you click Logout.
             </div>
-
         </div>
     </div>
 
     <div id="appView" class="hidden">
 
         <div class="top-bar">
-
             <div class="top-bar-left">
                 <h2>Link Saver</h2>
                 <span class="user-pill">#<span id="activeNumberDisplay"></span></span>
             </div>
-
             <button class="logout-btn" onclick="handleLogout()">Logout</button>
-
         </div>
+
+        <button class="secondary-btn" style="margin-bottom:16px;" onclick="openScanner()">
+            📷 Scan QR Code to Connect TV
+        </button>
 
         <div class="form-group">
             <input type="text" id="urlInput"
@@ -541,864 +458,848 @@
         </div>
 
         <div class="row">
-
             <input type="password" id="pinInput"
-                maxlength="3"
-                inputmode="numeric"
+                maxlength="3" inputmode="numeric"
                 placeholder="3-Digit PIN (Optional)">
-
             <label class="checkbox-label">
                 <input type="checkbox" id="pinCheck"> Pin to top
             </label>
-
         </div>
 
         <button class="primary-btn" id="saveBtn" onclick="saveLink()">Save Link</button>
 
         <div class="section-title">Active Links</div>
-
         <div id="linkContainer" class="empty-state">Loading links from cloud...</div>
+    </div>
 
+    <!-- QR SCANNER MODAL -->
+    <div id="scannerView" class="scan-box hidden">
+        <h3>📷 Scan TV QR Code</h3>
+        <p>Point your phone camera at the QR code displayed on your TV.</p>
+
+        <video id="scannerVideo" autoplay playsinline muted></video>
+        <div class="scanner-status" id="scannerStatus">Starting camera...</div>
+
+        <div id="scannerAccountArea" class="hidden">
+            <p id="scannerAccountMessage"></p>
+            <input type="tel" id="scannerNumber"
+                inputmode="numeric" maxlength="15"
+                placeholder="Enter your mobile number">
+        </div>
+
+        <div class="scanner-divider">OR ENTER THE 6-DIGIT CODE</div>
+
+        <input type="tel" id="manualPairCode"
+            inputmode="numeric" maxlength="6"
+            placeholder="Enter 6-digit pairing code">
+
+        <button class="primary-btn" style="margin-top:12px;" onclick="connectWithManualCode()">
+            Connect Device
+        </button>
+
+        <button class="secondary-btn" style="margin-top:8px;" onclick="closeScanner()">
+            Cancel
+        </button>
     </div>
 
 </div>
 
-<!-- QR CODE LIBRARY -->
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 
 <script>
+// ==========================================
+// CONFIGURATION
+// ==========================================
 
-    // ==========================================
-    // CONFIGURATION
-    // ==========================================
+const API_BASE = "https://small-credit-6581.kingpubg389.workers.dev";
+const API_URL = API_BASE + "/api/links";
+const STORAGE_KEY = "cloudLinkSaver_userNumber_v1";
 
-    const API_BASE =
-        "https://small-credit-6581.kingpubg389.workers.dev";
+const SYNC_INTERVAL = 15000;
+const PAIR_CHECK_INTERVAL = 3000;
 
-    const API_URL = API_BASE + "/api/links";
+let syncIntervalId = null;
+let savedLinks = [];
+let isSaving = false;
 
-    const STORAGE_KEY = "cloudLinkSaver_userNumber_v1";
+let pairPollToken = null;
+let pairPollInterval = null;
+let pairCountdownInterval = null;
+let pairExpiryTime = null;
+let pairSessionStarting = false;
 
-    const SYNC_INTERVAL = 15000;
+let scannerStream = null;
+let scannerTimer = null;
+let barcodeDetector = null;
+let scannerBusy = false;
 
-    const PAIR_CHECK_INTERVAL = 3000;
+// ==========================================
+// PWA SETUP
+// ==========================================
 
-    let syncIntervalId = null;
-    let savedLinks = [];
-    let isSaving = false;
+const manifestData = {
+    name:"Cloud Temp Link Saver",
+    short_name:"LinkSaver",
+    start_url:window.location.href,
+    display:"standalone",
+    background_color:"#0f172a",
+    theme_color:"#0f172a",
+    icons:[{
+        src:"https://cdn-icons-png.flaticon.com/512/1006/1006771.png",
+        sizes:"512x512",
+        type:"image/png"
+    }]
+};
 
-    let pairPollToken = null;
-    let pairPollInterval = null;
-    let pairCountdownInterval = null;
-    let pairExpiryTime = null;
-    let pairSessionStarting = false;
+const manifestBlob = new Blob(
+    [JSON.stringify(manifestData)],
+    {type:"application/json"}
+);
 
-    // ==========================================
-    // PWA SETUP
-    // ==========================================
+document.getElementById("pwaManifest")
+    .setAttribute("href",URL.createObjectURL(manifestBlob));
 
-    const manifestData = {
-        name: "Cloud Temp Link Saver",
-        short_name: "LinkSaver",
-        start_url: window.location.href,
-        display: "standalone",
-        background_color: "#0f172a",
-        theme_color: "#0f172a",
-        icons: [{
-            src: "https://cdn-icons-png.flaticon.com/512/1006/1006771.png",
-            sizes: "512x512",
-            type: "image/png"
-        }]
-    };
+// ==========================================
+// HELPERS
+// ==========================================
 
-    const manifestBlob = new Blob(
-        [JSON.stringify(manifestData)],
-        { type: "application/json" }
-    );
+function getCurrentNumber() {
+    return localStorage.getItem(STORAGE_KEY) || "";
+}
 
-    document.getElementById("pwaManifest")
-        .setAttribute("href", URL.createObjectURL(manifestBlob));
+function escapeHTML(value) {
+    return String(value).replace(/[&<>"']/g,char => ({
+        "&":"&amp;",
+        "<":"&lt;",
+        ">":"&gt;",
+        '"':"&quot;",
+        "'":"&#39;"
+    })[char]);
+}
 
-    // ==========================================
-    // HELPERS
-    // ==========================================
+async function apiRequest(url,options={}) {
+    const response = await fetch(url,{
+        cache:"no-store",
+        ...options
+    });
 
-    function getCurrentNumber() {
-        return localStorage.getItem(STORAGE_KEY) || "";
+    let data;
+    try {
+        data = await response.json();
+    } catch {
+        throw new Error("Invalid response from server.");
     }
 
-    function escapeHTML(value) {
-        return String(value).replace(/[&<>"']/g, char => ({
-            "&": "&amp;",
-            "<": "&lt;",
-            ">": "&gt;",
-            '"': "&quot;",
-            "'": "&#39;"
-        })[char]);
+    if (!response.ok || data.status === "error") {
+        throw new Error(data.message || "Server error: " + response.status);
     }
 
-    async function apiRequest(url, options = {}) {
+    return data;
+}
 
-        const response = await fetch(url, {
-            cache: "no-store",
-            ...options
+function showError(message) {
+    const container = document.getElementById("linkContainer");
+    container.innerHTML =
+        `<span style="color:var(--danger);">${escapeHTML(message)}</span>`;
+}
+
+function getLinkId(id) {
+    return Number(id);
+}
+
+// ==========================================
+// PHONE QR SCANNER
+// ==========================================
+
+async function openScanner() {
+    const scanner = document.getElementById("scannerView");
+
+    scanner.classList.remove("hidden");
+    document.getElementById("scannerStatus").textContent = "Starting camera...";
+    document.getElementById("manualPairCode").value = "";
+
+    const currentNumber = getCurrentNumber();
+    const accountArea = document.getElementById("scannerAccountArea");
+    const numberInput = document.getElementById("scannerNumber");
+    const accountMessage = document.getElementById("scannerAccountMessage");
+
+    if (currentNumber && /^\d{4,15}$/.test(currentNumber)) {
+        accountArea.classList.add("hidden");
+        accountMessage.textContent = "Using your existing Link Saver account.";
+    } else {
+        accountArea.classList.remove("hidden");
+        numberInput.value = "";
+        accountMessage.textContent = "After scanning, enter your Link Saver mobile number to connect.";
+    }
+
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        document.getElementById("scannerStatus").textContent =
+            "Camera is not available here. Enter the 6-digit code below.";
+        return;
+    }
+
+    if (!("BarcodeDetector" in window)) {
+        document.getElementById("scannerStatus").textContent =
+            "QR camera scanning is not supported by this browser. Use the 6-digit code below.";
+        return;
+    }
+
+    try {
+        barcodeDetector = new BarcodeDetector({formats:["qr_code"]});
+
+        scannerStream = await navigator.mediaDevices.getUserMedia({
+            video:{facingMode:{ideal:"environment"}},
+            audio:false
         });
 
-        let data;
+        const video = document.getElementById("scannerVideo");
+        video.srcObject = scannerStream;
+        await video.play();
 
-        try {
-            data = await response.json();
-        } catch {
-            throw new Error("Invalid response from server.");
-        }
+        document.getElementById("scannerStatus").textContent =
+            "Camera ready. Point it at the TV QR code.";
 
-        if (!response.ok || data.status === "error") {
-            throw new Error(
-                data.message || "Server error: " + response.status
-            );
-        }
+        scannerTimer = setInterval(scanVideoFrame,500);
 
-        return data;
+    } catch(error) {
+        console.error("Camera error:",error);
+        document.getElementById("scannerStatus").textContent =
+            "Could not open camera. Allow camera permission or enter the code manually.";
     }
+}
 
-    function showError(message) {
+async function scanVideoFrame() {
+    if (!barcodeDetector || scannerBusy) return;
 
-        const container =
-            document.getElementById("linkContainer");
+    const video = document.getElementById("scannerVideo");
 
-        container.innerHTML =
-            `<span style="color:var(--danger);">${escapeHTML(message)}</span>`;
-    }
+    if (!video || video.readyState < 2) return;
 
-    function getLinkId(id) {
-        return Number(id);
-    }
+    scannerBusy = true;
 
-    // ==========================================
-    // TV PAIRING - GENERATE QR AND CODE
-    // ==========================================
+    try {
+        const codes = await barcodeDetector.detect(video);
 
-    async function startTVPairing() {
+        if (codes.length > 0 && codes[0].rawValue) {
+            const code = extractPairCode(codes[0].rawValue);
 
-        if (pairSessionStarting || getCurrentNumber()) return;
+            if (code) {
+                document.getElementById("manualPairCode").value = code;
+                document.getElementById("scannerStatus").textContent =
+                    "QR code detected: " + code;
 
-        pairSessionStarting = true;
+                stopScannerCamera();
 
-        stopPairTimers();
-
-        const status =
-            document.getElementById("pairStatus");
-
-        const codeDisplay =
-            document.getElementById("pairCodeDisplay");
-
-        const expiryDisplay =
-            document.getElementById("pairExpiry");
-
-        const qrContainer =
-            document.getElementById("qrCode");
-
-        status.className = "pair-status";
-        status.textContent = "Generating a new pairing code...";
-
-        codeDisplay.textContent = "------";
-        expiryDisplay.textContent = "Preparing...";
-
-        qrContainer.innerHTML =
-            '<span style="color:#111;font-size:12px;">Generating QR...</span>';
-
-        try {
-
-            const data = await apiRequest(
-                API_BASE + "/api/pair/create",
-                {
-                    method: "POST"
+                if (getCurrentNumber()) {
+                    await approvePairing(code,getCurrentNumber());
+                } else {
+                    document.getElementById("scannerAccountArea").classList.remove("hidden");
+                    document.getElementById("scannerNumber").focus();
+                    document.getElementById("scannerStatus").textContent =
+                        "QR scanned! Enter your mobile number and tap Connect Device.";
                 }
-            );
-
-            if (!data.pairCode || !data.pollToken) {
-                throw new Error("Invalid pairing response.");
-            }
-
-            pairPollToken = data.pollToken;
-
-            pairExpiryTime =
-                Date.now() + (data.expiresIn * 1000);
-
-            codeDisplay.textContent = data.pairCode;
-
-            // QR URL for the phone
-            const pairURL = new URL(
-                "./pair.html",
-                window.location.href
-            );
-
-            pairURL.searchParams.set("code", data.pairCode);
-
-            qrContainer.innerHTML = "";
-
-            if (typeof QRCode !== "undefined") {
-
-                new QRCode(qrContainer, {
-                    text: pairURL.href,
-                    width: 154,
-                    height: 154,
-                    colorDark: "#000000",
-                    colorLight: "#ffffff",
-                    correctLevel: QRCode.CorrectLevel.M
-                });
-
             } else {
-
-                qrContainer.innerHTML =
-                    '<span style="color:#111;font-size:12px;">QR unavailable. Use the code.</span>';
-
-            }
-
-            status.textContent =
-                "Waiting for your phone to connect...";
-
-            startPairCountdown();
-
-            pairPollInterval = setInterval(
-                checkPairingStatus,
-                PAIR_CHECK_INTERVAL
-            );
-
-        } catch (error) {
-
-            console.error("Pairing creation error:", error);
-
-            status.className = "pair-status";
-            status.textContent =
-                "Could not create pairing code. Retrying shortly...";
-
-            expiryDisplay.textContent = "Connection error";
-
-            setTimeout(() => {
-                if (!getCurrentNumber()) {
-                    startTVPairing();
-                }
-            }, 5000);
-
-        } finally {
-
-            pairSessionStarting = false;
-
-        }
-    }
-
-    // ==========================================
-    // TV PAIRING - COUNTDOWN
-    // ==========================================
-
-    function startPairCountdown() {
-
-        if (pairCountdownInterval) {
-            clearInterval(pairCountdownInterval);
-        }
-
-        function updateCountdown() {
-
-            const remaining = Math.max(
-                0,
-                Math.ceil((pairExpiryTime - Date.now()) / 1000)
-            );
-
-            const minutes = Math.floor(remaining / 60);
-            const seconds = remaining % 60;
-
-            document.getElementById("pairExpiry").textContent =
-                `Expires in ${minutes}:${String(seconds).padStart(2, "0")}`;
-
-            if (remaining <= 0) {
-
-                stopPairTimers();
-
-                document.getElementById("pairStatus").textContent =
-                    "Code expired. Generating a new code...";
-
-                startTVPairing();
+                document.getElementById("scannerStatus").textContent =
+                    "This QR code does not contain a valid pairing code.";
             }
         }
+    } catch(error) {
+        console.error("QR scan error:",error);
+    } finally {
+        scannerBusy = false;
+    }
+}
 
-        updateCountdown();
+function extractPairCode(value) {
+    try {
+        const url = new URL(value);
+        const code = url.searchParams.get("code");
+        if (code && /^\d{6}$/.test(code)) return code;
+    } catch {}
 
-        pairCountdownInterval = setInterval(
-            updateCountdown,
-            1000
-        );
+    const match = String(value).match(/(?:^|\D)(\d{6})(?:\D|$)/);
+    return match ? match[1] : null;
+}
+
+async function connectWithManualCode() {
+    const code = document.getElementById("manualPairCode").value.trim();
+
+    if (!/^\d{6}$/.test(code)) {
+        document.getElementById("scannerStatus").textContent =
+            "Please enter a valid 6-digit code.";
+        return;
     }
 
-    // ==========================================
-    // TV PAIRING - CHECK APPROVAL
-    // ==========================================
+    const number = getCurrentNumber() ||
+        document.getElementById("scannerNumber").value.replace(/\D/g,"");
 
-    async function checkPairingStatus() {
+    if (!/^\d{4,15}$/.test(number)) {
+        document.getElementById("scannerStatus").textContent =
+            "Please enter a valid mobile number.";
+        document.getElementById("scannerAccountArea").classList.remove("hidden");
+        return;
+    }
 
-        if (!pairPollToken || getCurrentNumber()) return;
+    await approvePairing(code,number);
+}
 
-        try {
+async function approvePairing(code,number) {
+    const status = document.getElementById("scannerStatus");
 
-            const data = await apiRequest(
-                API_BASE +
-                "/api/pair/status?pollToken=" +
-                encodeURIComponent(pairPollToken)
-            );
+    if (!/^\d{6}$/.test(String(code))) {
+        status.textContent = "Invalid pairing code.";
+        return;
+    }
 
-            if (data.status === "approved") {
+    if (!/^\d{4,15}$/.test(String(number))) {
+        status.textContent = "Please enter a valid mobile number.";
+        return;
+    }
 
-                if (!/^\d{4,15}$/.test(String(data.userNumber || ""))) {
-                    throw new Error("Invalid account received.");
-                }
+    status.textContent = "Connecting your phone to the TV...";
 
-                stopPairTimers();
+    try {
+        const data = await apiRequest(API_BASE + "/api/pair/approve",{
+            method:"POST",
+            headers:{"Content-Type":"application/json"},
+            body:JSON.stringify({
+                pairCode:String(code),
+                userNumber:String(number)
+            })
+        });
 
-                pairPollToken = null;
+        if (data.status === "success") {
+            stopScannerCamera();
 
-                document.getElementById("pairStatus").className =
-                    "pair-status pair-success";
-
-                document.getElementById("pairStatus").textContent =
-                    "✓ TV connected! Loading your links...";
-
-                // Remember account on this TV
-                localStorage.setItem(
-                    STORAGE_KEY,
-                    data.userNumber
-                );
-
-                // Load the Link Saver workspace
+            // Save the number only if this phone was not already logged in.
+            if (!getCurrentNumber()) {
+                localStorage.setItem(STORAGE_KEY,String(number));
+                closeScanner();
                 updateAuthUI();
-
-                return;
+            } else {
+                status.textContent =
+                    "✓ TV connected successfully! Your TV will now load your links.";
             }
-
-            if (data.status === "expired") {
-
-                stopPairTimers();
-
-                pairPollToken = null;
-
-                document.getElementById("pairStatus").textContent =
-                    "Code expired. Generating a new code...";
-
-                startTVPairing();
-            }
-
-        } catch (error) {
-
-            console.error("Pairing status error:", error);
-
-            // Keep trying until the session expires.
-            // Temporary network errors should not end pairing.
-
-        }
-    }
-
-    // ==========================================
-    // STOP PAIRING TIMERS
-    // ==========================================
-
-    function stopPairTimers() {
-
-        if (pairPollInterval) {
-            clearInterval(pairPollInterval);
-            pairPollInterval = null;
-        }
-
-        if (pairCountdownInterval) {
-            clearInterval(pairCountdownInterval);
-            pairCountdownInterval = null;
-        }
-    }
-
-    // ==========================================
-    // LOGIN / LOGOUT
-    // ==========================================
-
-    function updateAuthUI() {
-
-        const userNumber = getCurrentNumber();
-
-        const loggedIn =
-            /^\d{4,15}$/.test(userNumber);
-
-        document.getElementById("loginView")
-            .classList.toggle("hidden", loggedIn);
-
-        document.getElementById("appView")
-            .classList.toggle("hidden", !loggedIn);
-
-        if (loggedIn) {
-
-            stopPairTimers();
-            pairPollToken = null;
-
-            document.getElementById("activeNumberDisplay")
-                .textContent = userNumber;
-
-            fetchLinks();
-
-            if (!syncIntervalId) {
-                syncIntervalId = setInterval(
-                    fetchLinks,
-                    SYNC_INTERVAL
-                );
-            }
-
         } else {
+            throw new Error(data.message || "Could not connect.");
+        }
 
-            savedLinks = [];
+    } catch(error) {
+        console.error("Pair approval error:",error);
+        status.textContent = error.message || "Could not connect. Check the code and try again.";
+    }
+}
 
-            if (syncIntervalId) {
-                clearInterval(syncIntervalId);
-                syncIntervalId = null;
-            }
+function stopScannerCamera() {
+    if (scannerTimer) {
+        clearInterval(scannerTimer);
+        scannerTimer = null;
+    }
 
+    if (scannerStream) {
+        scannerStream.getTracks().forEach(track => track.stop());
+        scannerStream = null;
+    }
+
+    const video = document.getElementById("scannerVideo");
+    if (video) video.srcObject = null;
+}
+
+function closeScanner() {
+    stopScannerCamera();
+    document.getElementById("scannerView").classList.add("hidden");
+}
+
+// ==========================================
+// TV PAIRING - GENERATE QR AND CODE
+// ==========================================
+
+async function startTVPairing() {
+    if (pairSessionStarting || getCurrentNumber()) return;
+
+    pairSessionStarting = true;
+    stopPairTimers();
+
+    const status = document.getElementById("pairStatus");
+    const codeDisplay = document.getElementById("pairCodeDisplay");
+    const expiryDisplay = document.getElementById("pairExpiry");
+    const qrContainer = document.getElementById("qrCode");
+
+    status.className = "pair-status";
+    status.textContent = "Generating a new pairing code...";
+    codeDisplay.textContent = "------";
+    expiryDisplay.textContent = "Preparing...";
+    qrContainer.innerHTML =
+        '<span style="color:#111;font-size:12px;">Generating QR...</span>';
+
+    try {
+        const data = await apiRequest(API_BASE + "/api/pair/create",{
+            method:"POST"
+        });
+
+        if (!data.pairCode || !data.pollToken) {
+            throw new Error("Invalid pairing response.");
+        }
+
+        pairPollToken = data.pollToken;
+        pairExpiryTime = Date.now() + (data.expiresIn * 1000);
+
+        codeDisplay.textContent = data.pairCode;
+
+        const pairURL = new URL("./pair.html",window.location.href);
+        pairURL.searchParams.set("code",data.pairCode);
+
+        qrContainer.innerHTML = "";
+
+        if (typeof QRCode !== "undefined") {
+            new QRCode(qrContainer,{
+                text:pairURL.href,
+                width:154,
+                height:154,
+                colorDark:"#000000",
+                colorLight:"#ffffff",
+                correctLevel:QRCode.CorrectLevel.M
+            });
+        } else {
+            qrContainer.innerHTML =
+                '<span style="color:#111;font-size:12px;">QR unavailable. Use the code.</span>';
+        }
+
+        status.textContent = "Waiting for your phone to connect...";
+
+        startPairCountdown();
+
+        pairPollInterval = setInterval(
+            checkPairingStatus,
+            PAIR_CHECK_INTERVAL
+        );
+
+    } catch(error) {
+        console.error("Pairing creation error:",error);
+        status.textContent = "Could not create pairing code. Retrying shortly...";
+        expiryDisplay.textContent = "Connection error";
+
+        setTimeout(() => {
+            if (!getCurrentNumber()) startTVPairing();
+        },5000);
+
+    } finally {
+        pairSessionStarting = false;
+    }
+}
+
+// ==========================================
+// TV PAIRING - COUNTDOWN
+// ==========================================
+
+function startPairCountdown() {
+    if (pairCountdownInterval) clearInterval(pairCountdownInterval);
+
+    function updateCountdown() {
+        const remaining = Math.max(
+            0,
+            Math.ceil((pairExpiryTime - Date.now()) / 1000)
+        );
+
+        const minutes = Math.floor(remaining / 60);
+        const seconds = remaining % 60;
+
+        document.getElementById("pairExpiry").textContent =
+            `Expires in ${minutes}:${String(seconds).padStart(2,"0")}`;
+
+        if (remaining <= 0) {
+            stopPairTimers();
+            document.getElementById("pairStatus").textContent =
+                "Code expired. Generating a new code...";
             startTVPairing();
         }
     }
 
-    function handleLogin() {
+    updateCountdown();
+    pairCountdownInterval = setInterval(updateCountdown,1000);
+}
 
-        const input =
-            document.getElementById("loginNumberInput");
+// ==========================================
+// TV PAIRING - CHECK APPROVAL
+// ==========================================
 
-        const errorEl =
-            document.getElementById("loginError");
+async function checkPairingStatus() {
+    if (!pairPollToken || getCurrentNumber()) return;
 
-        const cleaned =
-            input.value.replace(/\D/g, "");
+    try {
+        const data = await apiRequest(
+            API_BASE + "/api/pair/status?pollToken=" +
+            encodeURIComponent(pairPollToken)
+        );
 
-        if (cleaned.length < 4 || cleaned.length > 15) {
+        if (data.status === "approved") {
+            if (!/^\d{4,15}$/.test(String(data.userNumber || ""))) {
+                throw new Error("Invalid account received.");
+            }
 
-            errorEl.textContent =
-                "Please enter a number containing 4–15 digits.";
+            stopPairTimers();
+            pairPollToken = null;
 
+            document.getElementById("pairStatus").className =
+                "pair-status pair-success";
+            document.getElementById("pairStatus").textContent =
+                "✓ TV connected! Loading your links...";
+
+            localStorage.setItem(STORAGE_KEY,data.userNumber);
+            updateAuthUI();
             return;
         }
 
-        localStorage.setItem(STORAGE_KEY, cleaned);
+        if (data.status === "expired") {
+            stopPairTimers();
+            pairPollToken = null;
+            document.getElementById("pairStatus").textContent =
+                "Code expired. Generating a new code...";
+            startTVPairing();
+        }
 
-        input.value = "";
-        errorEl.textContent = "";
+    } catch(error) {
+        console.error("Pairing status error:",error);
+    }
+}
 
-        updateAuthUI();
+function stopPairTimers() {
+    if (pairPollInterval) {
+        clearInterval(pairPollInterval);
+        pairPollInterval = null;
     }
 
-    function handleLogout() {
+    if (pairCountdownInterval) {
+        clearInterval(pairCountdownInterval);
+        pairCountdownInterval = null;
+    }
+}
 
-        if (!confirm("Logout from this device?")) return;
+// ==========================================
+// LOGIN / LOGOUT
+// ==========================================
 
-        localStorage.removeItem(STORAGE_KEY);
+function updateAuthUI() {
+    const userNumber = getCurrentNumber();
+    const loggedIn = /^\d{4,15}$/.test(userNumber);
 
+    document.getElementById("loginView").classList.toggle("hidden",loggedIn);
+    document.getElementById("appView").classList.toggle("hidden",!loggedIn);
+
+    if (loggedIn) {
+        stopPairTimers();
+        pairPollToken = null;
+
+        document.getElementById("activeNumberDisplay").textContent = userNumber;
+
+        fetchLinks();
+
+        if (!syncIntervalId) {
+            syncIntervalId = setInterval(fetchLinks,SYNC_INTERVAL);
+        }
+
+    } else {
         savedLinks = [];
 
-        updateAuthUI();
+        if (syncIntervalId) {
+            clearInterval(syncIntervalId);
+            syncIntervalId = null;
+        }
+
+        startTVPairing();
+    }
+}
+
+function handleLogin() {
+    const input = document.getElementById("loginNumberInput");
+    const errorEl = document.getElementById("loginError");
+    const cleaned = input.value.replace(/\D/g,"");
+
+    if (cleaned.length < 4 || cleaned.length > 15) {
+        errorEl.textContent = "Please enter a number containing 4–15 digits.";
+        return;
     }
 
-    // ==========================================
-    // FETCH LINKS FROM CLOUDFLARE D1
-    // ==========================================
-
-    async function fetchLinks() {
-
-        const userNumber = getCurrentNumber();
-
-        if (!userNumber) return;
-
-        try {
-
-            const data = await apiRequest(
-                `${API_URL}?userNumber=${encodeURIComponent(userNumber)}`
-            );
-
-            savedLinks = Array.isArray(data.links)
-                ? data.links
-                : [];
-
-            renderLinks();
-
-        } catch (error) {
-
-            console.error("Fetch links error:", error);
-
-            showError(
-                "Error syncing with cloud. " + error.message
-            );
-        }
-    }
-
-    // ==========================================
-    // DISPLAY LINKS
-    // ==========================================
-
-    const pinSvg = `
-        <svg viewBox="0 0 24 24">
-            <path d="M16 12V4h1V2H7v2h1v8l-2 2v2h5.2v6h1.6v-6H18v-2l-2-2z"/>
-        </svg>`;
-
-    const trashSvg = `
-        <svg viewBox="0 0 24 24">
-            <path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/>
-        </svg>`;
-
-    function renderLinks() {
-
-        const container =
-            document.getElementById("linkContainer");
-
-        if (!savedLinks.length) {
-
-            container.className = "empty-state";
-
-            container.textContent =
-                "No active links found for this number.";
-
-            return;
-        }
-
-        container.className = "";
-
-        const now = Date.now();
-
-        container.innerHTML = savedLinks.map(item => {
-
-            const id = getLinkId(item.id);
-
-            const isPinned =
-                Number(item.is_pinned) === 1;
-
-            const hasPin = Boolean(item.pin);
-
-            const expiry = Number(item.expires_at);
-
-            const remaining = Math.max(
-                0,
-                expiry - now
-            );
-
-            const timeLeft =
-                Math.ceil(remaining / 60000);
-
-            const safeURL = escapeHTML(item.url);
-
-            let linkDisplay;
-
-            if (hasPin) {
-
-                linkDisplay = `
-                    <a class="link-url locked-url"
-                       href="#"
-                       onclick="accessLockedLink(${id}); return false;">
-                       🔒 [Protected Link]
-                    </a>`;
-
-            } else {
-
-                linkDisplay = `
-                    <a class="link-url"
-                       href="${safeURL}"
-                       target="_blank"
-                       rel="noopener noreferrer">
-                       ${safeURL}
-                    </a>`;
-            }
-
-            return `
-                <div class="link-card ${isPinned ? "pinned" : ""}">
-
-                    <div class="link-info">
-
-                        ${linkDisplay}
-
-                        <div class="badges">
-                            ${hasPin ? '<span class="badge locked">PIN Protected</span>' : ""}
-                            ${isPinned ? '<span class="badge pinned">Pinned</span>' : ""}
-                        </div>
-
-                    </div>
-
-                    <div class="meta">
-
-                        <div class="action-btns">
-
-                            <button class="icon-btn pin-btn ${isPinned ? "active" : ""}"
-                                onclick="togglePin(${id})"
-                                title="${isPinned ? "Unpin" : "Pin"}">
-                                ${pinSvg}
-                            </button>
-
-                            <button class="icon-btn delete-btn"
-                                onclick="deleteLink(${id})"
-                                title="Delete">
-                                ${trashSvg}
-                            </button>
-
-                        </div>
-
-                        <span class="timer">
-                            ${isPinned ? "Sticky" : "~" + timeLeft + "m"}
-                        </span>
-
-                    </div>
-
-                </div>
-            `;
-
-        }).join("");
-    }
-
-    // ==========================================
-    // ACCESS PIN-PROTECTED LINK
-    // ==========================================
-
-    async function accessLockedLink(id) {
-
-        const userNumber = getCurrentNumber();
-
-        if (!userNumber) return;
-
-        const target = savedLinks.find(
-            item => Number(item.id) === Number(id)
-        );
-
-        if (!target) {
-
-            alert("Link not found. Please refresh.");
-
-            return;
-        }
-
-        const enteredPin = prompt(
-            "Enter the 3-digit PIN to open this link:"
-        );
-
-        if (enteredPin === null) return;
-
-        if (enteredPin === target.pin) {
-
-            window.open(
-                target.url,
-                "_blank",
-                "noopener,noreferrer"
-            );
-
-        } else {
-
-            alert("Incorrect PIN!");
-        }
-    }
-
-    // ==========================================
-    // SAVE LINK TO CLOUDFLARE D1
-    // ==========================================
-
-    async function saveLink() {
-
-        const userNumber = getCurrentNumber();
-
-        if (!userNumber || isSaving) return;
-
-        const input =
-            document.getElementById("urlInput");
-
-        const pinInput =
-            document.getElementById("pinInput");
-
-        const pinCheck =
-            document.getElementById("pinCheck");
-
-        const saveBtn =
-            document.getElementById("saveBtn");
-
-        let url = input.value.trim();
-
-        const pin = pinInput.value.trim();
-
-        const isPinned = pinCheck.checked;
-
-        if (!url) {
-
-            alert("Please enter a URL.");
-
-            return;
-        }
-
-        if (
-            !url.startsWith("http://") &&
-            !url.startsWith("https://")
-        ) {
-
-            url = "https://" + url;
-        }
-
-        try {
-
-            const parsedURL = new URL(url);
-
-            if (!["http:", "https:"].includes(parsedURL.protocol)) {
-
-                alert("Only HTTP and HTTPS links are allowed.");
-
-                return;
-            }
-
-            url = parsedURL.href;
-
-        } catch {
-
-            alert("Please enter a valid URL.");
-
-            return;
-        }
-
-        if (pin && !/^\d{3}$/.test(pin)) {
-
-            alert("PIN must be exactly 3 digits.");
-
-            return;
-        }
-
-        isSaving = true;
-
-        saveBtn.disabled = true;
-
-        saveBtn.textContent = "Saving...";
-
-        try {
-
-            await apiRequest(API_URL, {
-
-                method: "POST",
-
-                headers: {
-                    "Content-Type": "application/json"
-                },
-
-                body: JSON.stringify({
-                    userNumber,
-                    url,
-                    pin: pin || null,
-                    isPinned
-                })
-
-            });
-
-            input.value = "";
-            pinInput.value = "";
-            pinCheck.checked = false;
-
-            await fetchLinks();
-
-        } catch (error) {
-
-            console.error("Save error:", error);
-
-            alert("Failed to save link: " + error.message);
-
-        } finally {
-
-            isSaving = false;
-
-            saveBtn.disabled = false;
-
-            saveBtn.textContent = "Save Link";
-        }
-    }
-
-    // ==========================================
-    // PIN / UNPIN LINK
-    // ==========================================
-
-    async function togglePin(id) {
-
-        const userNumber = getCurrentNumber();
-
-        if (!userNumber) return;
-
-        const item = savedLinks.find(
-            link => Number(link.id) === Number(id)
-        );
-
-        if (!item) return;
-
-        const currentPinStatus =
-            Number(item.is_pinned) === 1;
-
-        try {
-
-            await apiRequest(`${API_URL}/pin`, {
-
-                method: "PATCH",
-
-                headers: {
-                    "Content-Type": "application/json"
-                },
-
-                body: JSON.stringify({
-                    userNumber,
-                    id: Number(id),
-                    isPinned: !currentPinStatus
-                })
-
-            });
-
-            await fetchLinks();
-
-        } catch (error) {
-
-            console.error("Pin error:", error);
-
-            alert(
-                "Could not update pin status: " + error.message
-            );
-        }
-    }
-
-    // ==========================================
-    // DELETE LINK
-    // ==========================================
-
-    async function deleteLink(id) {
-
-        const userNumber = getCurrentNumber();
-
-        if (!userNumber) return;
-
-        if (!confirm("Are you sure you want to delete this link?")) {
-            return;
-        }
-
-        try {
-
-            await apiRequest(
-                `${API_URL}?userNumber=${encodeURIComponent(userNumber)}&id=${encodeURIComponent(id)}`,
-                {
-                    method: "DELETE"
-                }
-            );
-
-            await fetchLinks();
-
-        } catch (error) {
-
-            console.error("Delete error:", error);
-
-            alert(
-                "Could not delete link: " + error.message
-            );
-        }
-    }
-
-    // ==========================================
-    // START APPLICATION
-    // ==========================================
-
+    localStorage.setItem(STORAGE_KEY,cleaned);
+    input.value = "";
+    errorEl.textContent = "";
     updateAuthUI();
+}
+
+function handleLogout() {
+    if (!confirm("Logout from this device?")) return;
+
+    localStorage.removeItem(STORAGE_KEY);
+    savedLinks = [];
+    updateAuthUI();
+}
+
+// ==========================================
+// FETCH LINKS FROM CLOUDFLARE D1
+// ==========================================
+
+async function fetchLinks() {
+    const userNumber = getCurrentNumber();
+    if (!userNumber) return;
+
+    try {
+        const data = await apiRequest(
+            `${API_URL}?userNumber=${encodeURIComponent(userNumber)}`
+        );
+
+        savedLinks = Array.isArray(data.links) ? data.links : [];
+        renderLinks();
+
+    } catch(error) {
+        console.error("Fetch links error:",error);
+        showError("Error syncing with cloud. " + error.message);
+    }
+}
+
+// ==========================================
+// DISPLAY LINKS
+// ==========================================
+
+const pinSvg = `
+<svg viewBox="0 0 24 24">
+<path d="M16 12V4h1V2H7v2h1v8l-2 2v2h5.2v6h1.6v-6H18v-2l-2-2z"/>
+</svg>`;
+
+const trashSvg = `
+<svg viewBox="0 0 24 24">
+<path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/>
+</svg>`;
+
+function renderLinks() {
+    const container = document.getElementById("linkContainer");
+
+    if (!savedLinks.length) {
+        container.className = "empty-state";
+        container.textContent = "No active links found for this number.";
+        return;
+    }
+
+    container.className = "";
+    const now = Date.now();
+
+    container.innerHTML = savedLinks.map(item => {
+        const id = getLinkId(item.id);
+        const isPinned = Number(item.is_pinned) === 1;
+        const hasPin = Boolean(item.pin);
+        const expiry = Number(item.expires_at);
+        const remaining = Math.max(0,expiry-now);
+        const timeLeft = Math.ceil(remaining/60000);
+        const safeURL = escapeHTML(item.url);
+
+        let linkDisplay;
+
+        if (hasPin) {
+            linkDisplay = `
+            <a class="link-url locked-url" href="#"
+            onclick="accessLockedLink(${id});return false;">
+            🔒 [Protected Link]
+            </a>`;
+        } else {
+            linkDisplay = `
+            <a class="link-url" href="${safeURL}"
+            target="_blank" rel="noopener noreferrer">${safeURL}</a>`;
+        }
+
+        return `
+        <div class="link-card ${isPinned ? "pinned" : ""}">
+            <div class="link-info">
+                ${linkDisplay}
+                <div class="badges">
+                    ${hasPin ? '<span class="badge locked">PIN Protected</span>' : ""}
+                    ${isPinned ? '<span class="badge pinned">Pinned</span>' : ""}
+                </div>
+            </div>
+            <div class="meta">
+                <div class="action-btns">
+                    <button class="icon-btn pin-btn ${isPinned ? "active" : ""}"
+                    onclick="togglePin(${id})"
+                    title="${isPinned ? "Unpin" : "Pin"}">${pinSvg}</button>
+
+                    <button class="icon-btn delete-btn"
+                    onclick="deleteLink(${id})"
+                    title="Delete">${trashSvg}</button>
+                </div>
+                <span class="timer">${isPinned ? "Sticky" : "~"+timeLeft+"m"}</span>
+            </div>
+        </div>`;
+    }).join("");
+}
+
+// ==========================================
+// ACCESS PIN-PROTECTED LINK
+// ==========================================
+
+async function accessLockedLink(id) {
+    const userNumber = getCurrentNumber();
+    if (!userNumber) return;
+
+    const target = savedLinks.find(
+        item => Number(item.id) === Number(id)
+    );
+
+    if (!target) {
+        alert("Link not found. Please refresh.");
+        return;
+    }
+
+    const enteredPin = prompt("Enter the 3-digit PIN to open this link:");
+    if (enteredPin === null) return;
+
+    if (enteredPin === target.pin) {
+        window.open(target.url,"_blank","noopener,noreferrer");
+    } else {
+        alert("Incorrect PIN!");
+    }
+}
+
+// ==========================================
+// SAVE LINK TO CLOUDFLARE D1
+// ==========================================
+
+async function saveLink() {
+    const userNumber = getCurrentNumber();
+    if (!userNumber || isSaving) return;
+
+    const input = document.getElementById("urlInput");
+    const pinInput = document.getElementById("pinInput");
+    const pinCheck = document.getElementById("pinCheck");
+    const saveBtn = document.getElementById("saveBtn");
+
+    let url = input.value.trim();
+    const pin = pinInput.value.trim();
+    const isPinned = pinCheck.checked;
+
+    if (!url) {
+        alert("Please enter a URL.");
+        return;
+    }
+
+    if (!url.startsWith("http://") && !url.startsWith("https://")) {
+        url = "https://" + url;
+    }
+
+    try {
+        const parsedURL = new URL(url);
+
+        if (!["http:","https:"].includes(parsedURL.protocol)) {
+            alert("Only HTTP and HTTPS links are allowed.");
+            return;
+        }
+
+        url = parsedURL.href;
+    } catch {
+        alert("Please enter a valid URL.");
+        return;
+    }
+
+    if (pin && !/^\d{3}$/.test(pin)) {
+        alert("PIN must be exactly 3 digits.");
+        return;
+    }
+
+    isSaving = true;
+    saveBtn.disabled = true;
+    saveBtn.textContent = "Saving...";
+
+    try {
+        await apiRequest(API_URL,{
+            method:"POST",
+            headers:{"Content-Type":"application/json"},
+            body:JSON.stringify({
+                userNumber,
+                url,
+                pin:pin || null,
+                isPinned
+            })
+        });
+
+        input.value = "";
+        pinInput.value = "";
+        pinCheck.checked = false;
+
+        await fetchLinks();
+
+    } catch(error) {
+        console.error("Save error:",error);
+        alert("Failed to save link: " + error.message);
+
+    } finally {
+        isSaving = false;
+        saveBtn.disabled = false;
+        saveBtn.textContent = "Save Link";
+    }
+}
+
+// ==========================================
+// PIN / UNPIN LINK
+// ==========================================
+
+async function togglePin(id) {
+    const userNumber = getCurrentNumber();
+    if (!userNumber) return;
+
+    const item = savedLinks.find(
+        link => Number(link.id) === Number(id)
+    );
+
+    if (!item) return;
+
+    const currentPinStatus = Number(item.is_pinned) === 1;
+
+    try {
+        await apiRequest(`${API_URL}/pin`,{
+            method:"PATCH",
+            headers:{"Content-Type":"application/json"},
+            body:JSON.stringify({
+                userNumber,
+                id:Number(id),
+                isPinned:!currentPinStatus
+            })
+        });
+
+        await fetchLinks();
+
+    } catch(error) {
+        console.error("Pin error:",error);
+        alert("Could not update pin status: " + error.message);
+    }
+}
+
+// ==========================================
+// DELETE LINK
+// ==========================================
+
+async function deleteLink(id) {
+    const userNumber = getCurrentNumber();
+    if (!userNumber) return;
+
+    if (!confirm("Are you sure you want to delete this link?")) return;
+
+    try {
+        await apiRequest(
+            `${API_URL}?userNumber=${encodeURIComponent(userNumber)}&id=${encodeURIComponent(id)}`,
+            {method:"DELETE"}
+        );
+
+        await fetchLinks();
+
+    } catch(error) {
+        console.error("Delete error:",error);
+        alert("Could not delete link: " + error.message);
+    }
+}
+
+// ==========================================
+// START APPLICATION
+// ==========================================
+
+updateAuthUI();
 
 </script>
-
 </body>
 </html>
